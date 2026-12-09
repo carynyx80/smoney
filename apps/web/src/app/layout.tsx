@@ -1,9 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter_Tight, Geist_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const interTight = Inter_Tight({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-inter-tight', display: 'swap' });
-const geistMono = Geist_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-geist-mono', display: 'swap' });
+const interTight = localFont({
+  src: [
+    { path: './fonts/inter-tight-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/inter-tight-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/inter-tight-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-inter-tight',
+  display: 'swap',
+});
+const geistMono = localFont({
+  src: [
+    { path: './fonts/geist-mono-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/geist-mono-latin-500-normal.woff2', weight: '500', style: 'normal' },
+  ],
+  variable: '--font-geist-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Smoney: Pay anyone by their @',
