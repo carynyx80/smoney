@@ -21,7 +21,7 @@ export interface IdentityProfile {
   phoneHash?: string | null;
 }
 
-export const DEMO_DEFAULT_HANDLE = 'carynyx80';
+export const DEMO_DEFAULT_HANDLE = 'jordanlee';
 export const DEMO_STARTING_BALANCE = toMicro('500');
 
 export function avatarFor(platform: string, handle: string): string {

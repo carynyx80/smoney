@@ -33,7 +33,7 @@ const STEPS = [
     line: 'Pick the right profile, slide to send. They get it now, or claim it later.',
     visual: (
       <div className="mono flex h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-2)] pl-4 pr-1 text-[13px] text-white">
-        @carynyx80
+        @jordanlee
         <span className="ml-auto grid h-8 w-8 place-items-center rounded-full bg-white text-[var(--ink)]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
         </span>

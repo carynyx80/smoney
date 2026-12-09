@@ -6,8 +6,8 @@ import { dedupeMatches, lookup, rankMatches, runResolvers, type LookupDeps, type
 
 describe('lookup query parsing', () => {
   it.each([
-    ['x.com/carynyx80', 'x', 'carynyx80'],
-    ['https://twitter.com/CarynNyx80?s=20', 'x', 'carynnyx80'],
+    ['x.com/jordanlee', 'x', 'jordanlee'],
+    ['https://twitter.com/JordanLee?s=20', 'x', 'jordanlee'],
     ['https://www.tiktok.com/@maria.lopez', 'tiktok', 'maria.lopez'],
     ['instagram.com/maria/', 'instagram', 'maria'],
     ['https://facebook.com/devon.park', 'facebook', 'devon.park'],
@@ -25,8 +25,8 @@ describe('lookup query parsing', () => {
   });
 
   it('smoney links resolve directly; bare handles are normalised; junk is rejected', () => {
-    expect(parseLookupQuery('smoney.app/@CarynNyx80')).toEqual({ kind: 'smoney', handle: 'carynnyx80' });
-    expect(parseLookupQuery('  @CarynYX80 ')).toEqual({ kind: 'handle', handle: 'carynyx80' });
+    expect(parseLookupQuery('smoney.app/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+    expect(parseLookupQuery('  @JordanLee ')).toEqual({ kind: 'handle', handle: 'jordanlee' });
     expect(normaliseHandle('@@Maria')).toBe('maria');
     expect(parseLookupQuery('').kind).toBe('invalid');
     expect(parseLookupQuery('no spaces allowed').kind).toBe('invalid');
@@ -55,24 +55,24 @@ function deps(over: Partial<LookupDeps> = {}): LookupDeps {
   };
 }
 
-const caryn: SmoneyIdentityRow = { userId: 'user_caryn', platform: 'x', platformUserId: 'x_carynyx80', handle: 'carynyx80', displayName: 'Caryn Nyx', avatarUrl: null, followerCount: null, verified: false };
+const jordan: SmoneyIdentityRow = { userId: 'user_jordan', platform: 'x', platformUserId: 'x_jordanlee', handle: 'jordanlee', displayName: 'Jordan Lee', avatarUrl: null, followerCount: null, verified: false };
 
 describe('lookup engine', () => {
   it('Smoney users first, then verified, then followers; dedupes the Smoney identity with its public profile', async () => {
     const d = deps({
-      findSmoneyIdentities: async () => [caryn],
+      findSmoneyIdentities: async () => [jordan],
       resolvers: [
         resolver('x', async (h) => profile('x', h, 12400)),
         resolver('tiktok', async (h) => profile('tiktok', h, 3100)),
         resolver('instagram', async (h) => profile('instagram', h, 870, true)),
       ],
     });
-    const r = await lookup('carynyx80', { deps: d });
+    const r = await lookup('jordanlee', { deps: d });
     expect(r.kind).toBe('handle');
     expect(r.matches.map((m) => `${m.platform}:${m.onSmoney}`)).toEqual(['x:true', 'instagram:false', 'tiktok:false']);
     expect(r.matches).toHaveLength(3);
     // merged: Smoney row kept, public followers/avatar filled in
-    expect(r.matches[0]).toMatchObject({ smoneyUserId: 'user_caryn', followerCount: 12400, verified: true });
+    expect(r.matches[0]).toMatchObject({ smoneyUserId: 'user_jordan', followerCount: 12400, verified: true });
     expect(r.matches[0]!.avatarUrl).toContain('dicebear');
     expect(r.failedProviders).toEqual([]);
   });
@@ -150,7 +150,7 @@ describe('lookup engine', () => {
     const phone = await lookup('wa.me/2348012345678', { deps: deps({ resolvers: [x] }) });
     expect(phone).toMatchObject({ kind: 'phone', phone: '+2348012345678', matches: [] });
     expect(x.resolve).not.toHaveBeenCalled();
-    const sm = await lookup('smoney.app/@carynyx80', { deps: deps({ resolvers: [x], findSmoneyUserByHandle: async () => ({ ...caryn, platform: 'smoney', platformUserId: 'user_caryn', verified: true }) }) });
+    const sm = await lookup('smoney.app/@jordanlee', { deps: deps({ resolvers: [x], findSmoneyUserByHandle: async () => ({ ...jordan, platform: 'smoney', platformUserId: 'user_jordan', verified: true }) }) });
     expect(sm.kind).toBe('smoney');
     expect(sm.matches).toHaveLength(1);
     expect(sm.matches[0]!.onSmoney).toBe(true);

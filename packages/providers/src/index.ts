@@ -28,7 +28,7 @@ import { OAUTH_PLATFORMS } from './oauth';
 import { createKyc } from './kyc';
 import { createCardIssuer } from './card';
 import { createOtp, MockEmailSender, MockPushSender, MockSocialNotifier } from './notify';
-import { ElysiumTokenGateway, HyperliquidBuyback, MockBuyback, MockTokenGateway } from './token';
+import { ElysiumTokenGateway, HyperliquidBuyback, MockBuyback, MockTokenGateway, PrelaunchTokenGateway } from './token';
 
 export * from './types';
 export * from './util';
@@ -196,7 +196,7 @@ export function createProviders(env: ProvidersEnv): Providers {
 
   const tokenAddress = envStr(env, 'SMONEY_TOKEN_ADDRESS') ?? null;
   const tokenChain = envStr(env, 'SMONEY_TOKEN_CHAIN') ?? 'elysium';
-  const token: TokenGateway = !paper && tokenAddress && envStr(env, 'RPC_ELYSIUM') ? new ElysiumTokenGateway(env) : new MockTokenGateway(tokenChain, tokenAddress);
+  const token: TokenGateway = !paper && tokenAddress && envStr(env, 'RPC_ELYSIUM') ? new ElysiumTokenGateway(env) : paper ? new MockTokenGateway(tokenChain, tokenAddress) : new PrelaunchTokenGateway(tokenChain, null);
 
   return {
     paperMode: paper,

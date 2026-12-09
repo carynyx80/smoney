@@ -52,7 +52,7 @@ Every non-2xx response throws `SmoneyError` with `status`, `code` and `message` 
 ```js
 import { SmoneyError } from '@smoney/sdk';
 try {
-  await smoney.payments.create({ to: { platform: 'x', handle: 'carynyx80' }, amount: '5.00' });
+  await smoney.payments.create({ to: { platform: 'x', handle: 'jordanlee' }, amount: '5.00' });
 } catch (e) {
   if (e instanceof SmoneyError && e.code === 'insufficient_funds') { /* top up */ }
 }

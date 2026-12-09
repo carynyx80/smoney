@@ -65,7 +65,7 @@ export default function SignInPage() {
             {showHandle && (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="demo-handle" className="text-[13px] font-medium">Log in as handle (optional)</label>
-                <input id="demo-handle" className="input mono" placeholder="carynyx80" autoCapitalize="none" autoCorrect="off" value={handle} onChange={(e) => setHandle(e.target.value)} />
+                <input id="demo-handle" className="input mono" placeholder="jordanlee" autoCapitalize="none" autoCorrect="off" value={handle} onChange={(e) => setHandle(e.target.value)} />
                 <p className="text-xs text-[var(--muted-2)]">Leave empty for the demo account. Use a recipient&apos;s handle to claim a payment as them.</p>
               </div>
             )}

@@ -1,6 +1,6 @@
 # Smoney
 
-> Smoney (Social Money) lets people pay anyone by their social username. Paste a handle like `carynyx80`, pick the matching profile (X, TikTok, Instagram, Facebook, Telegram, YouTube, GitHub, WhatsApp or Smoney), and send US dollars (held as USDC, 1 USDC = 1 USD). If the recipient is not on Smoney yet, the money waits safely for 30 days and they claim it by signing in with that same social account; unclaimed payments are refunded automatically.
+> Smoney (Social Money) lets people pay anyone by their social username. Paste a handle like `jordanlee`, pick the matching profile (X, TikTok, Instagram, Facebook, Telegram, YouTube, GitHub, WhatsApp or Smoney), and send US dollars (held as USDC, 1 USDC = 1 USD). If the recipient is not on Smoney yet, the money waits safely for 30 days and they claim it by signing in with that same social account; unclaimed payments are refunded automatically.
 
 The Smoney Developer API lets apps send money by username, create payment links and Tip me pages, run username-based checkouts, and receive signed webhooks.
 
@@ -24,8 +24,8 @@ The Smoney Developer API lets apps send money by username, create payment links 
 
 ## Endpoints
 
-- `POST /v1/lookup` body `{ "query": "carynyx80" }` -> matching profiles across platforms (avatar, display name, platform, followers, whether they are on Smoney).
-- `POST /v1/payments` body `{ "to": { "platform": "x", "handle": "carynyx80" }, "amount": "25.00", "currency": "USDC", "note": "optional", "metadata": {} }` -> payment object. `status` is `completed` for Smoney users or `pending_claim` (with `claim_url` and `expires_at`) for escrow.
+- `POST /v1/lookup` body `{ "query": "jordanlee" }` -> matching profiles across platforms (avatar, display name, platform, followers, whether they are on Smoney).
+- `POST /v1/payments` body `{ "to": { "platform": "x", "handle": "jordanlee" }, "amount": "25.00", "currency": "USDC", "note": "optional", "metadata": {} }` -> payment object. `status` is `completed` for Smoney users or `pending_claim` (with `claim_url` and `expires_at`) for escrow.
 - `GET /v1/payments` (cursor pagination), `GET /v1/payments/{id}`, `POST /v1/payments/{id}/cancel` (pending claims only).
 - `GET /v1/balance` -> `{ "balance": "123.45", "currency": "USDC" }`
 - `POST /v1/payment-links`, `GET /v1/payment-links`, `DELETE /v1/payment-links/{id}`. Types: `FIXED`, `OPEN`, `TIP` (Tip me page at `https://smoney.app/tip/{handle}`).
@@ -44,7 +44,7 @@ The Smoney Developer API lets apps send money by username, create payment links 
   "amount": "25.00",
   "fee": "0.25",
   "currency": "USDC",
-  "to": { "platform": "x", "handle": "carynyx80" },
+  "to": { "platform": "x", "handle": "jordanlee" },
   "note": "Thanks for the design",
   "claim_url": "https://smoney.app/claim/cl_...",
   "expires_at": "2027-01-08T12:00:00Z",
@@ -75,7 +75,7 @@ const payment = await smoney.payments.create({
 ## Tip button embed
 
 ```html
-<script src="https://smoney.app/embed.js" data-smoney-button data-to="x:carynyx80" data-amount="5"></script>
+<script src="https://smoney.app/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
 ```
 
 Renders a "Tip with Smoney" button that opens `https://smoney.app/tip/{handle}?amount=5`.

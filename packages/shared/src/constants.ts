@@ -12,4 +12,4 @@ export const BURN_ADDRESS = '0x000000000000000000000000000000000000dEaD';
 export const COMPLIANCE_NOTE = 'Smoney is software, not a bank. Cash-out and cards are provided by licensed partners and may need ID verification.';
 /** Sanctions / blocked countries (ISO-3166 alpha-2). Configurable. */
 export const BLOCKED_COUNTRIES = ['KP', 'IR', 'CU', 'SY', 'RU', 'BY'] as const;
-export const SEED_DEMO_NAMES = ['carynyx80', 'maria', 'maria.lopez', 'tunde', 'ada', 'kofi', 'lena', 'devon'];
+export const SEED_DEMO_NAMES = ['jordanlee', 'maria', 'maria.lopez', 'tunde', 'ada', 'kofi', 'lena', 'devon'];

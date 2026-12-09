@@ -88,7 +88,7 @@ import { Smoney } from '@smoney/sdk';
 const smoney = new Smoney(process.env.SMONEY_API_KEY);
 
 const payment = await smoney.payments.create({
-  to: { platform: 'x', handle: 'carynyx80' },
+  to: { platform: 'x', handle: 'jordanlee' },
   amount: '25.00',
   note: 'Thanks!',
   idempotencyKey: crypto.randomUUID(),
@@ -96,7 +96,7 @@ const payment = await smoney.payments.create({
 // payment.status: 'completed' | 'pending_claim'`;
 
 const EMBED = `<script src="https://smoney.app/embed.js"
-  data-smoney-button data-to="x:carynyx80" data-amount="5"></script>`;
+  data-smoney-button data-to="x:jordanlee" data-amount="5"></script>`;
 
 const ERRORS = `{ "error": { "code": "insufficient_funds", "message": "Not enough balance" } }`;
 

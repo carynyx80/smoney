@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Main flow in paper mode:
- *  1. Sender signs in with demo login (seed user carynyx80).
+ *  1. Sender signs in with demo login (seed user jordanlee).
  *  2. Magic Send looks up a fresh non-user handle and sends $5 into escrow.
  *  3. A second browser context opens the claim link, demo-logs-in as that handle and claims.
  *  4. Balances are checked on both sides.
@@ -29,7 +29,7 @@ async function slide(page: Page, name: RegExp) {
 }
 
 test('send to a non-user, claim in a second session, then cash out', async ({ browser, page }) => {
-  const recipient = `carynyx${Date.now().toString(36).slice(-6)}`;
+  const recipient = `jordanlee${Date.now().toString(36).slice(-6)}`;
 
   // 1. Sender demo login
   await page.goto('/signin');

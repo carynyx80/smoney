@@ -9,7 +9,7 @@ const CURL = `curl https://api.smoney.app/v1/payments \\
   -H "Idempotency-Key: 4f1c2a9e-..." \\
   -H "Content-Type: application/json" \\
   -d '{
-    "to": { "platform": "x", "handle": "carynyx80" },
+    "to": { "platform": "x", "handle": "jordanlee" },
     "amount": "25.00",
     "currency": "USDC",
     "note": "Thanks for the design"
@@ -34,7 +34,7 @@ const RESPONSE = `{
   "amount": "25.00",
   "fee": "0.25",
   "currency": "USDC",
-  "to": { "platform": "x", "handle": "carynyx80" },
+  "to": { "platform": "x", "handle": "jordanlee" },
   "claim_url": "https://smoney.app/claim/cl_...",
   "expires_at": "2027-01-08T12:00:00Z",
   "created_at": "2026-12-09T12:00:00Z"

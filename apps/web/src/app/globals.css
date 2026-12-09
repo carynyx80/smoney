@@ -73,7 +73,15 @@
 }
 
 html, body { background: var(--bg); color: var(--text); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+/* Rigid on phones: nothing can be dragged sideways and the page does not rubber-band. */
+html, body { max-width: 100%; overflow-x: hidden; overscroll-behavior: none; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
+img, svg, video, canvas { max-width: 100%; }
+.vcard { max-width: 100%; min-width: 0; }
+/* Grid and flex children never grow past the screen because of long text (keys, addresses, card numbers). */
+.grid > *, .card { min-width: 0; }
 ::placeholder { color: var(--placeholder); }
 .mono, .tabular { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 :focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(155,92,255,0.22); border-color: rgba(155,92,255,0.9); }

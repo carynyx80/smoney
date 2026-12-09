@@ -323,7 +323,7 @@ function DeliveryLog({ id, url }: { id: string; url: string }) {
 }
 
 function TestPayment({ sandbox }: { sandbox: boolean }) {
-  const [handle, setHandle] = useState('carynyx80');
+  const [handle, setHandle] = useState('jordanlee');
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);

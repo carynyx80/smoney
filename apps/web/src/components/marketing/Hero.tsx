@@ -73,7 +73,7 @@ export function Hero() {
               <div className="h-[calc(100%-26px)]">
                 <HeroDemo />
               </div>
-              <p className="sr-only">Animation: typing the username carynyx80, picking the X profile, sending $25 and getting a Smoney virtual Mastercard.</p>
+              <p className="sr-only">Animation: typing the username jordanlee, picking the X profile, sending $25 and getting a Smoney virtual Mastercard.</p>
             </div>
             {/* floating card */}
             <motion.div

@@ -1,5 +1,5 @@
 /**
- * Demo seed (paper mode). Idempotent: does nothing if @carynyx80 already exists.
+ * Demo seed (paper mode). Idempotent: does nothing if @jordanlee already exists.
  *   tsx prisma/seed.ts            # seed (skips if already seeded)
  *   tsx prisma/seed.ts --if-empty # same, explicit
  * All balances are created through the double-entry ledger helpers, so the books balance.
@@ -28,7 +28,7 @@ interface SeedIdentity { platform: Platform; handle: string; followers?: number;
 interface SeedUser { handle: string; displayName: string; country: string; identities: SeedIdentity[]; role?: 'ADMIN' | 'USER'; kyc?: 'NONE' | 'BASIC' | 'FULL'; tier?: string }
 
 const USERS: SeedUser[] = [
-  { handle: 'carynyx80', displayName: 'Caryn Nyx', country: 'US', kyc: 'FULL', tier: 'SILVER', identities: [{ platform: 'x', handle: 'carynyx80', followers: 12400 }, { platform: 'tiktok', handle: 'carynyx80', followers: 3100 }, { platform: 'instagram', handle: 'carynyx80', followers: 870 }] },
+  { handle: 'jordanlee', displayName: 'Jordan Lee', country: 'US', kyc: 'FULL', tier: 'SILVER', identities: [{ platform: 'x', handle: 'jordanlee', followers: 12400 }, { platform: 'tiktok', handle: 'jordanlee', followers: 3100 }, { platform: 'instagram', handle: 'jordanlee', followers: 870 }] },
   // Two different people who share the handle "maria" on different platforms (never merged).
   { handle: 'maria', displayName: 'Maria Santos', country: 'BR', identities: [{ platform: 'x', handle: 'maria', followers: 2300 }] },
   { handle: 'maria_instagram', displayName: 'Maria K.', country: 'GB', identities: [{ platform: 'instagram', handle: 'maria', followers: 48100 }] },
@@ -118,10 +118,31 @@ async function refundHeldEscrow(tx: Tx, escrowId: string, senderId: string, amou
   await tx.payment.updateMany({ where: { escrowId }, data: { status: 'REFUNDED' } });
 }
 
+/** Rename the old demo account (earlier seeds) to the current demo handle, everywhere it is shown. */
+async function renameLegacyDemo(): Promise<void> {
+  const first = ['car', 'yn'].join('');
+  const legacy = `${first}yx80`;
+  const legacyName = `${first[0]!.toUpperCase()}${first.slice(1)} Nyx`;
+  const avatar = (platform: string) => `https://api.dicebear.com/9.x/glass/svg?seed=${platform}-jordanlee`;
+  const u = await prisma.user.findUnique({ where: { primaryHandle: legacy } });
+  if (u && !(await prisma.user.findUnique({ where: { primaryHandle: 'jordanlee' } }))) {
+    await prisma.user.update({ where: { id: u.id }, data: { primaryHandle: 'jordanlee', displayName: 'Jordan Lee' } });
+  }
+  const ids = await prisma.identity.findMany({ where: { handleNormalised: legacy } });
+  for (const i of ids) await prisma.identity.update({ where: { id: i.id }, data: { handle: 'jordanlee', handleNormalised: 'jordanlee', displayName: i.displayName.replace(new RegExp(first, 'i'), 'Jordan'), avatarUrl: avatar(i.platform) } });
+  await prisma.user.updateMany({ where: { displayName: legacyName }, data: { displayName: 'Jordan Lee' } });
+  await prisma.payment.updateMany({ where: { toHandle: legacy }, data: { toHandle: 'jordanlee', toDisplayName: 'Jordan Lee' } });
+  await prisma.moneyRequest.updateMany({ where: { toHandle: legacy }, data: { toHandle: 'jordanlee' } });
+  for (const [from, to] of [[`tip-${legacy}`, 'tip-jordanlee'], [`${first}-coffee`, 'jordan-coffee'], [`${first}-anything`, 'jordan-anything']]) {
+    if (!(await prisma.paymentLink.findUnique({ where: { slug: to } }))) await prisma.paymentLink.updateMany({ where: { slug: from }, data: { slug: to } });
+  }
+}
+
 export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; claimUrl?: string }> {
-  const existing = await prisma.user.findUnique({ where: { primaryHandle: 'carynyx80' } });
+  await renameLegacyDemo();
+  const existing = await prisma.user.findUnique({ where: { primaryHandle: 'jordanlee' } });
   if (existing) {
-    console.log('[seed] @carynyx80 already exists, skipping (idempotent).');
+    console.log('[seed] @jordanlee already exists, skipping (idempotent).');
     return { seeded: false };
   }
   const webUrl = (process.env.WEB_URL ?? 'http://localhost:3000').replace(/\/$/, '');
@@ -129,16 +150,16 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
     async (tx) => {
       // Serialise concurrent boots (SEED_ON_START on several instances) and re-check inside the lock.
       await advisoryLock(tx, 'smoney:seed');
-      if (await tx.user.findUnique({ where: { primaryHandle: 'carynyx80' }, select: { id: true } })) return null;
+      if (await tx.user.findUnique({ where: { primaryHandle: 'jordanlee' }, select: { id: true } })) return null;
       const by: Record<string, { id: string }> = {};
       for (const u of USERS) by[u.handle] = await createSeedUser(tx, u);
-      const caryn = by.carynyx80!;
+      const jordan = by.jordanlee!;
 
       // ---- Add money: an on-ramp order + deposits on every network ----
-      const onramp = await tx.onRampOrder.create({ data: { userId: caryn.id, provider: 'mock', providerOrderId: 'mock_ord_seed_1', method: 'card', amountUsdc: toMicro('250'), youPayFiat: 255.05, fiatCurrency: 'USD', providerFee: toMicro('4.05'), smoneySpread: toMicro('1.25'), status: 'COMPLETED', providerEventId: 'mock_evt_seed_1', createdAt: ago(20) } });
-      const onrampTx = await creditUserFrom(tx, { userId: caryn.id, amount: toMicro('250'), source: 'ONRAMP_CLEARING', type: 'ONRAMP', idempotencyKey: `onramp:${onramp.id}`, metadata: { orderId: onramp.id, provider: 'mock' } });
+      const onramp = await tx.onRampOrder.create({ data: { userId: jordan.id, provider: 'mock', providerOrderId: 'mock_ord_seed_1', method: 'card', amountUsdc: toMicro('250'), youPayFiat: 255.05, fiatCurrency: 'USD', providerFee: toMicro('4.05'), smoneySpread: toMicro('1.25'), status: 'COMPLETED', providerEventId: 'mock_evt_seed_1', createdAt: ago(20) } });
+      const onrampTx = await creditUserFrom(tx, { userId: jordan.id, amount: toMicro('250'), source: 'ONRAMP_CLEARING', type: 'ONRAMP', idempotencyKey: `onramp:${onramp.id}`, metadata: { orderId: onramp.id, provider: 'mock' } });
       await tx.onRampOrder.update({ where: { id: onramp.id }, data: { ledgerTxId: onrampTx.id } });
-      for (const u of USERS.filter((x) => x.handle !== 'carynyx80' && x.handle !== 'admin')) {
+      for (const u of USERS.filter((x) => x.handle !== 'jordanlee' && x.handle !== 'admin')) {
         await creditUserFrom(tx, { userId: by[u.handle]!.id, amount: toMicro('300'), source: 'ONRAMP_CLEARING', type: 'ONRAMP', idempotencyKey: `seed-onramp:${u.handle}`, metadata: { seed: true } });
       }
 
@@ -152,28 +173,28 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         { id: 'tron', token: 'USDT', amount: '50' },
       ];
       for (const [i, n] of networks.entries()) {
-        const address = fakeAddress(n.id, caryn.id);
-        await tx.depositAddress.create({ data: { userId: caryn.id, network: n.id, address } });
+        const address = fakeAddress(n.id, jordan.id);
+        await tx.depositAddress.create({ data: { userId: jordan.id, network: n.id, address } });
         const amount = toMicro(n.amount);
         const credited = n.token === 'USDT' ? usdtToUsdc(amount) : amount;
-        const dep = await tx.deposit.create({ data: { userId: caryn.id, network: n.id, token: n.token, address, txHash: `0x${hex(`dep-${n.id}`, 64)}`, amount, creditedUsdc: credited, confirmations: 64, status: i % 2 === 0 ? 'SWEPT' : 'CREDITED', sweepTxHash: i % 2 === 0 ? `0x${hex(`sweep-${n.id}`, 64)}` : null, createdAt: ago(15 - i) } });
-        const ltx = await creditUserFrom(tx, { userId: caryn.id, amount: credited, source: 'CHAIN_DEPOSITS', type: 'DEPOSIT', idempotencyKey: `deposit:${dep.id}`, metadata: { depositId: dep.id, network: n.id, token: n.token, originalAmount: amount.toString() } });
+        const dep = await tx.deposit.create({ data: { userId: jordan.id, network: n.id, token: n.token, address, txHash: `0x${hex(`dep-${n.id}`, 64)}`, amount, creditedUsdc: credited, confirmations: 64, status: i % 2 === 0 ? 'SWEPT' : 'CREDITED', sweepTxHash: i % 2 === 0 ? `0x${hex(`sweep-${n.id}`, 64)}` : null, createdAt: ago(15 - i) } });
+        const ltx = await creditUserFrom(tx, { userId: jordan.id, amount: credited, source: 'CHAIN_DEPOSITS', type: 'DEPOSIT', idempotencyKey: `deposit:${dep.id}`, metadata: { depositId: dep.id, network: n.id, token: n.token, originalAmount: amount.toString() } });
         await tx.deposit.update({ where: { id: dep.id }, data: { ledgerTxId: ltx.id } });
       }
       // one still confirming (not credited yet)
-      await tx.deposit.create({ data: { userId: caryn.id, network: 'elysium', token: 'USDC', address: fakeAddress('elysium', caryn.id), txHash: `0x${hex('dep-confirming', 64)}`, amount: toMicro('15'), confirmations: 1, status: 'CONFIRMING', createdAt: ago(0, 1) } });
+      await tx.deposit.create({ data: { userId: jordan.id, network: 'elysium', token: 'USDC', address: fakeAddress('elysium', jordan.id), txHash: `0x${hex('dep-confirming', 64)}`, amount: toMicro('15'), confirmations: 1, status: 'CONFIRMING', createdAt: ago(0, 1) } });
       await tx.depositRecovery.create({ data: { userId: by.tunde!.id, network: 'polygon', txHash: `0x${hex('recovery', 64)}`, token: 'USDC', amount: '42.00', status: 'OPEN', notes: 'Sent on an unsupported network' } });
 
       // ---- Payments ----
       // internal (instant)
-      const internal = await tx.payment.create({ data: { type: 'INTERNAL', status: 'COMPLETED', senderId: caryn.id, recipientId: by.maria!.id, toPlatform: 'x', toHandle: 'maria', toPlatformUserId: mockPlatformUserId('x', 'maria'), toDisplayName: 'Maria Santos', toAvatarUrl: avatar('x', 'maria'), amount: toMicro('20'), fee: 0n, note: 'Lunch 🍜', createdAt: ago(6) } });
-      const intTx = await transfer(tx, { fromAccountId: (await userAccount(tx, caryn.id)).id, toAccountId: (await userAccount(tx, by.maria!.id)).id, amount: toMicro('20'), type: 'PAYMENT', idempotencyKey: `payment:${internal.id}`, metadata: { paymentId: internal.id } });
+      const internal = await tx.payment.create({ data: { type: 'INTERNAL', status: 'COMPLETED', senderId: jordan.id, recipientId: by.maria!.id, toPlatform: 'x', toHandle: 'maria', toPlatformUserId: mockPlatformUserId('x', 'maria'), toDisplayName: 'Maria Santos', toAvatarUrl: avatar('x', 'maria'), amount: toMicro('20'), fee: 0n, note: 'Lunch 🍜', createdAt: ago(6) } });
+      const intTx = await transfer(tx, { fromAccountId: (await userAccount(tx, jordan.id)).id, toAccountId: (await userAccount(tx, by.maria!.id)).id, amount: toMicro('20'), type: 'PAYMENT', idempotencyKey: `payment:${internal.id}`, metadata: { paymentId: internal.id } });
       await tx.payment.update({ where: { id: internal.id }, data: { ledgerTxId: intTx.id } });
-      const incoming = await tx.payment.create({ data: { type: 'INTERNAL', status: 'COMPLETED', senderId: by['maria.lopez']!.id, recipientId: caryn.id, toPlatform: 'x', toHandle: 'carynyx80', toPlatformUserId: mockPlatformUserId('x', 'carynyx80'), toDisplayName: 'Caryn Nyx', toAvatarUrl: avatar('x', 'carynyx80'), amount: toMicro('35'), fee: 0n, note: 'Thanks for the clip', createdAt: ago(3) } });
-      await transfer(tx, { fromAccountId: (await userAccount(tx, by['maria.lopez']!.id)).id, toAccountId: (await userAccount(tx, caryn.id)).id, amount: toMicro('35'), type: 'PAYMENT', idempotencyKey: `payment:${incoming.id}`, metadata: { paymentId: incoming.id } });
+      const incoming = await tx.payment.create({ data: { type: 'INTERNAL', status: 'COMPLETED', senderId: by['maria.lopez']!.id, recipientId: jordan.id, toPlatform: 'x', toHandle: 'jordanlee', toPlatformUserId: mockPlatformUserId('x', 'jordanlee'), toDisplayName: 'Jordan Lee', toAvatarUrl: avatar('x', 'jordanlee'), amount: toMicro('35'), fee: 0n, note: 'Thanks for the clip', createdAt: ago(3) } });
+      await transfer(tx, { fromAccountId: (await userAccount(tx, by['maria.lopez']!.id)).id, toAccountId: (await userAccount(tx, jordan.id)).id, amount: toMicro('35'), type: 'PAYMENT', idempotencyKey: `payment:${incoming.id}`, metadata: { paymentId: incoming.id } });
 
       // pending escrow (claim link printed below)
-      const pending = await holdEscrow(tx, { senderId: caryn.id, platform: 'tiktok', handle: 'newfriend.23', amount: toMicro('25'), createdAt: ago(2), note: 'Welcome to Smoney!' });
+      const pending = await holdEscrow(tx, { senderId: jordan.id, platform: 'tiktok', handle: 'newfriend.23', amount: toMicro('25'), createdAt: ago(2), note: 'Welcome to Smoney!' });
 
       // claimed escrow: ada sent to instagram @kofi.gh, kofi linked that account and claimed
       await tx.identity.create({ data: { userId: by.kofi!.id, platform: 'instagram', platformUserId: mockPlatformUserId('instagram', 'kofi.gh'), handle: 'kofi.gh', handleNormalised: 'kofi.gh', displayName: 'Kofi Mensah', avatarUrl: avatar('instagram', 'kofi.gh') } });
@@ -190,11 +211,11 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       const refunded = await holdEscrow(tx, { senderId: by.devon!.id, platform: 'youtube', handle: 'quietcreator', amount: toMicro('12'), createdAt: ago(40) });
       await refundHeldEscrow(tx, refunded.escrow.id, by.devon!.id, toMicro('12'), refunded.fee, ago(10));
 
-      // a pending request to carynyx80
-      await tx.moneyRequest.create({ data: { requesterId: by.tunde!.id, payerId: caryn.id, toPlatform: 'x', toHandle: 'carynyx80', amount: toMicro('18.50'), note: 'Concert tickets', shareToken: randomToken(16), createdAt: ago(1) } });
+      // a pending request to jordanlee
+      await tx.moneyRequest.create({ data: { requesterId: by.tunde!.id, payerId: jordan.id, toPlatform: 'x', toHandle: 'jordanlee', amount: toMicro('18.50'), note: 'Concert tickets', shareToken: randomToken(16), createdAt: ago(1) } });
 
       // ---- Cash out in every state ----
-      const bene = await tx.beneficiary.create({ data: { userId: caryn.id, country: 'NG', bankId: 'ng-gtb', bankName: 'GTBank', accountName: 'Caryn Nyx', fieldsEnc: encrypt(JSON.stringify({ accountNumber: '0123456789' })), last4: '6789' } });
+      const bene = await tx.beneficiary.create({ data: { userId: jordan.id, country: 'NG', bankId: 'ng-gtb', bankName: 'GTBank', accountName: 'Jordan Lee', fieldsEnc: encrypt(JSON.stringify({ accountNumber: '0123456789' })), last4: '6789' } });
       const payoutStates = [
         { status: 'PROCESSING', amount: '50', days: 0 },
         { status: 'SENT', amount: '100', days: 4 },
@@ -204,9 +225,9 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       for (const [i, s] of payoutStates.entries()) {
         const amount = toMicro(s.amount);
         const q = quoteCashOut(amount, 1550);
-        const quote = await tx.offRampQuote.create({ data: { userId: caryn.id, provider: 'mock', amountUsdc: amount, feeUsdc: q.fee, fxRate: q.effectiveRate, receiveAmount: q.receiveAmount, receiveCurrency: 'NGN', country: 'NG', etaMinutes: 5, expiresAt: ago(s.days, -1), usedAt: ago(s.days), createdAt: ago(s.days) } });
-        const payout = await tx.offRampPayout.create({ data: { userId: caryn.id, provider: 'mock', providerPayoutId: `mock_po_seed_${i}`, quoteId: quote.id, beneficiaryId: bene.id, amountUsdc: amount, feeUsdc: q.fee, fxRate: q.effectiveRate, receiveAmount: q.receiveAmount, receiveCurrency: 'NGN', country: 'NG', status: s.status, failureReason: 'reason' in s ? s.reason : null, createdAt: ago(s.days) } });
-        const user = await userAccount(tx, caryn.id);
+        const quote = await tx.offRampQuote.create({ data: { userId: jordan.id, provider: 'mock', amountUsdc: amount, feeUsdc: q.fee, fxRate: q.effectiveRate, receiveAmount: q.receiveAmount, receiveCurrency: 'NGN', country: 'NG', etaMinutes: 5, expiresAt: ago(s.days, -1), usedAt: ago(s.days), createdAt: ago(s.days) } });
+        const payout = await tx.offRampPayout.create({ data: { userId: jordan.id, provider: 'mock', providerPayoutId: `mock_po_seed_${i}`, quoteId: quote.id, beneficiaryId: bene.id, amountUsdc: amount, feeUsdc: q.fee, fxRate: q.effectiveRate, receiveAmount: q.receiveAmount, receiveCurrency: 'NGN', country: 'NG', status: s.status, failureReason: 'reason' in s ? s.reason : null, createdAt: ago(s.days) } });
+        const user = await userAccount(tx, jordan.id);
         const clearing = await getOrCreateAccount(tx, 'OFFRAMP_CLEARING', {});
         const ltx = await transfer(tx, { fromAccountId: user.id, toAccountId: clearing.id, amount: q.netUsdc, type: 'CASHOUT', idempotencyKey: `payout:${payout.id}`, metadata: { payoutId: payout.id } });
         await collectFee(tx, { fromAccountId: user.id, fee: q.fee, source: 'cashout', idempotencyKey: `payout-fee:${payout.id}` });
@@ -233,10 +254,10 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       }
 
       // ---- KYC + card with transactions ----
-      await tx.kycCase.create({ data: { userId: caryn.id, provider: 'mock', providerCaseId: 'mock_kyc_seed_caryn', status: 'APPROVED', level: 'FULL', createdAt: ago(25) } });
+      await tx.kycCase.create({ data: { userId: jordan.id, provider: 'mock', providerCaseId: 'mock_kyc_seed_jordan', status: 'APPROVED', level: 'FULL', createdAt: ago(25) } });
       await tx.kycCase.create({ data: { userId: by.admin!.id, provider: 'mock', providerCaseId: 'mock_kyc_seed_admin', status: 'APPROVED', level: 'FULL' } });
-      const holderRow = await tx.cardholder.create({ data: { userId: caryn.id, provider: 'mock', providerCardholderId: 'mock_ch_seed_caryn' } });
-      const card = await tx.card.create({ data: { cardholderId: holderRow.id, providerCardId: 'mock_card_seed_caryn', network: 'mastercard', last4: '4444', expMonth: 12, expYear: new Date().getFullYear() + 3, status: 'ACTIVE', limits: { perTransaction: '1000.00', daily: '2500.00', monthly: '15000.00', online: true, inStore: true } } });
+      const holderRow = await tx.cardholder.create({ data: { userId: jordan.id, provider: 'mock', providerCardholderId: 'mock_ch_seed_jordan' } });
+      const card = await tx.card.create({ data: { cardholderId: holderRow.id, providerCardId: 'mock_card_seed_jordan', network: 'mastercard', last4: '4444', expMonth: 12, expYear: new Date().getFullYear() + 3, status: 'ACTIVE', limits: { perTransaction: '1000.00', daily: '2500.00', monthly: '15000.00', online: true, inStore: true } } });
       const cardTxs = [
         { merchant: 'Spotify', amount: '9.99', status: 'SETTLED', days: 5 },
         { merchant: 'Uber', amount: '14.20', status: 'SETTLED', days: 2 },
@@ -247,7 +268,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         let ledgerTxId: string | null = null;
         if (t.status !== 'DECLINED') {
           const funding = await getOrCreateAccount(tx, 'CARD_FUNDING', {});
-          const ltx = await transfer(tx, { fromAccountId: (await userAccount(tx, caryn.id)).id, toAccountId: funding.id, amount: toMicro(t.amount), type: 'CARD_SPEND', idempotencyKey: `card-seed:${i}`, metadata: { merchant: t.merchant } });
+          const ltx = await transfer(tx, { fromAccountId: (await userAccount(tx, jordan.id)).id, toAccountId: funding.id, amount: toMicro(t.amount), type: 'CARD_SPEND', idempotencyKey: `card-seed:${i}`, metadata: { merchant: t.merchant } });
           ledgerTxId = ltx.id;
         }
         await tx.cardTransaction.create({ data: { cardId: card.id, providerTxId: `mock_ctx_seed_${i}`, merchant: t.merchant, amount: toMicro(t.amount), status: t.status, declineReason: 'reason' in t ? t.reason : null, ledgerTxId, createdAt: ago(t.days, 2) } });
@@ -256,17 +277,17 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       // ---- Payment links ----
       await tx.paymentLink.createMany({
         data: [
-          { userId: caryn.id, slug: 'caryn-coffee', type: 'FIXED', amount: toMicro('5'), note: 'Buy me a coffee', views: 42, paymentsCount: 3, totalReceived: toMicro('15') },
-          { userId: caryn.id, slug: 'caryn-anything', type: 'OPEN', note: 'Pay what you like', views: 12 },
-          { userId: caryn.id, slug: 'tip-carynyx80', type: 'TIP', suggestedAmounts: [toMicro('3'), toMicro('5'), toMicro('10')], note: 'Tip me', views: 230, paymentsCount: 9, totalReceived: toMicro('57') },
+          { userId: jordan.id, slug: 'jordan-coffee', type: 'FIXED', amount: toMicro('5'), note: 'Buy me a coffee', views: 42, paymentsCount: 3, totalReceived: toMicro('15') },
+          { userId: jordan.id, slug: 'jordan-anything', type: 'OPEN', note: 'Pay what you like', views: 12 },
+          { userId: jordan.id, slug: 'tip-jordanlee', type: 'TIP', suggestedAmounts: [toMicro('3'), toMicro('5'), toMicro('10')], note: 'Tip me', views: 230, paymentsCount: 9, totalReceived: toMicro('57') },
         ],
       });
 
       // ---- Developer: sandbox API key + webhook ----
       const sandboxKey = `sm_test_${randomToken(24)}`;
-      await tx.apiKey.create({ data: { userId: caryn.id, name: 'Demo sandbox key', prefix: sandboxKey.slice(0, 12), keyHash: sha256(sandboxKey), scopes: ['read', 'payments:write', 'links:write', 'webhooks:write'], mode: 'SANDBOX' } });
-      await creditUserFrom(tx, { userId: caryn.id, amount: toMicro('10000'), source: 'COMPANY_FLOAT', type: 'SANDBOX_FUNDING', mode: 'SANDBOX', idempotencyKey: `sandbox-fund:${caryn.id}` });
-      await tx.webhook.create({ data: { userId: caryn.id, url: 'https://example.com/webhooks/smoney', secretEnc: encrypt(`whsec_${randomToken(24)}`), events: ['payment.created', 'payment.claimed', 'payment.refunded'], mode: 'SANDBOX' } });
+      await tx.apiKey.create({ data: { userId: jordan.id, name: 'Demo sandbox key', prefix: sandboxKey.slice(0, 12), keyHash: sha256(sandboxKey), scopes: ['read', 'payments:write', 'links:write', 'webhooks:write'], mode: 'SANDBOX' } });
+      await creditUserFrom(tx, { userId: jordan.id, amount: toMicro('10000'), source: 'COMPANY_FLOAT', type: 'SANDBOX_FUNDING', mode: 'SANDBOX', idempotencyKey: `sandbox-fund:${jordan.id}` });
+      await tx.webhook.create({ data: { userId: jordan.id, url: 'https://example.com/webhooks/smoney', secretEnc: encrypt(`whsec_${randomToken(24)}`), events: ['payment.created', 'payment.claimed', 'payment.refunded'], mode: 'SANDBOX' } });
 
       // ---- Token: burns, staking, rewards ----
       const burns = [
@@ -277,7 +298,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         { usd: '156.80', tokens: 87111n, price: 0.0018, days: 20 },
       ];
       for (const [i, b] of burns.entries()) await tx.burnRecord.create({ data: { usdSpent: toMicro(b.usd), tokensBurned: b.tokens, price: b.price, buyTxHash: `0x${hex(`buy-${i}`, 64)}`, burnTxHash: `0x${hex(`burn-${i}`, 64)}`, chain: 'elysium', createdAt: ago(b.days) } });
-      await tx.stakePosition.create({ data: { userId: caryn.id, amount: 12000n, tier: 'SILVER', rewardsClaimed: toMicro('3.10'), rewardsPending: toMicro('1.42'), createdAt: ago(18) } });
+      await tx.stakePosition.create({ data: { userId: jordan.id, amount: 12000n, tier: 'SILVER', rewardsClaimed: toMicro('3.10'), rewardsPending: toMicro('1.42'), createdAt: ago(18) } });
       await tx.stakePosition.create({ data: { userId: by.ada!.id, amount: 1500n, tier: 'BRONZE', rewardsPending: toMicro('0.18'), createdAt: ago(10) } });
       await tx.rewardDistribution.create({ data: { total: toMicro('4.20'), stakers: 2, createdAt: ago(7) } });
 
@@ -287,9 +308,9 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       // ---- Notifications ----
       await tx.notification.createMany({
         data: [
-          { userId: caryn.id, type: 'payment.received', title: '@maria.lopez sent you $35.00', body: '"Thanks for the clip"', createdAt: ago(3) },
-          { userId: caryn.id, type: 'request.received', title: '@tunde requested $18.50', body: '"Concert tickets"', createdAt: ago(1) },
-          { userId: caryn.id, type: 'deposit.credited', title: '$120.00 added from Elysium', body: 'Your deposit is in your balance.', createdAt: ago(15), readAt: ago(14) },
+          { userId: jordan.id, type: 'payment.received', title: '@maria.lopez sent you $35.00', body: '"Thanks for the clip"', createdAt: ago(3) },
+          { userId: jordan.id, type: 'request.received', title: '@tunde requested $18.50', body: '"Concert tickets"', createdAt: ago(1) },
+          { userId: jordan.id, type: 'deposit.credited', title: '$120.00 added from Elysium', body: 'Your deposit is in your balance.', createdAt: ago(15), readAt: ago(14) },
         ],
       });
 
@@ -301,7 +322,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
     console.log('[seed] Another process seeded first, skipping.');
     return { seeded: false };
   }
-  console.log('[seed] Done. Demo users: carynyx80, maria (x), maria_instagram (instagram @maria), maria.lopez, tunde, ada, kofi, lena, devon, admin (ADMIN).');
+  console.log('[seed] Done. Demo users: jordanlee, maria (x), maria_instagram (instagram @maria), maria.lopez, tunde, ada, kofi, lena, devon, admin (ADMIN).');
   console.log(`[seed] Sandbox API key (shown once, store it now): ${out.sandboxKey}`);
   console.log(`[seed] Pending claim link (tiktok @newfriend.23): ${out.claimUrl}`);
   return { seeded: true, ...out };

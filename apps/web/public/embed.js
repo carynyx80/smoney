@@ -1,5 +1,5 @@
 /*! Smoney tip button embed. Usage:
- * <script src="https://smoney.app/embed.js" data-smoney-button data-to="x:carynyx80" data-amount="5"></script>
+ * <script src="https://smoney.app/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
  */
 (function () {
   'use strict';

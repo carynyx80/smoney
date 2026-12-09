@@ -80,7 +80,7 @@ export default function ActivityPage() {
           <input className="input !pl-11" type="search" placeholder="Search names, handles, notes" aria-label="Search activity" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <Tabs value={filter} onChange={setFilter} items={FILTERS.map((f) => ({ value: f.value, label: f.label }))} size="sm" />
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label="Status">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Status">
           {STATUSES.map((s) => (
             <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)} className={status === s ? 'chip !py-1' : 'inline-flex shrink-0 items-center rounded-full border border-[var(--line)] px-2.5 py-1 text-[12px] text-[var(--muted)] hover:text-white'}>
               {s === 'all' ? 'Any status' : s.charAt(0).toUpperCase() + s.slice(1)}

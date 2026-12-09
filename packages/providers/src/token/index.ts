@@ -161,6 +161,11 @@ export class MockTokenGateway implements TokenGateway {
   async circulatingSupply(): Promise<bigint> { return SMONEY_TOTAL_SUPPLY - this.burned(); }
 }
 
+/** Mainnet before $SMONEY launches: no balances, full fixed supply, address null ("coming soon"). */
+export class PrelaunchTokenGateway extends MockTokenGateway {
+  override readonly name = 'token-prelaunch' as 'mock-token';
+}
+
 /** ERC-20 reads on Elysium via eth_call: balanceOf / totalSupply minus the dead-address balance. Whole tokens. */
 export class ElysiumTokenGateway implements TokenGateway {
   readonly name = 'elysium-token';

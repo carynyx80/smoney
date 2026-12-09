@@ -1,6 +1,6 @@
 # Smoney: Social Money ($SMONEY)
 
-**Pay anyone by their @.** Paste a username like `carynyx80`, Smoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Smoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
+**Pay anyone by their @.** Paste a username like `jordanlee`, Smoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Smoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
 
 The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto stays in the background.
 
@@ -53,7 +53,7 @@ pnpm dev                                      # 7. web :3000, api :4000 and work
 
 No corepack? Replace `pnpm` with `npx -y pnpm@9.15.4` (the root scripts call `pnpm` internally, so a different global pnpm major can misbehave; corepack avoids that).
 
-Open http://localhost:3000, press **Enter App**, then **Use demo login** (signs in as `@carynyx80`). Try sending to `maria` (two different people on X and Instagram), cash out, simulate a deposit or a card purchase. Handles ending in `.fail` or `.slow` exercise the lookup's error and timeout paths.
+Open http://localhost:3000, press **Enter App**, then **Use demo login** (signs in as `@jordanlee`). Try sending to `maria` (two different people on X and Instagram), cash out, simulate a deposit or a card purchase. Handles ending in `.fail` or `.slow` exercise the lookup's error and timeout paths.
 
 Run things separately if you prefer: `pnpm --filter @smoney/api dev`, `pnpm --filter @smoney/worker dev`, `pnpm --filter @smoney/web dev`.
 

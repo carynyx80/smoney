@@ -49,9 +49,9 @@ export default function HomePage() {
       {attention.length > 0 && (
         <section aria-label="Needs your attention">
           <SectionTitle>Needs your attention</SectionTitle>
-          <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {attention.map((a) => (
-              <Link key={a.key} href={a.href} className="card card-hover flex min-w-[260px] snap-start items-center gap-3 p-4">
+              <Link key={a.key} href={a.href} className="card card-hover flex min-w-0 items-center gap-3 p-4">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[rgba(var(--accent-b-rgb),.35)] text-[var(--accent-b)]">{a.icon}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium">{a.title}</span>
@@ -64,8 +64,8 @@ export default function HomePage() {
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
-        <section aria-label="Your card">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <section aria-label="Your card" className="min-w-0">
           <SectionTitle action={<Link href="/app/card" className="text-[13px] text-[var(--muted)] hover:text-white">Manage</Link>}>Card</SectionTitle>
           {card.loading ? (
             <Skeleton className="aspect-[1.586] w-full !rounded-[20px]" />
@@ -82,7 +82,7 @@ export default function HomePage() {
           )}
         </section>
 
-        <section aria-label="Recent activity">
+        <section aria-label="Recent activity" className="min-w-0">
           <SectionTitle action={<Link href="/app/activity" className="text-[13px] text-[var(--muted)] hover:text-white">See all</Link>}>Recent activity</SectionTitle>
           <Card pad={false} className="p-2">
             {activity.loading && <div className="p-3"><SkeletonRows n={5} /></div>}

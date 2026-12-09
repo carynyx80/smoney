@@ -9,14 +9,14 @@ export const OAUTH_PLATFORMS: OAuthPlatform[] = ['x', 'instagram', 'tiktok', 'fa
  * Paper-mode OAuth. `getAuthorizeUrl` skips the provider and sends the browser straight back to the
  * callback with a fake code. `exchangeCode` accepts:
  *   - `mock_handle:<handle>`  -> logs in as that handle
- *   - anything else           -> logs in as MOCK_OAUTH_HANDLE (default `carynyx80`)
+ *   - anything else           -> logs in as MOCK_OAUTH_HANDLE (default `jordanlee`)
  * The resulting platformUserId matches the mock resolver and `mockPlatformUserId`, so escrows
  * created from mock lookups are claimable.
  */
 export class MockOAuthProvider implements OAuthProvider {
   readonly mode = 'mock' as const;
   readonly name: string;
-  constructor(readonly platform: OAuthPlatform, private readonly defaultHandle = 'carynyx80') {
+  constructor(readonly platform: OAuthPlatform, private readonly defaultHandle = 'jordanlee') {
     this.name = `oauth-${platform}`;
   }
 

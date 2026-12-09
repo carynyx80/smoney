@@ -133,7 +133,7 @@ export async function sendTestEvent(userId: string, webhookId: string) {
     created_at: new Date().toISOString(),
     livemode: false,
     test: true,
-    data: { id: 'pay_test_123', object: 'payment', status: 'completed', amount: '1.00', fee: '0.00', currency: 'USDC', to: { platform: 'x', handle: 'carynyx80' }, note: 'Test event from Smoney', claim_url: null, expires_at: null, metadata: null, created_at: new Date().toISOString() },
+    data: { id: 'pay_test_123', object: 'payment', status: 'completed', amount: '1.00', fee: '0.00', currency: 'USDC', to: { platform: 'x', handle: 'jordanlee' }, note: 'Test event from Smoney', claim_url: null, expires_at: null, metadata: null, created_at: new Date().toISOString() },
   }) as Prisma.InputJsonValue;
   const d = await prisma.webhookDelivery.create({ data: { webhookId: w.id, eventId, eventType: type, payload, status: 'PENDING', nextAttemptAt: null } });
   const done = await deliverOne(d.id);

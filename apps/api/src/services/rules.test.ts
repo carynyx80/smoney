@@ -12,14 +12,14 @@ const DAY = 86_400_000;
 
 describe('escrow claim rules', () => {
   const base = { status: 'PENDING', expiresAt: new Date(Date.now() + 10 * DAY), claimedByUserId: null, senderId: 'sender' };
-  const xById = { ...base, platform: 'x', platformUserId: 'x_123', handleNormalised: 'carynyx80', phoneHash: null };
+  const xById = { ...base, platform: 'x', platformUserId: 'x_123', handleNormalised: 'jordanlee', phoneHash: null };
   const xByHandle = { ...base, platform: 'tiktok', platformUserId: null, handleNormalised: 'maria.lopez', phoneHash: null };
   const wa = { ...base, platform: 'whatsapp', platformUserId: null, handleNormalised: 'ph', phoneHash: 'ph' };
 
   it('matches on (platform, platformUserId) when known, never on handle text alone', () => {
     expect(identityMatchesEscrow(xById, [{ platform: 'x', platformUserId: 'x_123', handleNormalised: 'renamed', phoneHash: null }])).toBe(true);
     // same handle, different account (handle changed hands) → refused
-    expect(identityMatchesEscrow(xById, [{ platform: 'x', platformUserId: 'x_999', handleNormalised: 'carynyx80', phoneHash: null }])).toBe(false);
+    expect(identityMatchesEscrow(xById, [{ platform: 'x', platformUserId: 'x_999', handleNormalised: 'jordanlee', phoneHash: null }])).toBe(false);
     // same handle on another platform → different person
     expect(identityMatchesEscrow(xByHandle, [{ platform: 'instagram', platformUserId: 'i_1', handleNormalised: 'maria.lopez', phoneHash: null }])).toBe(false);
     expect(identityMatchesEscrow(xByHandle, [{ platform: 'tiktok', platformUserId: 't_1', handleNormalised: 'maria.lopez', phoneHash: null }])).toBe(true);
@@ -28,7 +28,7 @@ describe('escrow claim rules', () => {
   });
 
   it('decides claim outcomes: ok, mismatch, expired, unavailable, already yours (double claim)', () => {
-    const mine = [{ platform: 'x', platformUserId: 'x_123', handleNormalised: 'carynyx80', phoneHash: null }];
+    const mine = [{ platform: 'x', platformUserId: 'x_123', handleNormalised: 'jordanlee', phoneHash: null }];
     expect(decideClaim(xById, 'u1', mine)).toBe('ok');
     expect(decideClaim(xById, 'u1', [])).toBe('mismatch');
     expect(decideClaim({ ...xById, expiresAt: new Date(Date.now() - 1) }, 'u1', mine)).toBe('expired');

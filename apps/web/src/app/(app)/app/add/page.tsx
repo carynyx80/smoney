@@ -155,11 +155,11 @@ function FromCrypto() {
         <>
           <div>
             <SectionTitle>Network</SectionTitle>
-            <div role="radiogroup" aria-label="Network" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+            <div role="radiogroup" aria-label="Network" className="flex flex-wrap gap-2">
               {addresses.map((a) => {
                 const home = a.isHome ?? getChain(a.network)?.isHome;
                 return (
-                  <button key={a.network} type="button" role="radio" aria-checked={sel.network === a.network} onClick={() => setNetwork(a.network)} className="sm-radio-card flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium">
+                  <button key={a.network} type="button" role="radio" aria-checked={sel.network === a.network} onClick={() => setNetwork(a.network)} className="sm-radio-card flex items-center gap-2 px-4 py-2.5 text-sm font-medium">
                     {a.name ?? getChain(a.network)?.name}
                     {home && <span className="rounded-full bg-[var(--accent-b)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink)]">Home · mainnet</span>}
                   </button>

@@ -6,14 +6,14 @@ import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { VirtualCard } from '@/components/ui/VirtualCard';
 import type { Platform } from '@smoney/shared';
 
-const HANDLE = 'carynyx80';
+const HANDLE = 'jordanlee';
 const LOOP_MS = 9000;
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 const RESULTS: { platform: Platform; name: string; followers: string; onSmoney?: boolean }[] = [
-  { platform: 'x', name: 'Caryn Nyx', followers: '12.4K', onSmoney: true },
-  { platform: 'tiktok', name: 'caryn.nyx', followers: '3.1K' },
-  { platform: 'instagram', name: 'Caryn N.', followers: '870' },
+  { platform: 'x', name: 'Jordan Lee', followers: '12.4K', onSmoney: true },
+  { platform: 'tiktok', name: 'jordan.lee', followers: '3.1K' },
+  { platform: 'instagram', name: 'Jordan L.', followers: '870' },
 ];
 
 const avatar = (p: string) => `https://api.dicebear.com/9.x/glass/svg?seed=${p}-${HANDLE}`;
@@ -157,7 +157,7 @@ export function HeroDemo() {
                 <div className="flex items-center gap-2.5 rounded-[14px] border border-[var(--line)] bg-[var(--surface-2)] p-2.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={avatar('x')} alt="" width={32} height={32} className="h-8 w-8 rounded-full bg-[var(--surface-4)]" />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white">Caryn Nyx</span>
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white">Jordan Lee</span>
                   <PlatformIcon platform="x" size={14} className="text-[var(--muted)]" />
                 </div>
                 <div className="relative grid flex-1 place-items-center py-2">
@@ -241,7 +241,7 @@ export function HeroDemo() {
                   animate={{ x: 0, rotate: 0 }}
                   transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 20 }}
                 >
-                  <VirtualCard last4="4821" holder="CARYN NYX" />
+                  <VirtualCard last4="4821" holder="JORDAN LEE" />
                 </motion.div>
                 <div className="flex w-full flex-col gap-2">
                   {(['applepay', 'googlepay'] as const).map((w, i) => (

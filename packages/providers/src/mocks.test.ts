@@ -14,8 +14,8 @@ import { luhnValid } from './util';
 const allResolvers = () => (['x', 'tiktok', 'instagram', 'telegram', 'youtube', 'facebook', 'github'] as const).map((p) => new MockProfileResolver(p, 3000));
 
 describe('MockProfileResolver', () => {
-  it('returns carynyx80 on exactly X, TikTok and Instagram with fixed follower counts', async () => {
-    const results = await Promise.all(allResolvers().map((r) => r.resolve('@CarynYX80')));
+  it('returns jordanlee on exactly X, TikTok and Instagram with fixed follower counts', async () => {
+    const results = await Promise.all(allResolvers().map((r) => r.resolve('@JordanLee')));
     const found = results.filter(Boolean);
     expect(found.map((p) => p!.platform).sort()).toEqual(['instagram', 'tiktok', 'x']);
     const by = Object.fromEntries(found.map((p) => [p!.platform, p!]));
@@ -23,7 +23,7 @@ describe('MockProfileResolver', () => {
     expect(by.x!.verified).toBe(true);
     expect(by.tiktok!.followerCount).toBe(3100);
     expect(by.instagram!.followerCount).toBe(870);
-    expect(by.x!.avatarUrl).toBe('https://api.dicebear.com/9.x/glass/svg?seed=x-carynyx80');
+    expect(by.x!.avatarUrl).toBe('https://api.dicebear.com/9.x/glass/svg?seed=x-jordanlee');
   });
 
   it('is deterministic for any handle and finds ~3 platforms', async () => {
@@ -45,7 +45,7 @@ describe('MockProfileResolver', () => {
 
   it('throws for handles ending in .fail', async () => {
     await expect(new MockProfileResolver('x').resolve('bob.fail')).rejects.toThrow();
-    await expect(new MockProfileResolver('instagram').resolve('carynyx80.fail')).rejects.toThrow();
+    await expect(new MockProfileResolver('instagram').resolve('jordanlee.fail')).rejects.toThrow();
   });
 
   it('sleeps for .slow handles and honours AbortSignal', async () => {
@@ -53,11 +53,11 @@ describe('MockProfileResolver', () => {
     const ctrl = new AbortController();
     const started = Date.now();
     setTimeout(() => ctrl.abort(), 50);
-    await expect(r.resolve('carynyx80.slow', ctrl.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(r.resolve('jordanlee.slow', ctrl.signal)).rejects.toMatchObject({ name: 'AbortError' });
     expect(Date.now() - started).toBeLessThan(1000);
 
     const fast = new MockProfileResolver('instagram', 20);
-    const p = await fast.resolve('carynyx80.slow');
+    const p = await fast.resolve('jordanlee.slow');
     expect(p?.followerCount).toBe(870);
   });
 
@@ -66,8 +66,8 @@ describe('MockProfileResolver', () => {
     const url = new URL(o.getAuthorizeUrl({ state: 'st', codeChallenge: 'cc', redirectUri: 'http://localhost:4000/v1/auth/tiktok/callback' }));
     expect(url.searchParams.get('state')).toBe('st');
     const prof = await o.exchangeCode({ code: url.searchParams.get('code')!, codeVerifier: 'v', redirectUri: '' });
-    expect(prof.handle).toBe('carynyx80');
-    expect(prof.platformUserId).toBe(mockProfile('tiktok', 'carynyx80')!.platformUserId);
+    expect(prof.handle).toBe('jordanlee');
+    expect(prof.platformUserId).toBe(mockProfile('tiktok', 'jordanlee')!.platformUserId);
     const other = await o.exchangeCode({ code: 'mock_handle:maria.lopez', codeVerifier: 'v', redirectUri: '' });
     expect(other.platformUserId).toBe(mockPlatformUserId('tiktok', 'maria.lopez'));
   });

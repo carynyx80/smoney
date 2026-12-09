@@ -21,10 +21,10 @@ interface Fixed { displayName: string; followerCount: number | null; verified: b
  * platforms. `maria` exists on X and Instagram as two different people (handle collision demo).
  */
 export const MOCK_PROFILE_FIXTURES: Record<string, Partial<Record<ResolverPlatform, Fixed>>> = {
-  carynyx80: {
-    x: { displayName: 'Caryn Nyx', followerCount: 12400, verified: true },
-    tiktok: { displayName: 'caryn ✦ nyx', followerCount: 3100, verified: false },
-    instagram: { displayName: 'Caryn N.', followerCount: 870, verified: false },
+  jordanlee: {
+    x: { displayName: 'Jordan Lee', followerCount: 12400, verified: true },
+    tiktok: { displayName: 'jordan ✦ lee', followerCount: 3100, verified: false },
+    instagram: { displayName: 'Jordan L.', followerCount: 870, verified: false },
   },
   maria: {
     x: { displayName: 'Maria Santos', followerCount: 4820, verified: false },
