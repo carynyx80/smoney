@@ -184,6 +184,7 @@ model User {
   depositAddresses DepositAddress[]
   deposits         Deposit[]
   withdrawals      ChainWithdrawal[]
+  linkedWallets    LinkedWallet[]
   recoveries       DepositRecovery[]
   onRampOrders     OnRampOrder[]
   payouts          OffRampPayout[]
