@@ -132,9 +132,10 @@ interface Row { userId: string; points: number; reachedAt: Date }
 
 async function standings(limit: number): Promise<Row[]> {
   return prisma.$queryRaw<Row[]>`
-    SELECT "userId", SUM("points")::int AS "points", MAX("createdAt") AS "reachedAt"
-    FROM "TaskCompletion" GROUP BY "userId"
-    ORDER BY SUM("points") DESC, MAX("createdAt") ASC
+    SELECT t."userId", SUM(t."points")::int AS "points", MAX(t."createdAt") AS "reachedAt"
+    FROM "TaskCompletion" t JOIN "User" u ON u."id" = t."userId" AND u."status" = 'ACTIVE'
+    GROUP BY t."userId"
+    ORDER BY SUM(t."points") DESC, MAX(t."createdAt") ASC
     LIMIT ${limit}`;
 }
 
@@ -156,12 +157,13 @@ export async function leaderboard(userId?: string) {
     if (m && m.points > 0) {
       const ahead = await prisma.$queryRaw<{ n: number }[]>`
         SELECT COUNT(*)::int AS n FROM (
-          SELECT "userId", SUM("points") AS p, MAX("createdAt") AS r FROM "TaskCompletion" GROUP BY "userId"
+          SELECT t."userId", SUM(t."points") AS p, MAX(t."createdAt") AS r
+          FROM "TaskCompletion" t JOIN "User" u ON u."id" = t."userId" AND u."status" = 'ACTIVE' GROUP BY t."userId"
         ) s WHERE s.p > ${m.points} OR (s.p = ${m.points} AND s.r < ${m.reachedAt})`;
       you = { rank: (ahead[0]?.n ?? 0) + 1, points: m.points };
     }
   }
-  const participants = await prisma.taskCompletion.groupBy({ by: ['userId'] }).then((g) => g.length);
+  const participants = await prisma.taskCompletion.groupBy({ by: ['userId'], where: { user: { status: 'ACTIVE' } } }).then((g) => g.length);
   return { items, you, participants };
 }
 
