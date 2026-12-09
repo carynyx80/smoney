@@ -4,7 +4,7 @@
  * The app works 100% without a live token (address null → "Not live yet").
  */
 import { prisma } from '@smoney/db';
-import { BUYBACK_THRESHOLD_USD, FEE_CONFIG, TIERS, getTier, quoteCashOut, quoteOnRamp, quoteSend, toMicro, type TierId } from '@smoney/shared';
+import { BUYBACK_THRESHOLD_USD, FEE_CONFIG, TIERS, getTier, quoteCashOut, quoteOnRamp, quoteSend, toMicro, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
 import { env } from '../../env';
 import { providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';
@@ -60,7 +60,7 @@ export async function burnOverview() {
     burns: burns.map(serializeBurn),
     daily: fmt(daily30),
     daily7: fmt(daily30.slice(-7)),
-    feeSplit: { burnPct: 40, holderRewardsPct: 30, opsPct: 30 },
+    feeSplit: { burnPct: FEE_SPLIT_BPS.BURN / 100, holderRewardsPct: FEE_SPLIT_BPS.HOLDER_REWARDS / 100, opsPct: FEE_SPLIT_BPS.OPS / 100 },
     tiers: serializeTiers(),
   };
 }

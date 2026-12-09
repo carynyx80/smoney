@@ -14,7 +14,11 @@ export const FEE_CONFIG = {
 } as const;
 
 /** Fee split, must sum to 10000. Rounding remainder goes to OPS. */
-export const FEE_SPLIT_BPS = { BURN: 4000, HOLDER_REWARDS: 3000, OPS: 3000 } as const;
+/**
+ * Where every fee goes. BURN: buys back and burns $SMY (from token launch). OPS: the Smoney treasury,
+ * which pays airdrops, marketing and running Smoney. HOLDER_REWARDS is kept for the ledger shape but gets nothing.
+ */
+export const FEE_SPLIT_BPS = { BURN: 1000, HOLDER_REWARDS: 0, OPS: 9000 } as const;
 
 export const LIMITS = {
   minPayment: toMicro('1'),

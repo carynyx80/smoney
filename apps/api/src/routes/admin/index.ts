@@ -12,6 +12,7 @@ import { simulateDeposit } from '../../services/rails/deposits';
 import { runBuyback, distributeHolderRewards } from '../../services/rails/token';
 import * as A from '../../services/rails/admin';
 import { treasury } from '../../services/rails/withdrawals';
+import { adminListSubmissions, reviewSubmission } from '../../services/beta';
 
 const read = { preHandler: requireRole('ADMIN', 'SUPPORT') };
 const write = { preHandler: requireRole('ADMIN') };
@@ -25,6 +26,13 @@ const actor = (req: FastifyRequest) => userOf(req).id;
 export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
   app.get('/v1/admin/overview', read, async () => A.overview());
   app.get('/v1/admin/treasury', read, async () => treasury());
+
+  // beta airdrop post submissions
+  app.get('/v1/admin/airdrop/submissions', read, async (req) => { const q = parse(Q, req.query); return adminListSubmissions(q.status, q.q); });
+  app.patch('/v1/admin/airdrop/submissions/:id', write, async (req) => {
+    const b = parse(Reason.extend({ status: z.enum(['APPROVED', 'REJECTED']) }), req.body);
+    return reviewSubmission(actor(req), parse(IdParam, req.params).id, b.status, b.reason);
+  });
 
   // ledger
   app.get('/v1/admin/ledger/transactions', read, async (req) => { const q = parse(Q, req.query); return { items: await A.ledgerTransactions(q.q, q.limit) }; });

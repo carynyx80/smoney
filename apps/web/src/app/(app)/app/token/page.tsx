@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { TICKER, TIERS, formatUsd, getTier, tierForStake, type TierId } from '@smoney/shared';
+import { TICKER, TIERS, formatUsd, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
 import { useShell } from '@/components/app/AppShell';
 import { Card, CopyRow, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, Tabs, useToast, cx } from '@/components/app/primitives';
 import { IconExternal, IconFlame } from '@/components/app/icons';
@@ -49,7 +49,7 @@ export default function TokenPage() {
             <StakeCard stake={stake} />
           </div>
 
-          <Rewards pending={d.rewardsPending} claimed={d.rewardsClaimed} />
+          {(FEE_SPLIT_BPS.HOLDER_REWARDS > 0 || Number(d.rewardsPending ?? 0) > 0) && <Rewards pending={d.rewardsPending} claimed={d.rewardsClaimed} />}
 
           <Card pad={false} className="overflow-x-auto p-2">
             <div className="px-3 pt-3"><SectionTitle>Tiers</SectionTitle></div>
@@ -74,7 +74,7 @@ export default function TokenPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Metric label="Total burned" value={`${fmtTok(d.totalBurned)}`} sub={TICKER} />
               <Metric label="Spent on buy-backs" value={usd(d.totalUsdSpent ?? 0)} />
-              <Metric label="Paid to stakers" value={usd(d.holderRewardsPaid ?? 0)} />
+              {FEE_SPLIT_BPS.HOLDER_REWARDS > 0 && <Metric label="Paid to stakers" value={usd(d.holderRewardsPaid ?? 0)} />}
               <Metric label="Circulating" value={fmtTok(d.circulatingSupply)} sub={TICKER} />
             </div>
             {Array.isArray(d.burns) && d.burns.length > 0 && (
@@ -89,7 +89,7 @@ export default function TokenPage() {
                 ))}
               </ul>
             )}
-            <p className="text-[13px] text-[var(--muted)]">40% of every fee buys back {TICKER} on Hyperliquid and burns it. 30% goes to stakers. 30% runs Smoney.</p>
+            <p className="text-[13px] text-[var(--muted)]">10% of every fee buys back {TICKER} on Hyperliquid and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
           </Card>
 
           <Card className="flex flex-col gap-3">

@@ -6,7 +6,7 @@ import { parse, RATE_LIMITS } from '../lib/http';
 import { issueSession } from '../lib/session';
 import { AppError } from '../lib/errors';
 import { getMe } from '../services/users';
-import { airdropInfo, betaJoin, betaLogin, leaderboard, syncTasks } from '../services/beta';
+import { airdropInfo, betaJoin, betaLogin, leaderboard, listSubmissions, submitPost, syncTasks } from '../services/beta';
 import { userOf } from '../services/rails/common';
 
 export async function registerBetaRoutes(app: FastifyInstance) {
@@ -21,6 +21,12 @@ export async function registerBetaRoutes(app: FastifyInstance) {
 
   app.get('/v1/beta/tasks', { preHandler: requireUser }, async (req) => syncTasks(userOf(req).id));
   app.get('/v1/beta/leaderboard', { preHandler: requireUser }, async (req) => leaderboard(userOf(req).id));
+  app.get('/v1/beta/submissions', { preHandler: requireUser }, async (req) => listSubmissions(userOf(req).id));
+  app.post('/v1/beta/submissions', { preHandler: requireUser, config: { rateLimit: RATE_LIMITS.payments } }, async (req, reply) => {
+    const b = parse(z.object({ url: z.string().trim().min(5).max(500) }), req.body);
+    reply.code(201);
+    return submitPost(userOf(req).id, b.url, { ip: req.ip });
+  });
   // Public: anyone can see the pool, the rules and who is on top.
   app.get('/v1/airdrop', async () => airdropInfo());
   app.get('/v1/airdrop/leaderboard', async () => {

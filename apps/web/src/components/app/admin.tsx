@@ -24,6 +24,7 @@ export const ADMIN_NAV = [
   { href: '/admin/kyc', label: 'KYC cases' },
   { href: '/admin/risk', label: 'Risk flags' },
   { href: '/admin/users', label: 'Users' },
+  { href: '/admin/airdrop', label: 'Airdrop posts' },
   { href: '/admin/developers', label: 'API keys & webhooks' },
   { href: '/admin/audit', label: 'Audit log' },
 ];

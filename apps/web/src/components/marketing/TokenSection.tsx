@@ -64,9 +64,8 @@ export function ContractAddress({ address = TOKEN_ADDRESS }: { address?: string 
 export function TokenSection() {
   const data = useBurnOverview();
   const split = [
-    { k: 'Buy back & burn', v: FEE_SPLIT_BPS.BURN / 100, c: 'var(--accent-b)' },
-    { k: 'Stakers', v: FEE_SPLIT_BPS.HOLDER_REWARDS / 100, c: 'var(--accent-a)' },
-    { k: 'Operations', v: FEE_SPLIT_BPS.OPS / 100, c: 'var(--muted-3)' },
+    { k: 'Buy back & burn $SMY', v: FEE_SPLIT_BPS.BURN / 100, c: 'var(--accent-b)' },
+    { k: 'Treasury: airdrops, marketing, running Smoney', v: FEE_SPLIT_BPS.OPS / 100, c: 'var(--accent-a)' },
   ];
   return (
     <section id="token" aria-labelledby="token-h" className="section-bg mk-section scroll-mt-24">
@@ -77,12 +76,12 @@ export function TokenSection() {
             <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $SMY</h2></Reveal>
             <Reveal delay={0.12}>
               <p className="mk-lead mt-5">
-                $SMY is the community token. 40% of every fee buys $SMY on Hyperliquid and burns it, 30% goes to people who stake, and 30% runs Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
+                $SMY is the community token. Once it launches, 10% of every fee buys $SMY on Hyperliquid and burns it. The other 90% goes to the Smoney treasury, which pays for airdrops, marketing and running Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
               </p>
             </Reveal>
             <Reveal delay={0.18}>
               <div className="mt-8">
-                <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label="Fee split: 40% buy back and burn, 30% stakers, 30% operations">
+                <div className="flex h-3 overflow-hidden rounded-full" role="img" aria-label="Fee split: 10% buy back and burn, 90% treasury">
                   {split.map((s) => <span key={s.k} style={{ width: `${s.v}%`, background: s.c }} />)}
                 </div>
                 <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">

@@ -14,7 +14,7 @@ export default function HomePage() {
   const { me } = useShell();
   const activity = useApi<any>('/v1/activity?limit=5');
   const card = useApi<any>('/v1/card');
-  const beta = useApi<{ points: number; maxPoints: number; eligible: boolean; tasks: { id: string; title: string; points: number; href: string; done: boolean }[] }>(me.paperMode ? '/v1/beta/tasks' : null);
+  const beta = useApi<{ points: number; maxPoints: number; eligible: boolean; missing?: string[]; tasks: { id: string; title: string; points: number; href: string; done: boolean }[] }>(me.paperMode ? '/v1/beta/tasks' : null);
   const board = useApi<{ you: { rank: number } | null }>(me.paperMode ? '/v1/beta/leaderboard' : null);
   const requests = useApi<any>('/v1/requests');
   const approvals = useApi<any>('/v1/approvals');
@@ -60,7 +60,7 @@ export default function HomePage() {
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[rgba(var(--accent-a-rgb),.4)] text-[var(--accent-a)]"><IconGift size={20} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-medium">$10,000 airdrop{rank ? ` · you're #${rank}` : ''}</span>
-                <span className="block truncate text-[13px] text-[var(--muted)]">{next ? `Next: ${next.title} (+${next.points})` : b.eligible ? 'All tasks done. You are eligible.' : 'Link your prize wallet to be eligible.'}</span>
+                <span className="block truncate text-[13px] text-[var(--muted)]">{next ? `Next: ${next.title} (+${next.points})` : b.eligible ? 'All tasks done. Keep posting for bonus points.' : 'Finish the required tasks to be eligible.'}</span>
               </span>
             </span>
             <span className="flex items-center gap-3 sm:w-[220px]">

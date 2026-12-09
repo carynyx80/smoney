@@ -9,7 +9,8 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { prisma } from '@smoney/db';
-import { AIRDROP, BETA_MAX_POINTS, BETA_TASKS, getChain, normaliseHandle, toMicro } from '@smoney/shared';
+import { AIRDROP, BETA_MAX_POINTS, BETA_REQUIRED_TASKS, BETA_TASKS, getChain, normalisePostUrl, normaliseHandle, POST_BONUS_POINTS, POST_SUBMISSIONS_PER_DAY, toMicro } from '@smoney/shared';
+import { isPrismaError } from '../lib/errors';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError } from '../lib/errors';
@@ -81,7 +82,7 @@ export async function betaLogin(rawHandle: string, passcode: string, opts: { ip?
 /** Which tasks this user has done, from their real activity. */
 async function doneTasks(userId: string): Promise<Set<string>> {
   const live = { notIn: ['FAILED', 'CANCELLED'] as ('FAILED' | 'CANCELLED')[] };
-  const [deposits, sent, recipients, received, requests, links, payouts, withdrawals, wallets] = await Promise.all([
+  const [deposits, sent, recipients, received, requests, links, payouts, withdrawals, wallets, posts] = await Promise.all([
     prisma.deposit.count({ where: { userId } }),
     prisma.payment.count({ where: { senderId: userId, status: live } }),
     prisma.payment.groupBy({ by: ['toPlatform', 'toHandle'], where: { senderId: userId, status: live } }),
@@ -91,6 +92,7 @@ async function doneTasks(userId: string): Promise<Set<string>> {
     prisma.offRampPayout.count({ where: { userId } }),
     prisma.chainWithdrawal.count({ where: { userId } }),
     prisma.linkedWallet.count({ where: { userId } }),
+    prisma.postSubmission.count({ where: { userId, status: { not: 'REJECTED' } } }),
   ]);
   const done = new Set<string>(['join']);
   if (deposits > 0) done.add('add_money');
@@ -101,6 +103,7 @@ async function doneTasks(userId: string): Promise<Set<string>> {
   if (links > 0) done.add('pay_link');
   if (payouts + withdrawals > 0) done.add('cash_out');
   if (wallets > 0) done.add('link_wallet');
+  if (posts > 0) done.add('post');
   return done;
 }
 
@@ -108,7 +111,11 @@ async function doneTasks(userId: string): Promise<Set<string>> {
 export async function syncTasks(userId: string) {
   requireBeta();
   const done = await doneTasks(userId);
-  const have = await prisma.taskCompletion.findMany({ where: { userId } });
+  let have = await prisma.taskCompletion.findMany({ where: { userId } });
+  if (!done.has('post') && have.some((h) => h.taskId === 'post')) {
+    await prisma.taskCompletion.deleteMany({ where: { userId, taskId: 'post' } });
+    have = have.filter((h) => h.taskId !== 'post');
+  }
   const haveIds = new Set(have.map((h) => h.taskId));
   const fresh = BETA_TASKS.filter((t) => done.has(t.id) && !haveIds.has(t.id));
   if (fresh.length) {
@@ -117,13 +124,82 @@ export async function syncTasks(userId: string) {
   const rows = fresh.length ? await prisma.taskCompletion.findMany({ where: { userId } }) : have;
   const byId = new Map(rows.map((r) => [r.taskId, r]));
   const points = rows.reduce((a, r) => a + r.points, 0);
+  const bonusPoints = rows.filter((r) => r.taskId.startsWith('post:')).reduce((a, r) => a + r.points, 0);
   return {
     points,
+    bonusPoints,
     maxPoints: BETA_MAX_POINTS,
-    eligible: byId.has('link_wallet'),
+    eligible: BETA_REQUIRED_TASKS.every((id) => byId.has(id)),
+    missing: BETA_REQUIRED_TASKS.filter((id) => !byId.has(id)),
     newlyDone: fresh.map((t) => t.id),
     tasks: BETA_TASKS.map((t) => ({ ...t, done: byId.has(t.id), doneAt: byId.get(t.id)?.createdAt.toISOString() ?? null })),
   };
+}
+
+// ---------------------------------------------------------------- post submissions
+
+const submissionView = (s: { id: string; url: string; platform: string; status: string; reviewNote: string | null; createdAt: Date; reviewedAt: Date | null }) => ({
+  id: s.id, url: s.url, platform: s.platform, status: s.status, note: s.reviewNote, createdAt: s.createdAt.toISOString(), reviewedAt: s.reviewedAt?.toISOString() ?? null,
+  bonus: s.status === 'APPROVED' ? POST_BONUS_POINTS : 0,
+});
+
+export async function listSubmissions(userId: string) {
+  requireBeta();
+  const rows = await prisma.postSubmission.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 200 });
+  return { items: rows.map(submissionView), bonusPerPost: POST_BONUS_POINTS, perDay: POST_SUBMISSIONS_PER_DAY };
+}
+
+/** Submit a link to a public post about Smoney. Unlimited over time, POST_SUBMISSIONS_PER_DAY a day. */
+export async function submitPost(userId: string, rawUrl: string, opts: { ip?: string } = {}) {
+  requireBeta();
+  const n = normalisePostUrl(rawUrl);
+  if (!n.ok) throw new AppError(400, 'invalid_post_url', n.reason);
+  const since = new Date(Date.now() - 24 * 3600 * 1000);
+  const today = await prisma.postSubmission.count({ where: { userId, createdAt: { gte: since } } });
+  if (today >= POST_SUBMISSIONS_PER_DAY) throw new AppError(429, 'too_many_submissions', `You can submit up to ${POST_SUBMISSIONS_PER_DAY} posts a day. Try again tomorrow.`);
+  let row;
+  try {
+    row = await prisma.postSubmission.create({ data: { userId, url: n.url, platform: n.platform } });
+  } catch (err) {
+    if (isPrismaError(err, 'P2002')) throw new AppError(409, 'post_already_submitted', 'That post has already been submitted.');
+    throw err;
+  }
+  await audit({ actorId: userId, action: 'beta.post.submit', target: row.id, after: { url: n.url }, ip: opts.ip }).catch(() => undefined);
+  await syncTasks(userId);
+  return submissionView(row);
+}
+
+export async function adminListSubmissions(status?: string, q?: string) {
+  const st = (status ?? 'PENDING').toUpperCase();
+  const rows = await prisma.postSubmission.findMany({
+    where: {
+      ...(['PENDING', 'APPROVED', 'REJECTED'].includes(st) ? { status: st as 'PENDING' | 'APPROVED' | 'REJECTED' } : {}),
+      ...(q ? { OR: [{ url: { contains: q, mode: 'insensitive' as const } }, { user: { primaryHandle: { contains: q.replace(/^@/, '').toLowerCase() } } }] } : {}),
+    },
+    orderBy: { createdAt: 'asc' },
+    take: 200,
+    include: { user: { select: { primaryHandle: true } } },
+  });
+  return { items: rows.map((r) => ({ ...submissionView(r), handle: r.user.primaryHandle })) };
+}
+
+/** Approve (adds the bonus) or reject (removes it; the post task too if nothing else is left). */
+export async function reviewSubmission(actorId: string, id: string, status: 'APPROVED' | 'REJECTED', reason: string) {
+  const before = await prisma.postSubmission.findUnique({ where: { id } });
+  if (!before) throw new AppError(404, 'not_found', 'Submission not found.');
+  const row = await prisma.$transaction(async (tx) => {
+    const r = await tx.postSubmission.update({ where: { id }, data: { status, reviewNote: reason, reviewedById: actorId, reviewedAt: new Date() } });
+    const taskId = `post:${id}`;
+    if (status === 'APPROVED') {
+      await tx.taskCompletion.upsert({ where: { userId_taskId: { userId: r.userId, taskId } }, create: { userId: r.userId, taskId, points: POST_BONUS_POINTS }, update: {} });
+    } else {
+      await tx.taskCompletion.deleteMany({ where: { userId: r.userId, taskId } });
+    }
+    return r;
+  });
+  await audit({ actorId, action: `admin.beta.post.${status.toLowerCase()}`, target: id, reason, before: { status: before.status }, after: { status } });
+  if (env.PAPER_MODE) await syncTasks(row.userId);
+  return submissionView(row);
 }
 
 // ---------------------------------------------------------------- leaderboard + airdrop
@@ -143,11 +219,11 @@ export async function leaderboard(userId?: string) {
   requireBeta();
   if (userId) await syncTasks(userId);
   const top = await standings(AIRDROP.winners);
-  const users = await prisma.user.findMany({ where: { id: { in: top.map((t) => t.userId) } }, select: { id: true, primaryHandle: true, avatarUrl: true, linkedWallets: { select: { id: true }, take: 1 } } });
+  const users = await prisma.user.findMany({ where: { id: { in: top.map((t) => t.userId) } }, select: { id: true, primaryHandle: true, avatarUrl: true, linkedWallets: { select: { id: true }, take: 1 }, taskCompletions: { where: { taskId: 'post' }, select: { id: true }, take: 1 } } });
   const byId = new Map(users.map((u) => [u.id, u]));
   const items = top.map((t, i) => {
     const u = byId.get(t.userId);
-    return { rank: i + 1, handle: u?.primaryHandle ?? 'unknown', avatarUrl: u?.avatarUrl ?? null, points: t.points, eligible: Boolean(u?.linkedWallets.length), you: t.userId === userId };
+    return { rank: i + 1, handle: u?.primaryHandle ?? 'unknown', avatarUrl: u?.avatarUrl ?? null, points: t.points, eligible: Boolean(u?.linkedWallets.length && u?.taskCompletions.length), you: t.userId === userId };
   });
   let you: { rank: number; points: number } | null = null;
   if (userId) {

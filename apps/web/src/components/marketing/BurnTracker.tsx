@@ -42,7 +42,7 @@ export function BurnTracker() {
       </Reveal>
       <Reveal delay={0.12}>
         <p className="mk-lead mt-5">
-          40% of every Smoney fee buys $SMY on Hyperliquid and burns it on {HOME_CHAIN.name} mainnet (chain ID {HOME_CHAIN.chainId}). Every burn is public and links to the explorer.
+          10% of every Smoney fee buys $SMY on Hyperliquid and burns it on {HOME_CHAIN.name} mainnet (chain ID {HOME_CHAIN.chainId}). Every burn is public and links to the explorer.
         </p>
       </Reveal>
 

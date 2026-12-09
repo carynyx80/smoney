@@ -11,7 +11,8 @@ describe('fees', () => {
       expect(s.burn + s.holderRewards + s.ops).toBe(f);
       expect(s.ops).toBeGreaterThanOrEqual(s.holderRewards);
     }
-    expect(splitFee(7n)).toEqual({ burn: 2n, holderRewards: 2n, ops: 3n });
+    expect(splitFee(100n)).toEqual({ burn: 10n, holderRewards: 0n, ops: 90n });
+    expect(splitFee(7n)).toEqual({ burn: 0n, holderRewards: 0n, ops: 7n });
   });
   it('internal is free, escrow is 1% with $0.10 min', () => {
     expect(computeFee(toMicro('25'), 'INTERNAL')).toBe(0n);

@@ -82,7 +82,7 @@ Renders a "Tip with Smoney" button that opens `https://www.smoney.work/tip/{hand
 
 ## $SMY
 
-Community token on Elysium mainnet (chain ID 99901). 40% of fees buy back $SMY on Hyperliquid and burn it, 30% go to stakers, 30% to operations. Not required to use Smoney.
+Community token on Elysium mainnet (chain ID 99901). 10% of fees buy back $SMY on Hyperliquid and burn it; 90% go to the Smoney treasury (airdrops, marketing, operations). Not required to use Smoney.
 
 ## Notes
 

@@ -25,7 +25,8 @@ describe('ledger: pure rules', () => {
       expect(s.burn + s.holderRewards + s.ops).toBe(fee);
       expect(s.ops).toBeGreaterThanOrEqual(s.holderRewards);
     }
-    expect(splitFee(7n)).toEqual({ burn: 2n, holderRewards: 2n, ops: 3n });
+    expect(splitFee(100n)).toEqual({ burn: 10n, holderRewards: 0n, ops: 90n });
+    expect(splitFee(7n)).toEqual({ burn: 0n, holderRewards: 0n, ops: 7n });
   });
 
   it('drift is the sum of absolute discrepancies', () => {
@@ -78,7 +79,7 @@ describe('ledger: postTransaction on an in-memory book', () => {
     expect(db.txs.filter((t) => t.idempotencyKey === 'pay-1')).toHaveLength(1);
   });
 
-  it('collectFee splits 40/30/30 into the fee buckets and records a FeeDistribution', async () => {
+  it('collectFee splits 10/90 into burn and treasury and records a FeeDistribution', async () => {
     const { db, tx } = await setup();
     const alice = await userAccount(tx, 'alice');
     const fee = toMicro('1.01');
@@ -86,10 +87,11 @@ describe('ledger: postTransaction on an in-memory book', () => {
     await collectFee(tx, { fromAccountId: alice.id, fee, source: 'escrow', idempotencyKey: 'fee-1' }); // replay
     const s = splitFee(fee);
     const bal = (t: string) => db.accounts.find((a) => a.type === t)!.balance;
+    const balOr0 = (t: string) => db.accounts.find((a) => a.type === t)?.balance ?? 0n;
     expect(bal('BURN_RESERVE')).toBe(s.burn);
-    expect(bal('HOLDER_REWARDS')).toBe(s.holderRewards);
+    expect(balOr0('HOLDER_REWARDS')).toBe(0n);
     expect(bal('OPS')).toBe(s.ops);
-    expect(bal('BURN_RESERVE') + bal('HOLDER_REWARDS') + bal('OPS')).toBe(fee);
+    expect(bal('BURN_RESERVE') + balOr0('HOLDER_REWARDS') + bal('OPS')).toBe(fee);
     expect(db.fees).toHaveLength(1);
     expect(db.imbalance()).toBe(0n);
   });
@@ -115,7 +117,6 @@ describe('ledger: postTransaction on an in-memory book', () => {
       entries: [
         { accountId: escrow.id, amount: toMicro('25'), direction: 'DEBIT' },
         { accountId: id('BURN_RESERVE'), amount: s.burn, direction: 'DEBIT' },
-        { accountId: id('HOLDER_REWARDS'), amount: s.holderRewards, direction: 'DEBIT' },
         { accountId: id('OPS'), amount: s.ops, direction: 'DEBIT' },
         { accountId: alice.id, amount: toMicro('25.25'), direction: 'CREDIT' },
       ],

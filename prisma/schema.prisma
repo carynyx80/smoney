@@ -188,6 +188,7 @@ model User {
   withdrawals      ChainWithdrawal[]
   linkedWallets    LinkedWallet[]
   taskCompletions  TaskCompletion[]
+  postSubmissions  PostSubmission[]
   recoveries       DepositRecovery[]
   onRampOrders     OnRampOrder[]
   payouts          OffRampPayout[]
@@ -856,4 +857,28 @@ model TaskCompletion {
   createdAt DateTime @default(now())
   @@unique([userId, taskId])
   @@index([taskId])
+}
+
+enum PostSubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Beta airdrop: links to public posts about Smoney. The first one completes the "post" task;
+/// every approved one adds POST_BONUS_POINTS.
+model PostSubmission {
+  id           String               @id @default(cuid())
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id])
+  url          String               @unique
+  platform     String
+  status       PostSubmissionStatus @default(PENDING)
+  reviewNote   String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime             @default(now())
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }

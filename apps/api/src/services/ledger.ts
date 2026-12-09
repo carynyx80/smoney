@@ -122,7 +122,7 @@ export async function transfer(
   });
 }
 
-/** Take a fee from an account and split it 40/30/30 into BURN_RESERVE / HOLDER_REWARDS / OPS (remainder to OPS). */
+/** Take a fee from an account and split it per FEE_SPLIT_BPS: 10% BURN_RESERVE, 90% OPS (treasury); remainder to OPS. */
 export async function collectFee(
   tx: Tx,
   input: { fromAccountId: string; fee: bigint; source: string; mode?: LedgerMode; idempotencyKey?: string; metadata?: object },

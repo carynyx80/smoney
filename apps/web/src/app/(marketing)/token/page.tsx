@@ -6,13 +6,13 @@ import { LogoMark } from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
   title: '$SMY token: coming soon · Smoney',
-  description: 'The $SMY token is coming soon. It will live on Elysium, with fee buy-backs on Hyperliquid and a share of every fee for stakers.',
+  description: 'The $SMY token is coming soon. It will live on Elysium, with 10% of every fee used to buy back and burn it.',
 };
 
 const POINTS = [
   { k: 'Home chain', v: 'Elysium mainnet' },
-  { k: 'Buy-backs', v: '40% of fees, bought on Hyperliquid and burned' },
-  { k: 'Stakers', v: '30% of fees, paid weekly' },
+  { k: 'Buy-backs', v: '10% of fees, bought on Hyperliquid and burned' },
+  { k: 'Treasury', v: '90% of fees: airdrops, marketing, running Smoney' },
 ];
 
 export default function TokenComingSoonPage() {
@@ -29,7 +29,7 @@ export default function TokenComingSoonPage() {
               </p>
               <h1 id="token-soon-h" className="mk-h2 mt-5">$SMY is coming soon</h1>
               <p className="mk-lead mx-auto mt-5 max-w-[560px]">
-                The token is not live yet. When it launches, every Smoney fee will help buy back and burn $SMY, and people who stake will earn a share. You will never need the token to send or receive money.
+                The token is not live yet. When it launches, 10% of every Smoney fee will buy back and burn $SMY, and the other 90% funds airdrops, marketing and running Smoney. You will never need the token to send or receive money.
               </p>
               <dl className="mx-auto mt-10 grid max-w-[620px] gap-3 text-left sm:grid-cols-3">
                 {POINTS.map((p) => (
