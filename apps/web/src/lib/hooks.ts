@@ -40,7 +40,10 @@ export function refreshSession(): Promise<string | null> {
     }
   };
   const locks = (navigator as Navigator & { locks?: { request: (name: string, cb: () => Promise<string | null>) => Promise<string | null> } }).locks;
-  refreshFlight ??= (locks ? locks.request('sm-session-refresh', run) : run()).finally(() => { refreshFlight = null; });
+  if (!refreshFlight) {
+    const p: Promise<string | null> = locks ? Promise.resolve(locks.request('sm-session-refresh', run)) : run();
+    refreshFlight = p.finally(() => { refreshFlight = null; });
+  }
   return refreshFlight;
 }
 
@@ -105,7 +108,7 @@ export interface UseApi<T> {
 }
 
 /** GET a path with caching, dedupe, focus revalidation and optional polling. Pass null to skip. */
-export function useApi<T = any>(path: string | null, opts: { refreshInterval?: number; dedupeMs?: number } = {}): UseApi<T> {
+export function useApi<T = any>(path: string | null, opts: { refreshInterval?: number; dedupeMs?: number; revalidateOnFocus?: boolean } = {}): UseApi<T> {
   const [, force] = useState(0);
   const dedupe = opts.dedupeMs ?? 2000;
 
@@ -125,6 +128,7 @@ export function useApi<T = any>(path: string | null, opts: { refreshInterval?: n
   useEffect(() => {
     if (!path) return;
     const onFocus = () => {
+      if (opts.revalidateOnFocus === false) return;
       const e = cache.get(path);
       if (!e || Date.now() - e.ts > 5000) fetchKey(path).catch(() => {});
     };
@@ -135,7 +139,7 @@ export function useApi<T = any>(path: string | null, opts: { refreshInterval?: n
       window.removeEventListener('focus', onFocus);
       if (t) clearInterval(t);
     };
-  }, [path, opts.refreshInterval]);
+  }, [path, opts.refreshInterval, opts.revalidateOnFocus]);
 
   const entry = path ? cache.get(path) : undefined;
   const reload = useCallback(async () => {

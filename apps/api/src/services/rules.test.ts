@@ -74,8 +74,8 @@ describe('payment limits and fees', () => {
     expect(limitViolation({ ...ok, amount: toMicro('1') })).toBeNull();
     expect(limitViolation({ ...ok, amount: toMicro('1000') })).toBeNull();
     expect(limitViolation({ ...ok, amount: toMicro('1000.01') })?.code).toBe('amount_too_large');
-    expect(limitViolation({ ...ok, kycLevel: 'FULL', amount: toMicro('10000') })).toBeNull();
-    expect(limitViolation({ ...ok, kycLevel: 'FULL', amount: toMicro('10000.01') })?.code).toBe('amount_too_large');
+    expect(limitViolation({ ...ok, kycLevel: 'FULL', tier: 'SILVER', amount: toMicro('10000') })).toBeNull(); // Free tier's $5,000 monthly cap would block this
+    expect(limitViolation({ ...ok, kycLevel: 'FULL', tier: 'SILVER', amount: toMicro('10000.01') })?.code).toBe('amount_too_large');
   });
   it('frozen accounts, daily and monthly tier caps', () => {
     expect(limitViolation({ ...ok, status: 'FROZEN', amount: toMicro('5') })?.code).toBe('account_frozen');
