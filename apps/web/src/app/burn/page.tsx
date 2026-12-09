@@ -4,8 +4,8 @@ import { Footer } from '@/components/marketing/Footer';
 import { BurnTracker } from '@/components/marketing/BurnTracker';
 
 export const metadata: Metadata = {
-  title: '$SMONEY burn tracker · Smoney',
-  description: 'Live $SMONEY buy-back and burn: total burned, USD spent, 7-day chart and every burn on Elysium with explorer links.',
+  title: '$SMY burn tracker · Smoney',
+  description: 'Live $SMY buy-back and burn: total burned, USD spent, 7-day chart and every burn on Elysium with explorer links.',
 };
 
 export default function BurnPage() {

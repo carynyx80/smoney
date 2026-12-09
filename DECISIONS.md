@@ -4,8 +4,8 @@ Choices made where the brief was unclear. Each is the simplest sensible option.
 
 ## Chains: Elysium mainnet + Hyperliquid
 - The owner asked for "Hyperliquid on Elysium, mainnet on Elysium". Interpretation:
-  - **Elysium (chainId 99901) is Smoney's mainnet home chain.** The company wallet, settlement, and the $SMONEY token contract live on Elysium (`SMONEY_TOKEN_CHAIN=elysium`). It is listed first and marked "Home" in the deposit picker.
-  - **Hyperliquid (HyperEVM, chainId 999)** is added as a supported deposit network (USDC, USDT) and is the venue for the $SMONEY **buy-back** (`HyperliquidBuyback` adapter buys on Hyperliquid spot; burn happens on Elysium to the dead address).
+  - **Elysium (chainId 99901) is Smoney's mainnet home chain.** The company wallet, settlement, and the $SMY token contract live on Elysium (`SMONEY_TOKEN_CHAIN=elysium`). It is listed first and marked "Home" in the deposit picker.
+  - **Hyperliquid (HyperEVM, chainId 999)** is added as a supported deposit network (USDC, USDT) and is the venue for the $SMY **buy-back** (`HyperliquidBuyback` adapter buys on Hyperliquid spot; burn happens on Elysium to the dead address).
   - Both run through the same `ChainWatcher` / `BuybackProvider` interfaces, so swapping venues is a config change.
 - Elysium explorer URL is a placeholder (`explorer.elysiumchain.tech`); change it in `packages/shared/src/chains.ts`.
 

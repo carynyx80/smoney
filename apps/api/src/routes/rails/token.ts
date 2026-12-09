@@ -1,4 +1,4 @@
-/** $SMONEY token, burn tracker and the public fee calculator. */
+/** $SMY token, burn tracker and the public fee calculator. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AmountString } from '@smoney/shared';

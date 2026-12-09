@@ -1,4 +1,4 @@
-/** Public beta: test money, tasks for points, and the $SMONEY airdrop the points compete for. */
+/** Public beta: test money, tasks for points, and the $SMY airdrop the points compete for. */
 
 export interface BetaTask { id: string; title: string; detail: string; points: number; href: string; required?: boolean }
 
@@ -24,5 +24,5 @@ export const AIRDROP = {
   winners: 100,
   /** every winner gets the same amount */
   perWinnerUsd: 100,
-  source: '$SMONEY creator fees',
+  source: '$SMY creator fees',
 } as const;

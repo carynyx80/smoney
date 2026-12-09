@@ -105,7 +105,7 @@ export interface CardIssuer extends BaseProvider {
 
 // ---------- Token ----------
 export interface BuybackProvider extends BaseProvider {
-  /** buy $SMONEY with USDC on Hyperliquid spot */
+  /** buy $SMY with USDC on Hyperliquid spot */
   buy(usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }>;
   /** burn on Elysium (send to dead address) */
   burn(tokens: bigint): Promise<{ txHash: string }>;

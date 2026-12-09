@@ -19,7 +19,7 @@ The Smoney Developer API lets apps send money by username, create payment links 
 
 - Smoney user to Smoney user: 0%
 - To someone not on Smoney yet (escrow) and cash-out: 1%, minimum $0.10. The sender pays amount + fee; the recipient gets the full amount.
-- Fees may be discounted by $SMONEY staking tier (Free 0%, Bronze 10%, Silver 25%, Gold 50%).
+- Fees may be discounted by $SMY staking tier (Free 0%, Bronze 10%, Silver 25%, Gold 50%).
 - Limits: min $1, max $1,000 per payment ($10,000 once verified).
 
 ## Endpoints
@@ -32,7 +32,7 @@ The Smoney Developer API lets apps send money by username, create payment links 
 - `POST /v1/checkouts` (amount, currency, description, success_url, cancel_url, metadata) and `GET /v1/checkouts/{id}`. The hosted page `https://www.smoney.work/pay/{id}` asks the payer only for their username and sends them an approval request in the app (expires after 10 minutes).
 - `POST /v1/webhooks`, `GET /v1/webhooks`, `DELETE /v1/webhooks/{id}`, `POST /v1/webhooks/{id}/test`.
 - `GET /v1/fees/quote?amount=25&mode=send_new|cashout|add&country=NG` (public) -> fee quote.
-- `GET /v1/burn` (public) -> $SMONEY burn overview.
+- `GET /v1/burn` (public) -> $SMY burn overview.
 
 ## Payment object
 
@@ -80,9 +80,9 @@ const payment = await smoney.payments.create({
 
 Renders a "Tip with Smoney" button that opens `https://www.smoney.work/tip/{handle}?amount=5`.
 
-## $SMONEY
+## $SMY
 
-Community token on Elysium mainnet (chain ID 99901). 40% of fees buy back $SMONEY on Hyperliquid and burn it, 30% go to stakers, 30% to operations. Not required to use Smoney.
+Community token on Elysium mainnet (chain ID 99901). 40% of fees buy back $SMY on Hyperliquid and burn it, 30% go to stakers, 30% to operations. Not required to use Smoney.
 
 ## Notes
 

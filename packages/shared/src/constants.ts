@@ -1,5 +1,5 @@
 export const APP_NAME = 'Smoney';
-export const TICKER = '$SMONEY';
+export const TICKER = '$SMY';
 export const CLAIM_TTL_DAYS = 30;
 export const OTP = { ttlMinutes: 10, maxAttempts: 5, maxSendsPerHour: 3, length: 6 } as const;
 export const LOOKUP = { providerTimeoutMs: 1800, globalTimeoutMs: 2500, cacheTtlSeconds: 600, perUserPerMinute: 30, debounceMs: 250 } as const;

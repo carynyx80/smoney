@@ -12,7 +12,7 @@ const FAQ = [
   { q: 'How much does it cost?', a: 'Joining is free. Sending to other Smoney users is free. Sending to someone new or cashing out costs 1% (minimum $0.10). The virtual card is free.' },
   { q: 'Is there a card?', a: 'Yes. Every verified member can get a free virtual Mastercard, add it to Apple Pay or Google Pay and spend their balance anywhere Mastercard works.' },
   { q: 'Is my money safe?', a: 'Every payment is checked with you before it moves, unclaimed money is refunded automatically, and you can freeze your card in one tap. Cash-out and cards are provided by licensed partners.' },
-  { q: 'What is $SMONEY?', a: 'It is the community token. Part of every fee buys back and burns $SMONEY, and people who stake it get lower fees and a share of rewards. You never need it to use Smoney.' },
+  { q: 'What is $SMY?', a: 'It is the community token. Part of every fee buys back and burns $SMY, and people who stake it get lower fees and a share of rewards. You never need it to use Smoney.' },
 ];
 
 /** FAQ (spec 4.11). */

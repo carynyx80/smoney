@@ -145,7 +145,7 @@ export async function updateLimits(userId: string, input: CardLimitsValue) {
   const c = await requireCard(userId);
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tier: true } });
   const max = getTier(user.tier as TierId).monthlyCardLimit;
-  if (input.monthly > max) throw new AppError(400, 'limit_too_high', `Your tier allows up to ${formatUsd(max)} per month. Stake more $SMONEY to raise it.`);
+  if (input.monthly > max) throw new AppError(400, 'limit_too_high', `Your tier allows up to ${formatUsd(max)} per month. Stake more $SMY to raise it.`);
   if (input.daily > input.monthly) throw new AppError(400, 'invalid_limits', 'The daily limit cannot be higher than the monthly limit.');
   if (input.perTransaction > input.daily) throw new AppError(400, 'invalid_limits', 'The per-purchase limit cannot be higher than the daily limit.');
   await providers.card.setLimits(c.providerCardId, input);

@@ -1,5 +1,5 @@
 /**
- * $SMONEY: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
+ * $SMY: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
  * Worker entry points: runBuyback(force?), distributeHolderRewards().
  * The app works 100% without a live token (address null → "Not live yet").
  */

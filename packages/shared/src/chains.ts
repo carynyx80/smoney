@@ -1,8 +1,8 @@
 /**
  * Supported deposit networks. Adding a network = add an entry here + a ChainWatcher adapter.
- * Elysium (chainId 99901) is Smoney's MAINNET home chain: the company wallet, the $SMONEY token
+ * Elysium (chainId 99901) is Smoney's MAINNET home chain: the company wallet, the $SMY token
  * and settlement live there. Hyperliquid (HyperEVM, chainId 999) is supported for deposits and is
- * the venue for $SMONEY buy-back (see DECISIONS.md).
+ * the venue for $SMY buy-back (see DECISIONS.md).
  */
 export type NetworkId = 'elysium' | 'hyperliquid' | 'solana' | 'ethereum' | 'base' | 'bnb' | 'tron';
 export type TokenId = 'USDC' | 'USDT';

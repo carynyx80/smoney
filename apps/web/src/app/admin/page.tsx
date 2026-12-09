@@ -22,7 +22,7 @@ export default function AdminOverview() {
             <Metric label="Users" value={Number(d.users ?? 0).toLocaleString()} />
             <Metric label="Active escrow" value={usd(d.activeEscrow?.total ?? 0)} sub={d.activeEscrow ? `${d.activeEscrow.count} pending` : undefined} />
             <Metric label="Fees collected" value={usd(d.fees?.collected ?? 0)} sub={d.fees ? `${usd(d.fees.burn ?? 0)} burn · ${usd(d.fees.holderRewards ?? 0)} rewards · ${usd(d.fees.ops ?? 0)} ops` : undefined} />
-            <Metric label="Burn total" value={Number(d.burn?.tokensBurned ?? 0).toLocaleString()} sub={`$SMONEY burned · ${usd(d.burn?.usdSpent ?? 0)} spent`} />
+            <Metric label="Burn total" value={Number(d.burn?.tokensBurned ?? 0).toLocaleString()} sub={`$SMY burned · ${usd(d.burn?.usdSpent ?? 0)} spent`} />
             <Metric label="Reconciliation" value={recon ? (recon.ok ? 'Balanced' : 'Drift') : 'Not run'} tone={recon ? (recon.ok ? 'ok' : 'error') : undefined} sub={recon ? `Drift ${recon.drift}${recon.at ? ` · ${new Date(recon.at).toLocaleString()}` : ''}` : undefined} />
             <Metric label="Cash-outs processing" value={Number(d.payoutsProcessing ?? 0).toLocaleString()} />
             <Metric label="Open risk flags" value={Number(d.openRiskFlags ?? 0).toLocaleString()} tone={d.openRiskFlags ? 'error' : undefined} />

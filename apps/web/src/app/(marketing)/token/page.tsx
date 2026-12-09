@@ -5,8 +5,8 @@ import { Footer } from '@/components/marketing/Footer';
 import { LogoMark } from '@/components/ui/Logo';
 
 export const metadata: Metadata = {
-  title: '$SMONEY token: coming soon · Smoney',
-  description: 'The $SMONEY token is coming soon. It will live on Elysium, with fee buy-backs on Hyperliquid and a share of every fee for stakers.',
+  title: '$SMY token: coming soon · Smoney',
+  description: 'The $SMY token is coming soon. It will live on Elysium, with fee buy-backs on Hyperliquid and a share of every fee for stakers.',
 };
 
 const POINTS = [
@@ -27,9 +27,9 @@ export default function TokenComingSoonPage() {
               <p className="mt-8 flex justify-center">
                 <span className="chip"><span className="status-dot" aria-hidden="true" />Coming soon</span>
               </p>
-              <h1 id="token-soon-h" className="mk-h2 mt-5">$SMONEY is coming soon</h1>
+              <h1 id="token-soon-h" className="mk-h2 mt-5">$SMY is coming soon</h1>
               <p className="mk-lead mx-auto mt-5 max-w-[560px]">
-                The token is not live yet. When it launches, every Smoney fee will help buy back and burn $SMONEY, and people who stake will earn a share. You will never need the token to send or receive money.
+                The token is not live yet. When it launches, every Smoney fee will help buy back and burn $SMY, and people who stake will earn a share. You will never need the token to send or receive money.
               </p>
               <dl className="mx-auto mt-10 grid max-w-[620px] gap-3 text-left sm:grid-cols-3">
                 {POINTS.map((p) => (
@@ -40,7 +40,7 @@ export default function TokenComingSoonPage() {
                 ))}
               </dl>
               <p className="mt-6 text-[13px] text-[var(--muted-2)]">
-                There is no official contract address yet. Ignore anyone selling $SMONEY before launch.
+                There is no official contract address yet. Ignore anyone selling $SMY before launch.
               </p>
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link href="/signin" className="btn btn-primary btn-lg">Start using Smoney</Link>

@@ -77,7 +77,7 @@ export function limitViolation(i: LimitInput): AppError | null {
   const daily = verified ? LIMITS.dailySendVerified : LIMITS.dailySendUnverified;
   if (i.sentToday + i.amount > daily) return new AppError(403, 'daily_limit', `This would go over your daily limit of $${fromMicro(daily)}.`);
   const monthly = getTier(i.tier as TierId).monthlySendLimit;
-  if (i.sentThisMonth + i.amount > monthly) return new AppError(403, 'monthly_limit', `This would go over your monthly limit of $${fromMicro(monthly)}. Stake $SMONEY to raise it.`);
+  if (i.sentThisMonth + i.amount > monthly) return new AppError(403, 'monthly_limit', `This would go over your monthly limit of $${fromMicro(monthly)}. Stake $SMY to raise it.`);
   return null;
 }
 

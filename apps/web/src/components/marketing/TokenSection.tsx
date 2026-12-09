@@ -60,7 +60,7 @@ export function ContractAddress({ address = TOKEN_ADDRESS }: { address?: string 
   );
 }
 
-/** $SMONEY token section (spec 4.9). */
+/** $SMY token section (spec 4.9). */
 export function TokenSection() {
   const data = useBurnOverview();
   const split = [
@@ -73,11 +73,11 @@ export function TokenSection() {
       <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div className="min-w-0">
-            <Reveal><p className="mono-label mb-4">$SMONEY</p></Reveal>
-            <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $SMONEY</h2></Reveal>
+            <Reveal><p className="mono-label mb-4">$SMY</p></Reveal>
+            <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $SMY</h2></Reveal>
             <Reveal delay={0.12}>
               <p className="mk-lead mt-5">
-                $SMONEY is the community token. 40% of every fee buys $SMONEY on Hyperliquid and burns it, 30% goes to people who stake, and 30% runs Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
+                $SMY is the community token. 40% of every fee buys $SMY on Hyperliquid and burns it, 30% goes to people who stake, and 30% runs Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
               </p>
             </Reveal>
             <Reveal delay={0.18}>
@@ -137,7 +137,7 @@ export function TokenSection() {
           <div className="mt-14 overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)]">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] px-5 py-4 sm:px-6">
               <h3 className="text-[18px] font-semibold text-white">Staking tiers</h3>
-              <p className="text-[13px] text-[var(--muted-2)]">Stake $SMONEY for lower fees and higher limits.</p>
+              <p className="text-[13px] text-[var(--muted-2)]">Stake $SMY for lower fees and higher limits.</p>
             </div>
             <div className="overflow-x-auto" data-lenis-prevent>
               <table className="w-full min-w-[560px] text-left text-[14px]">

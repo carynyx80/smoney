@@ -1,4 +1,4 @@
-# Smoney: Social Money ($SMONEY)
+# Smoney: Social Money ($SMY)
 
 **Pay anyone by their @.** Paste a username like `jordanlee`, Smoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Smoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
 
@@ -18,12 +18,12 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
 | 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Smoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
-| 🔥 | **$SMONEY**: 40% of fees buy back and burn $SMONEY, 30% go to stakers, 30% to operations. Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
+| 🔥 | **$SMY**: 40% of fees buy back and burn $SMY, 30% go to stakers, 30% to operations. Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
 ### Chains: Elysium mainnet + Hyperliquid
-- **Elysium (chainId 99901) is Smoney's mainnet home chain.** The company balance, settlement and the $SMONEY token contract live on Elysium (`SMONEY_TOKEN_CHAIN=elysium`). It is listed first and marked "Home" in the deposit picker.
-- **Hyperliquid (HyperEVM, chainId 999)** is a supported deposit network (USDC, USDT) and the venue for the **$SMONEY buy-back**: the `HyperliquidBuyback` adapter buys on Hyperliquid spot, and the burn happens on Elysium (transfer to `0x…dEaD`).
+- **Elysium (chainId 99901) is Smoney's mainnet home chain.** The company balance, settlement and the $SMY token contract live on Elysium (`SMONEY_TOKEN_CHAIN=elysium`). It is listed first and marked "Home" in the deposit picker.
+- **Hyperliquid (HyperEVM, chainId 999)** is a supported deposit network (USDC, USDT) and the venue for the **$SMY buy-back**: the `HyperliquidBuyback` adapter buys on Hyperliquid spot, and the burn happens on Elysium (transfer to `0x…dEaD`).
 - Both run through the same `ChainWatcher` / `BuybackProvider` interfaces, so changing venue is a config change. The network list lives in one file: `packages/shared/src/chains.ts`.
 
 ### Repo layout

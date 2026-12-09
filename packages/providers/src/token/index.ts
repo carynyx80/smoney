@@ -44,13 +44,13 @@ export class MockBuyback implements BuybackProvider {
 }
 
 /**
- * Buys $SMONEY with USDC on Hyperliquid spot (IOC limit order, signed L1 action), then burns on
+ * Buys $SMY with USDC on Hyperliquid spot (IOC limit order, signed L1 action), then burns on
  * Elysium by transferring the tokens to BURN_ADDRESS from the hot wallet.
- *   HYPERLIQUID_SMONEY_PAIR    spot pair name as listed by Hyperliquid (e.g. "SMONEY/USDC" or "@142")
+ *   HYPERLIQUID_SMONEY_PAIR    spot pair name as listed by Hyperliquid (e.g. "SMY/USDC" or "@142")
  *   HYPERLIQUID_BUYBACK_PRIVATE_KEY  signer for Hyperliquid (defaults to the hot wallet key); it must hold
  *                              USDC in its Hyperliquid spot balance
  *   SMONEY_TOKEN_ADDRESS / SMONEY_TOKEN_DECIMALS / RPC_ELYSIUM  for the burn; the hot wallet must hold
- *                              the $SMONEY to burn (bought tokens are bridged from Hyperliquid by ops)
+ *                              the $SMY to burn (bought tokens are bridged from Hyperliquid by ops)
  * The key is never logged.
  */
 export class HyperliquidBuyback implements BuybackProvider {
@@ -66,7 +66,7 @@ export class HyperliquidBuyback implements BuybackProvider {
 
   /** Spot market for the configured pair: asset id, mid price and size decimals. */
   async market(): Promise<{ asset: number; mid: number; szDecimals: number }> {
-    const pair = envStr(this.env, 'HYPERLIQUID_SMONEY_PAIR') ?? 'SMONEY/USDC';
+    const pair = envStr(this.env, 'HYPERLIQUID_SMONEY_PAIR') ?? 'SMY/USDC';
     const [meta, ctxs] = await httpJson<[{ universe: { name: string; index: number; tokens: number[] }[]; tokens: { index: number; szDecimals: number }[] }, { midPx: string | null }[]]>(
       'Hyperliquid', `${this.api()}/info`, { body: { type: 'spotMetaAndAssetCtxs' } },
     );
@@ -161,7 +161,7 @@ export class MockTokenGateway implements TokenGateway {
   async circulatingSupply(): Promise<bigint> { return SMONEY_TOTAL_SUPPLY - this.burned(); }
 }
 
-/** Mainnet before $SMONEY launches: no balances, full fixed supply, address null ("coming soon"). */
+/** Mainnet before $SMY launches: no balances, full fixed supply, address null ("coming soon"). */
 export class PrelaunchTokenGateway extends MockTokenGateway {
   override readonly name = 'token-prelaunch' as 'mock-token';
 }

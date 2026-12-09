@@ -18,7 +18,7 @@ import { creditUserFrom } from './ledger';
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 const HANDLE_RE = /^[a-z0-9._]{3,24}$/;
-const RESERVED = new Set(['admin', 'smoney', 'support', 'help', 'team', 'official', 'root', 'staff', 'airdrop', 'security', 'mod', 'moderator']);
+const RESERVED = new Set(['admin', 'smoney', 'smy', 'support', 'help', 'team', 'official', 'root', 'staff', 'airdrop', 'security', 'mod', 'moderator']);
 export const BETA_STARTING_BALANCE = toMicro('500');
 
 function requireBeta() {

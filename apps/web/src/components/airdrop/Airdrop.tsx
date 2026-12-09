@@ -32,7 +32,7 @@ function Pool({ info }: { info: Info }) {
       <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
         <p className="text-[14px] font-medium">Where the money comes from</p>
         <p className="mt-1 text-[14px] text-[var(--muted)]">
-          The whole pool is paid from {info.source}. Every trade of the $SMONEY token pays a small creator fee to the Smoney team, and those fees go into this pool. No beta user pays anything, and the test money in the beta is never converted.
+          The whole pool is paid from {info.source}. Every trade of the $SMY token pays a small creator fee to the Smoney team, and those fees go into this pool. No beta user pays anything, and the test money in the beta is never converted.
         </p>
         {info.fund ? (
           <div className="mt-3">

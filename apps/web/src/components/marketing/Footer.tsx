@@ -59,7 +59,7 @@ export function Footer() {
         <div className="mt-14 border-t border-[var(--line)] pt-8">
           <p className="max-w-[760px] text-[13px] leading-[1.6] text-[var(--muted)]">{COMPLIANCE_NOTE}</p>
           <p className="mt-3 max-w-[760px] text-[12px] leading-[1.6] text-[var(--muted-2)]">
-            Balances are held as USDC, a digital dollar (1 USDC = 1 US dollar). $SMONEY is a community token with no promise of value; it is not needed to use Smoney. Not available in sanctioned countries.
+            Balances are held as USDC, a digital dollar (1 USDC = 1 US dollar). $SMY is a community token with no promise of value; it is not needed to use Smoney. Not available in sanctioned countries.
           </p>
           <p className="mono mt-6 text-[12px] text-[var(--muted-2)]">© {new Date().getFullYear()} Smoney. All rights reserved.</p>
         </div>
