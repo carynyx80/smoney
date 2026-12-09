@@ -13,13 +13,12 @@ export default function AdminEscrow() {
     <AdminTable<any>
       path="/v1/admin/escrows"
       listKey="escrows"
-      search
       empty="No escrows"
       cols={[
-        { key: 'sender', label: 'Sender', render: (e) => `@${e.sender?.primaryHandle ?? e.senderHandle ?? '—'}` },
-        { key: 'to', label: 'To', render: (e) => <Mono>{e.platform}:{e.handleNormalised ?? e.handle ?? (e.phoneHash ? 'phone' : '')}</Mono> },
+        { key: 'sender', label: 'Sender', render: (e) => (e.sender ? `@${e.sender}` : '—') },
+        { key: 'to', label: 'To', render: (e) => <Mono>{e.platform}:{e.handle ?? ''}</Mono> },
         { key: 'amount', label: 'Amount', className: 'text-right', render: (e) => <Mono>{usd(e.amount)}</Mono> },
-        { key: 'fee', label: 'Fee', className: 'text-right', render: (e) => <Mono>{usd(e.feeAmount ?? e.fee ?? 0)}</Mono> },
+        { key: 'fee', label: 'Fee', className: 'text-right', render: (e) => <Mono>{usd(e.fee ?? 0)}</Mono> },
         { key: 'age', label: 'Age', render: (e) => <span className={ageDays(e.createdAt) >= 21 ? 'text-[var(--warning)]' : ''}>{ageDays(e.createdAt)} d</span> },
         { key: 'exp', label: 'Expires', render: (e) => <span title={dateTime(e.expiresAt)}>{relTime(e.expiresAt)}</span> },
         { key: 'status', label: 'Status', render: (e) => <StatusChip status={e.status} /> },

@@ -16,7 +16,7 @@ export default function AdminRecoveries() {
       empty="No recovery tickets"
       cols={[
         { key: 'when', label: 'Filed', render: (r) => dateTime(r.createdAt) },
-        { key: 'user', label: 'User', render: (r) => `@${r.user?.primaryHandle ?? '—'}` },
+        { key: 'user', label: 'User', render: (r) => (r.userId ? <Mono title={r.userId}>{String(r.userId).slice(-8)}</Mono> : '—') },
         { key: 'net', label: 'Network', render: (r) => getChain(r.network)?.name ?? r.network },
         { key: 'tok', label: 'Token', render: (r) => r.token },
         { key: 'amt', label: 'Amount', className: 'text-right', render: (r) => (r.amount ? <Mono>{usd(r.amount)}</Mono> : '—') },

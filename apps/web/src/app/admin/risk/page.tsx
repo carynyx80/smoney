@@ -19,9 +19,9 @@ export default function AdminRisk() {
       empty="No risk flags"
       cols={[
         { key: 'when', label: 'Raised', render: (r) => dateTime(r.createdAt) },
-        { key: 'user', label: 'User', render: (r) => `@${r.user?.primaryHandle ?? '—'}` },
-        { key: 'kind', label: 'Rule', render: (r) => <Mono>{r.kind ?? r.type ?? r.rule}</Mono> },
-        { key: 'score', label: 'Score', render: (r) => <Mono>{r.score ?? '—'}</Mono> },
+        { key: 'user', label: 'User', render: (r) => (r.user ? `@${r.user}` : '—') },
+        { key: 'kind', label: 'Rule', render: (r) => <Mono>{r.kind}</Mono> },
+        { key: 'score', label: 'Severity', render: (r) => <Mono>{r.severity ?? '—'}</Mono> },
         { key: 'detail', label: 'Detail', render: (r) => <span className="text-[13px] text-[var(--muted)]">{typeof r.details === 'string' ? r.details : r.details ? JSON.stringify(r.details).slice(0, 80) : ''}</span> },
         { key: 'status', label: 'Status', render: (r) => <StatusChip status={r.status} /> },
       ]}

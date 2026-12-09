@@ -44,13 +44,12 @@ export default function TokenPage() {
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3"><p className="text-[12px] text-[var(--muted-2)]">Monthly card limit</p><p className="mono">{formatUsd(tier.monthlyCardLimit)}</p></div>
               </div>
               <KV k="Staked" v={`${fmtTok(stake)} ${TICKER}`} />
-              {d.myBalance !== undefined && <KV k="Available to stake" v={`${fmtTok(d.myBalance)} ${TICKER}`} />}
               {next && <p className="text-[13px] text-[var(--muted)]">Stake <span className="mono text-white">{(next.minStake - stake).toLocaleString()}</span> more to reach {next.name} ({next.feeDiscountBps / 100}% off).</p>}
             </Card>
             <StakeCard stake={stake} />
           </div>
 
-          <Rewards pending={d.rewardsPending} history={d.rewardHistory} />
+          <Rewards pending={d.rewardsPending} claimed={d.rewardsClaimed} />
 
           <Card pad={false} className="overflow-x-auto p-2">
             <div className="px-3 pt-3"><SectionTitle>Tiers</SectionTitle></div>
@@ -118,7 +117,8 @@ function StakeCard({ stake }: { stake: number }) {
   const preview = tierForStake(mode === 'stake' ? stake + (n || 0) : Math.max(0, stake - (n || 0)));
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!n || n <= 0) { setErr('Enter an amount'); return; }
+    // API takes whole tokens only.
+    if (!n || n <= 0 || !Number.isInteger(n)) { setErr('Enter a whole number of tokens'); return; }
     if (mode === 'unstake' && n > stake) { setErr('That is more than you have staked'); return; }
     setBusy(true);
     setErr(null);
@@ -139,7 +139,7 @@ function StakeCard({ stake }: { stake: number }) {
       <Tabs value={mode} onChange={setMode} size="sm" items={[{ value: 'stake', label: 'Stake' }, { value: 'unstake', label: 'Unstake' }]} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor="stake-amt" className="text-[13px] font-medium">Amount ({TICKER})</label>
-        <input id="stake-amt" className="input mono" inputMode="numeric" placeholder="1000" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
+        <input id="stake-amt" className="input mono" inputMode="numeric" placeholder="1000" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
       </div>
       {n > 0 && <p className="text-[13px] text-[var(--muted)]">After this you&apos;ll be <span className="text-white">{preview.name}</span> ({preview.feeDiscountBps / 100}% off fees).</p>}
       <Notice>Paper mode stakes are off-chain accounting. No real tokens move.</Notice>
@@ -149,15 +149,15 @@ function StakeCard({ stake }: { stake: number }) {
   );
 }
 
-function Rewards({ pending, history }: { pending?: string; history?: any[] }) {
+function Rewards({ pending, claimed }: { pending?: string; claimed?: string }) {
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const has = num(pending) > 0;
   const claim = async () => {
     setBusy(true);
     try {
-      await api('/v1/token/rewards/claim', { method: 'POST', body: {}, idempotent: true });
-      toast(`${usd(pending ?? 0)} added to your balance`, 'success');
+      const r = await api<{ claimed?: string }>('/v1/token/rewards/claim', { method: 'POST', body: {}, idempotent: true });
+      toast(`${usd(r?.claimed ?? pending ?? 0)} added to your balance`, 'success');
       mutate('/v1/token/overview');
       mutate('/v1/me');
       mutate('/v1/activity');
@@ -173,11 +173,7 @@ function Rewards({ pending, history }: { pending?: string; history?: any[] }) {
         <div><p className="mono-label">Rewards to claim</p><p className="mono mt-1 text-3xl">{usd(pending ?? 0)}</p><p className="text-[13px] text-[var(--muted)]">Paid weekly to stakers from fees, in USD to your balance.</p></div>
         <button type="button" className="btn btn-primary" disabled={!has || busy} onClick={claim}>{busy ? 'Claiming…' : 'Claim'}</button>
       </div>
-      {Array.isArray(history) && history.length > 0 && (
-        <ul className="border-t border-[var(--line)] pt-2">
-          {history.slice(0, 5).map((h: any, i: number) => <li key={h.id ?? i} className="flex justify-between py-1.5 text-sm"><span className="text-[var(--muted)]">{relTime(h.createdAt)}</span><span className="mono">{usd(h.amount)}</span></li>)}
-        </ul>
-      )}
+      {num(claimed) > 0 && <p className="border-t border-[var(--line)] pt-2 text-[13px] text-[var(--muted)]">Claimed so far <span className="mono text-white">{usd(claimed ?? 0)}</span></p>}
     </Card>
   );
 }

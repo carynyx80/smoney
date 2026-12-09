@@ -13,7 +13,7 @@ export default function AdminProviders() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const toast = useToast();
-  const groups = list.reduce<Record<string, any[]>>((acc, p) => { (acc[p.kind ?? p.type ?? 'other'] ??= []).push(p); return acc; }, {});
+  const groups = list.reduce<Record<string, any[]>>((acc, p) => { (acc[p.kind ?? 'other'] ??= []).push(p); return acc; }, {});
 
   const toggle = async (reason: string) => {
     setBusy(true);
@@ -44,7 +44,7 @@ export default function AdminProviders() {
               {items.map((p) => (
                 <tr key={p.name}>
                   <td className="mono text-[13px]">{p.name}</td>
-                  <td><StatusChip status={p.disabled ? 'cancelled' : p.healthy === false ? 'failed' : 'active'} label={p.disabled ? 'Disabled' : p.healthy === false ? 'Unhealthy' : 'Healthy'} /></td>
+                  <td><StatusChip status={p.disabled ? 'cancelled' : p.ok === false ? 'failed' : 'active'} label={p.disabled ? 'Disabled' : p.ok === false ? 'Unhealthy' : 'Healthy'} /></td>
                   <td className="mono text-right text-[13px]">{p.latencyMs !== undefined ? `${Math.round(p.latencyMs)} ms` : '—'}</td>
                   <td className="mono text-right text-[13px]">{p.errorRate !== undefined ? `${(Number(p.errorRate) * (Number(p.errorRate) <= 1 ? 100 : 1)).toFixed(1)}%` : '—'}</td>
                   <td className="text-[13px] text-[var(--muted)]">{p.lastSuccessAt ? relTime(p.lastSuccessAt) : '—'}</td>

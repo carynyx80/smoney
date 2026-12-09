@@ -11,7 +11,7 @@ import { flag, countryName } from '@/components/app/countries';
 import { Card, EmptyState, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, SkeletonRows, StatusChip, TextField, useToast, cx } from '@/components/app/primitives';
 import { IconBack, IconBank, IconCheck, IconChevron, IconPlus, IconRefresh, IconSearch, IconTrash } from '@/components/app/icons';
 import { api, ApiError } from '@/lib/api';
-import { mutate, useApi, useCountdown } from '@/lib/hooks';
+import { kycLevel, mutate, useApi, useCountdown } from '@/lib/hooks';
 import { asList, mmss, parseAmount, relTime, toAmountString, usd } from '@/lib/format';
 
 type Step = 'start' | 'country' | 'bank' | 'details' | 'amount' | 'quote' | 'kyc' | 'done';
@@ -19,7 +19,7 @@ interface Bene { id: string; country: string; bankName?: string; accountName?: s
 interface FieldDef { name: string; label: string; required?: boolean; pattern?: string; placeholder?: string; type?: string; minLength?: number; maxLength?: number; hint?: string }
 
 function beneLine(b: Bene) {
-  return [b.bankName, b.masked ?? (b.last4 ? `•••• ${b.last4}` : null)].filter(Boolean).join(' · ');
+  return [b.bankName, b.last4 ? `•••• ${b.last4}` : null].filter(Boolean).join(' · ');
 }
 
 export default function CashOutPage() {
@@ -47,11 +47,14 @@ export default function CashOutPage() {
     setQBusy(true);
     setErr(null);
     try {
-      const q = await api('/v1/cashout/quote', { method: 'POST', body: { amount: amt, country: beneCountry } });
+      // API: { quoteId, amount, fee, netAmount, fxRate, receiveAmount, receiveCurrency, etaMinutes, expiresAt, kycRequired }
+      const q = await api<any>('/v1/cashout/quote', { method: 'POST', body: { amount: amt, country: beneCountry } });
       setQuote(q);
-      setStep('quote');
+      // Every cash-out needs an ID check (BASIC, FULL above $1,000). Ask before the slide, not after.
+      if (q?.kycRequired && !kycOk(kycLevel(me), q.kycRequired)) { setAfterKyc('payout'); setStep('kyc'); }
+      else setStep('quote');
     } catch (e) {
-      if (e instanceof ApiError && (e.status === 403 || e.code === 'kyc_required')) { setAfterKyc('quote'); setStep('kyc'); }
+      if (e instanceof ApiError && e.code === 'kyc_required') { setAfterKyc('quote'); setStep('kyc'); }
       else setErr(e instanceof Error ? e.message : 'Could not get a quote');
     } finally {
       setQBusy(false);
@@ -62,15 +65,15 @@ export default function CashOutPage() {
     if (!quote || !bene) return;
     setErr(null);
     try {
-      const p = await api('/v1/cashout/payouts', { method: 'POST', idempotent: true, body: { quoteId: quote.quoteId ?? quote.id, beneficiaryId: bene.id } });
+      const p = await api('/v1/cashout/payouts', { method: 'POST', idempotent: true, body: { quoteId: quote.quoteId, beneficiaryId: bene.id } });
       setPayout(p);
       mutate('/v1/me');
       mutate('/v1/activity');
       mutate('/v1/cashout/payouts');
       setTimeout(() => setStep('done'), 700);
     } catch (e) {
-      if (e instanceof ApiError && (e.status === 403 || e.code === 'kyc_required')) { setAfterKyc('payout'); setStep('kyc'); }
-      else if (e instanceof ApiError && /expired/i.test(e.code + e.message)) { setErr('That quote expired. Here is a fresh one.'); getQuote(); }
+      if (e instanceof ApiError && e.code === 'kyc_required') { setAfterKyc('payout'); setStep('kyc'); }
+      else if (e instanceof ApiError && (e.code === 'quote_expired' || e.code === 'quote_used')) { setErr('That quote expired. Here is a fresh one.'); getQuote(); }
       else setErr(e instanceof Error ? e.message : 'Cash-out failed');
       throw e;
     }
@@ -114,7 +117,9 @@ export default function CashOutPage() {
           <h2 className="mb-1 text-lg font-semibold">Verify your identity</h2>
           <KycForm intro={<p className="text-sm text-[var(--muted)]">Our cash-out partner needs to know who you are for this amount. It takes about 2 minutes and you only do it once.</p>} onDone={async () => {
             toast('Thanks, you are verified', 'success');
-            if (afterKyc === 'quote' || !quote) await getQuote(); else setStep('quote');
+            mutate('/v1/me');
+            // Quotes are locked for about a minute; the ID check usually takes longer.
+            if (afterKyc === 'quote' || !quote || (quote.expiresAt && Date.parse(quote.expiresAt) <= Date.now())) await getQuote(); else setStep('quote');
           }} />
         </Card>
       )}
@@ -228,7 +233,7 @@ function BankStep({ country, onPick }: { country: any; onPick: (b: any) => void 
         {!q.loading && !q.error && banks.length === 0 && <EmptyState title="No banks found" />}
         <ul>
           {banks.map((b) => (
-            <li key={b.code ?? b.id ?? b.name}><button type="button" onClick={() => onPick(b)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/[.04]"><IconBank size={18} className="text-[var(--muted)]" /><span className="flex-1">{b.name}</span>{b.type && <span className="text-[12px] text-[var(--muted-2)]">{b.type}</span>}<IconChevron size={16} className="text-[var(--muted-2)]" /></button></li>
+            <li key={b.id ?? b.name}><button type="button" onClick={() => onPick(b)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-white/[.04]"><IconBank size={18} className="text-[var(--muted)]" /><span className="flex-1">{b.name}</span>{b.type && <span className="text-[12px] text-[var(--muted-2)]">{b.type}</span>}<IconChevron size={16} className="text-[var(--muted-2)]" /></button></li>
           ))}
         </ul>
       </Card>
@@ -238,7 +243,11 @@ function BankStep({ country, onPick }: { country: any; onPick: (b: any) => void 
 
 function DetailsStep({ country, bank, onSaved }: { country: any; bank: any; onSaved: (b: Bene) => void }) {
   const q = useApi<any>(`/v1/cashout/fields?country=${encodeURIComponent(country.code)}`);
-  const fields = asList<any>(q.data, 'fields').map((f): FieldDef => ({ name: f.name ?? f.key, label: f.label ?? f.name ?? f.key, required: f.required !== false, pattern: f.pattern ?? f.regex, placeholder: f.placeholder ?? f.example, type: f.type, minLength: f.minLength, maxLength: f.maxLength, hint: f.hint }));
+  // API: { country, items: [{ key, label, pattern?, placeholder? }] }. All listed fields are required.
+  // `accountName` (when listed) is filled from the account holder name input above, not shown twice.
+  const all = asList<any>(q.data, 'fields').map((f): FieldDef => ({ name: f.key ?? f.name, label: f.label ?? f.key ?? f.name, required: f.required !== false, pattern: f.pattern ?? f.regex, placeholder: f.placeholder ?? f.example, type: f.type, minLength: f.minLength, maxLength: f.maxLength, hint: f.hint }));
+  const wantsAccountName = all.some((f) => f.name === 'accountName');
+  const fields = all.filter((f) => f.name !== 'accountName');
   const [values, setValues] = useState<Record<string, string>>({});
   const [accountName, setAccountName] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -252,7 +261,8 @@ function DetailsStep({ country, bank, onSaved }: { country: any; bank: any; onSa
       if (f.required) s = s.min(1, `Enter ${f.label.toLowerCase()}`);
       if (f.minLength) s = s.min(f.minLength, `${f.label} is too short`);
       if (f.maxLength) s = s.max(f.maxLength, `${f.label} is too long`);
-      if (f.pattern) { try { const re = new RegExp(f.pattern); s = s.refine((v) => !v || re.test(v), `${f.label} doesn't look right`) as unknown as z.ZodString; } catch { /* bad pattern from provider */ } }
+      // Patterns may use Unicode classes like \p{L}, which need the `u` flag.
+      if (f.pattern) { try { const re = new RegExp(f.pattern, 'u'); s = s.refine((v) => !v || re.test(v), `${f.label} doesn't look right`) as unknown as z.ZodString; } catch { /* bad pattern from provider */ } }
       shape[f.name] = f.required ? s : s.optional();
     }
     return z.object(shape);
@@ -269,9 +279,10 @@ function DetailsStep({ country, bank, onSaved }: { country: any; bank: any; onSa
     setBusy(true);
     setErr(null);
     try {
-      const b = await api<any>('/v1/cashout/beneficiaries', { method: 'POST', body: { country: country.code, currency: country.currency, bankCode: bank.code ?? bank.id, bankName: bank.name, accountName: accountName.trim(), fields: values } });
+      const name = accountName.trim();
+      const b = await api<any>('/v1/cashout/beneficiaries', { method: 'POST', body: { country: country.code, bankId: bank.id, bankName: bank.name, accountName: name, fields: wantsAccountName ? { ...values, accountName: name } : values } });
       mutate('/v1/cashout/beneficiaries');
-      onSaved({ country: country.code, bankName: bank.name, accountName: accountName.trim(), ...(b?.beneficiary ?? b) });
+      onSaved({ country: country.code, bankName: bank.name, accountName: name, ...b });
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : 'Could not save this account');
     } finally {
@@ -343,7 +354,7 @@ function PayoutHistory() {
             <li key={p.id} className="flex items-center gap-3 px-3 py-3">
               <span className="text-xl" aria-hidden>{flag(p.country ?? p.beneficiary?.country)}</span>
               <div className="min-w-0 flex-1"><p className="truncate text-[15px]">{p.beneficiary?.accountName ?? p.bankName ?? 'Bank account'}</p><p className="text-[12px] text-[var(--muted-2)]">{relTime(p.createdAt)}{p.receiveAmount ? ` · ${Number(p.receiveAmount).toLocaleString()} ${p.receiveCurrency ?? ''}` : ''}</p></div>
-              <span className="mono">{usd(p.amount ?? p.amountUsdc)}</span>
+              <span className="mono">{usd(p.amount)}</span>
               <StatusChip status={p.status} />
             </li>
           ))}
@@ -353,3 +364,7 @@ function PayoutHistory() {
   );
 }
 
+const KYC_RANK: Record<string, number> = { NONE: 0, BASIC: 1, FULL: 2 };
+function kycOk(have: string, need: string): boolean {
+  return (KYC_RANK[have] ?? 0) >= (KYC_RANK[need] ?? 0);
+}

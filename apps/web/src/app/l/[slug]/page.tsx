@@ -8,11 +8,12 @@ import { useApi } from '@/lib/hooks';
 
 export default function PaymentLinkPage() {
   const { slug } = useParams<{ slug: string }>();
-  const q = useApi<any>(`/v1/links/${encodeURIComponent(slug)}`);
-  const d = q.data;
-  const l = d?.link ?? d;
-  const owner = d?.user ?? d?.owner ?? l?.user;
-  const expired = l?.expiresAt && new Date(l.expiresAt).getTime() < Date.now();
+  // Each GET counts a view, so don't refetch on focus.
+  const q = useApi<any>(`/v1/links/${encodeURIComponent(slug)}`, { revalidateOnFocus: false, dedupeMs: 60_000 });
+  // API: { slug, type, amount, suggestedAmounts, note, expired, expiresAt, sandbox, recipient: { handle, displayName, avatarUrl, platforms } }
+  const l = q.data;
+  const owner = l?.recipient;
+  const expired = l?.expired || (l?.expiresAt && new Date(l.expiresAt).getTime() < Date.now());
   const inactive = l && (l.active === false ? 'This link has been turned off.' : expired ? 'This link has expired.' : null);
 
   return (
@@ -22,7 +23,7 @@ export default function PaymentLinkPage() {
         {q.error && <div className="card"><ErrorState error={q.error instanceof ApiError && q.error.status === 404 ? "This link doesn't exist." : q.error} onRetry={q.reload} title="Can't open this link" /></div>}
         {l && (
           <PublicPayCard
-            payee={{ displayName: owner?.displayName ?? 'Smoney user', handle: owner?.primaryHandle ?? owner?.handle ?? '', avatarUrl: owner?.avatarUrl }}
+            payee={{ displayName: owner?.displayName ?? 'Smoney user', handle: owner?.handle ?? '', avatarUrl: owner?.avatarUrl }}
             title={l.type === 'TIP' ? `Tip ${owner?.displayName ?? ''}`.trim() : `Pay ${owner?.displayName ?? ''}`.trim()}
             note={l.note}
             fixedAmount={l.type === 'FIXED' ? String(l.amount) : null}

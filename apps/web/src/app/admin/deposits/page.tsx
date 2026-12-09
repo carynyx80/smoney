@@ -7,14 +7,14 @@ import { api } from '@/lib/api';
 import { mutate } from '@/lib/hooks';
 import { dateTime, shortAddr, toAmountString, usd } from '@/lib/format';
 
-type F = 'all' | 'pending' | 'swept' | 'stuck';
+type F = 'all' | 'confirming' | 'credited' | 'swept' | 'stuck';
 
 export default function AdminDeposits() {
   const [f, setF] = useState<F>('all');
   const path = f === 'all' ? '/v1/admin/deposits' : `/v1/admin/deposits?status=${f}`;
   return (
     <div className="flex flex-col gap-5">
-      <Tabs value={f} onChange={setF} size="sm" items={[{ value: 'all', label: 'All' }, { value: 'pending', label: 'Pending' }, { value: 'swept', label: 'Swept' }, { value: 'stuck', label: 'Stuck' }]} />
+      <Tabs value={f} onChange={setF} size="sm" items={[{ value: 'all', label: 'All' }, { value: 'confirming', label: 'Confirming' }, { value: 'credited', label: 'Credited' }, { value: 'swept', label: 'Swept' }, { value: 'stuck', label: 'Stuck' }]} />
       <AdminTable<any>
         path={path}
         listKey="deposits"
@@ -22,7 +22,7 @@ export default function AdminDeposits() {
         empty="No deposits"
         cols={[
           { key: 'when', label: 'When', render: (d) => dateTime(d.createdAt) },
-          { key: 'user', label: 'User', render: (d) => `@${d.user?.primaryHandle ?? '—'}` },
+          { key: 'user', label: 'User', render: (d) => (d.userId ? <Mono title={d.userId}>{String(d.userId).slice(-8)}</Mono> : '—') },
           { key: 'net', label: 'Network', render: (d) => getChain(d.network)?.name ?? d.network },
           { key: 'tok', label: 'Token', render: (d) => d.token },
           { key: 'amt', label: 'Amount', className: 'text-right', render: (d) => <Mono>{usd(d.amount)}</Mono> },

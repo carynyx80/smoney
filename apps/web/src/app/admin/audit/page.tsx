@@ -15,7 +15,7 @@ export default function AdminAudit() {
         empty="No audit entries"
         cols={[
           { key: 'when', label: 'When', render: (a) => dateTime(a.createdAt) },
-          { key: 'who', label: 'Who', render: (a) => (a.actor?.primaryHandle ? `@${a.actor.primaryHandle}` : a.actorId ? <Mono>{String(a.actorId).slice(-8)}</Mono> : 'system') },
+          { key: 'who', label: 'Who', render: (a) => (a.actor === 'system' ? 'system' : a.actor ? `@${a.actor}` : a.actorId ? <Mono>{String(a.actorId).slice(-8)}</Mono> : 'system') },
           { key: 'what', label: 'Action', render: (a) => <Mono>{a.action}</Mono> },
           { key: 'target', label: 'Target', render: (a) => <Mono>{a.target ?? '—'}</Mono> },
           { key: 'reason', label: 'Reason', render: (a) => <span className="text-[13px] text-[var(--muted)]">{a.reason ?? ''}</span> },

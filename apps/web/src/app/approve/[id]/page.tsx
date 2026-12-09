@@ -24,7 +24,8 @@ export default function ApprovePage() {
   const amount = parseAmount(a?.amount ?? 0);
   const quote = quoteSend(amount, true, (me.data?.user.tier ?? 'FREE') as TierId);
   const fee = a?.fee !== undefined ? parseAmount(a.fee) : quote.fee;
-  const merchantName = a?.merchantName ?? a?.merchant?.displayName ?? 'Shop';
+  // API approval: { id (= checkout id), checkoutId, amount, fee: '0.00', currency, description, merchant: { handle, displayName, avatarUrl }, expiresAt, sandbox }
+  const merchantName = a?.merchant?.displayName ?? a?.merchantName ?? 'Shop';
 
   const approve = async () => {
     setErr(null);

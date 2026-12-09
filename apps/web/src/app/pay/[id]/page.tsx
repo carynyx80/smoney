@@ -17,13 +17,14 @@ export default function HostedCheckoutPage() {
   const { id } = useParams<{ id: string }>();
   const [polling, setPolling] = useState(false);
   const q = useApi<any>(`/v1/checkouts/${encodeURIComponent(id)}`, { refreshInterval: polling ? 2000 : undefined });
-  const c = q.data?.checkout ?? q.data;
+  const c = q.data;
   const [username, setUsername] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [approval, setApproval] = useState<any>(null);
   const status = String(c?.status ?? '').toUpperCase();
-  const left = useCountdown(approval?.expiresAt ?? c?.approvalExpiresAt ?? null);
+  // identify -> { status: 'awaiting_approval', approvalExpiresAt, payer: { handle (masked), avatarUrl } }
+  const left = useCountdown(approval?.approvalExpiresAt ?? c?.approvalExpiresAt ?? null);
   const merchant = c?.merchant ?? { displayName: c?.merchantName, handle: c?.merchantHandle, avatarUrl: c?.merchantAvatar };
   const success = safeUrl(c?.successUrl);
   const cancel = safeUrl(c?.cancelUrl);
@@ -88,7 +89,8 @@ export default function HostedCheckoutPage() {
                 <p className="text-lg font-semibold">Approve in your Smoney app</p>
                 <p className="text-sm text-[var(--muted)]">We sent a request to {approval?.payer?.handle ? <span className="mono">@{approval.payer.handle}</span> : 'your account'}. Open Smoney and slide to pay.</p>
                 <p className="flex items-center gap-2 text-[13px] text-[var(--muted-2)]"><Spinner size={12} /> Waiting · <span className="mono">{mmss(left)}</span></p>
-                {(approval?.approvalId ?? approval?.id) && <a className="text-[13px] underline" href={`/approve/${approval.approvalId ?? approval.id}`} target="_blank" rel="noopener noreferrer">No notification? Approve on the web</a>}
+                {/* The approval id is the checkout id. */}
+                <a className="text-[13px] underline" href={`/approve/${encodeURIComponent(id)}`} target="_blank" rel="noopener noreferrer">No notification? Approve on the web</a>
                 <button type="button" className="text-[13px] text-[var(--muted)] hover:text-white" onClick={() => { setApproval(null); setPolling(false); }}>Use a different username</button>
               </div>
             ) : (

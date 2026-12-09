@@ -70,7 +70,7 @@ export function fieldsSchema(fields: RequiredField[]) {
   for (const f of fields) {
     let s = z.string().trim().min(1, `${f.label} is required`).max(64);
     if (f.pattern) {
-      try { s = s.regex(new RegExp(f.pattern), `${f.label} looks wrong`); } catch { /* bad pattern from provider; skip */ }
+      try { s = s.regex(new RegExp(f.pattern, 'u'), `${f.label} looks wrong`); } catch { /* bad pattern from provider; skip */ }
     }
     shape[f.key] = s;
   }

@@ -12,12 +12,12 @@ export default function AdminKyc() {
       empty="No KYC cases"
       cols={[
         { key: 'when', label: 'Submitted', render: (k) => dateTime(k.createdAt) },
-        { key: 'user', label: 'User', render: (k) => `@${k.user?.primaryHandle ?? '—'}` },
+        { key: 'user', label: 'User', render: (k) => (k.user ? `@${k.user}` : '—') },
         { key: 'prov', label: 'Provider', render: (k) => <Mono>{k.provider ?? '—'}</Mono> },
         { key: 'level', label: 'Level', render: (k) => <Mono>{k.level ?? '—'}</Mono> },
-        { key: 'country', label: 'Country', render: (k) => k.country ?? '—' },
+        { key: 'ukyc', label: 'User level now', render: (k) => <Mono>{k.userKycLevel ?? '—'}</Mono> },
         { key: 'status', label: 'Status', render: (k) => <StatusChip status={k.status} /> },
-        { key: 'reason', label: 'Notes', render: (k) => <span className="text-[13px] text-[var(--muted)]">{k.rejectionReason ?? k.reason ?? ''}</span> },
+        { key: 'reason', label: 'Notes', render: (k) => <span className="text-[13px] text-[var(--muted)]">{k.reason ?? ''}</span> },
       ]}
     />
   );

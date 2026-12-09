@@ -36,7 +36,7 @@ export default function DevelopersPage() {
         <ApiKeys sandbox={sandbox} />
         <Usage />
       </div>
-      <Webhooks />
+      <Webhooks sandbox={sandbox} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <SectionTitle action={<CopyButton text={SDK_SNIPPET} small />}>JS SDK</SectionTitle>
@@ -51,7 +51,8 @@ export default function DevelopersPage() {
 
 function ApiKeys({ sandbox }: { sandbox: boolean }) {
   const q = useApi<any>('/v1/api-keys');
-  const keys = asList<any>(q.data, 'keys').filter((k) => (sandbox ? k.mode !== 'LIVE' : k.mode === 'LIVE'));
+  // API key objects carry mode 'test' | 'live'.
+  const keys = asList<any>(q.data, 'keys').filter((k) => (String(k.mode).toLowerCase() === 'live') !== sandbox);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [scopes, setScopes] = useState<string[]>(['read', 'payments:write']);
@@ -67,8 +68,9 @@ function ApiKeys({ sandbox }: { sandbox: boolean }) {
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<any>('/v1/api-keys', { method: 'POST', body: { name: name.trim() || 'My key', scopes, mode: sandbox ? 'SANDBOX' : 'LIVE' } });
-      setCreated(r.key ?? r.secret ?? r.apiKey?.key ?? null);
+      const r = await api<any>('/v1/api-keys', { method: 'POST', body: { name: name.trim() || 'My key', scopes, mode: sandbox ? 'test' : 'live' } });
+      // The full key is returned once, as `key`.
+      setCreated(r?.key ?? null);
       mutate('/v1/api-keys');
       setName('');
     } catch (e2) {
@@ -141,25 +143,31 @@ function ApiKeys({ sandbox }: { sandbox: boolean }) {
 }
 
 function Usage() {
+  // API: { totalRequests, keys[], daily: [{ date, apiPayments, volume, deliveries, failedDeliveries }] (14 days), sandboxBalance }
   const q = useApi<any>('/v1/developers/usage');
-  const days = asList<any>(q.data, 'daily').slice(-30);
-  const max = Math.max(1, ...days.map((d) => Number(d.count ?? d.requests ?? 0)));
-  const total = days.reduce((s, d) => s + Number(d.count ?? d.requests ?? 0), 0);
+  const days = asList<any>(q.data, 'daily');
+  const val = (d: any) => Number(d.apiPayments ?? 0);
+  const max = Math.max(1, ...days.map(val));
+  const payments = days.reduce((s, d) => s + val(d), 0);
+  const deliveries = days.reduce((s, d) => s + Number(d.deliveries ?? 0), 0);
+  const failed = days.reduce((s, d) => s + Number(d.failedDeliveries ?? 0), 0);
+  const totalRequests = Number(q.data?.totalRequests ?? 0);
   const W = 300, H = 120, bw = days.length ? W / days.length : W;
   return (
     <Card className="flex flex-col gap-3">
-      <SectionTitle>API usage · last 30 days</SectionTitle>
+      <SectionTitle>API usage · last {days.length || 14} days</SectionTitle>
       {q.loading ? <Skeleton className="h-[140px]" /> : q.error ? <ErrorState error={q.error} onRetry={q.reload} /> : (
         <>
-          <p><span className="mono text-3xl">{total.toLocaleString()}</span> <span className="text-sm text-[var(--muted)]">requests</span></p>
+          <p><span className="mono text-3xl">{payments.toLocaleString()}</span> <span className="text-sm text-[var(--muted)]">API payments</span></p>
+          <p className="text-[12px] text-[var(--muted-2)]"><span className="mono">{totalRequests.toLocaleString()}</span> requests all time · <span className="mono">{deliveries.toLocaleString()}</span> webhook deliveries{failed ? <> (<span className="mono">{failed}</span> failed)</> : null}</p>
           {days.length === 0 ? <p className="text-sm text-[var(--muted)]">No calls yet.</p> : (
-            <svg viewBox={`0 0 ${W} ${H + 16}`} className="h-[140px] w-full" role="img" aria-label={`API requests per day, ${total} total`}>
+            <svg viewBox={`0 0 ${W} ${H + 16}`} className="h-[140px] w-full" role="img" aria-label={`API payments per day, ${payments} total`}>
               <defs><linearGradient id="ug" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--accent-b)" /><stop offset="1" stopColor="var(--accent-a)" stopOpacity=".5" /></linearGradient></defs>
               <line x1="0" x2={W} y1={H} y2={H} stroke="var(--line)" />
               {days.map((d, i) => {
-                const v = Number(d.count ?? d.requests ?? 0);
+                const v = val(d);
                 const h = (v / max) * (H - 6);
-                return <rect key={d.date ?? i} x={i * bw + bw * 0.15} y={H - h} width={bw * 0.7} height={Math.max(h, v ? 1 : 0)} rx={Math.min(3, bw * 0.3)} fill="url(#ug)"><title>{`${d.date}: ${v}`}</title></rect>;
+                return <rect key={d.date ?? i} x={i * bw + bw * 0.15} y={H - h} width={bw * 0.7} height={Math.max(h, v ? 1 : 0)} rx={Math.min(3, bw * 0.3)} fill="url(#ug)"><title>{`${d.date}: ${v} payments, $${d.volume ?? '0.00'}`}</title></rect>;
               })}
               {days.length > 1 && <><text x="0" y={H + 13} fontSize="9" fill="var(--muted-2)" fontFamily="var(--font-mono)">{String(days[0].date ?? '').slice(5)}</text><text x={W} y={H + 13} fontSize="9" fill="var(--muted-2)" textAnchor="end" fontFamily="var(--font-mono)">{String(days[days.length - 1].date ?? '').slice(5)}</text></>}
             </svg>
@@ -170,9 +178,10 @@ function Usage() {
   );
 }
 
-function Webhooks() {
+function Webhooks({ sandbox }: { sandbox: boolean }) {
   const q = useApi<any>('/v1/webhooks');
-  const hooks = asList<any>(q.data, 'webhooks');
+  // Endpoints are per mode ('test' | 'live'), like keys.
+  const hooks = asList<any>(q.data, 'webhooks').filter((h) => (String(h.mode).toLowerCase() === 'live') !== sandbox);
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
   const [events, setEvents] = useState<string[]>([...WEBHOOK_EVENTS]);
@@ -190,8 +199,9 @@ function Webhooks() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<any>('/v1/webhooks', { method: 'POST', body: { url, events } });
-      setSecret(r.secret ?? r.webhook?.secret ?? null);
+      const r = await api<any>('/v1/webhooks', { method: 'POST', body: { url, events, mode: sandbox ? 'test' : 'live' } });
+      // The signing secret is returned once, as `secret` (GET /v1/webhooks/:id/secret can reveal it later).
+      setSecret(r?.secret ?? null);
       mutate('/v1/webhooks');
       setUrl('');
     } catch (e2) {
@@ -300,8 +310,8 @@ function DeliveryLog({ id, url }: { id: string; url: string }) {
         {items.map((d) => (
           <li key={d.id} className="flex items-center gap-3 border-b border-[var(--line)] py-3 last:border-0">
             <div className="min-w-0 flex-1">
-              <p className="mono truncate text-sm">{d.eventType ?? d.type ?? d.event}</p>
-              <p className="text-[12px] text-[var(--muted-2)]">{dateTime(d.createdAt)} · {d.attempts ?? 1} attempt{(d.attempts ?? 1) === 1 ? '' : 's'}{d.responseStatus ? ` · HTTP ${d.responseStatus}` : ''}</p>
+              <p className="mono truncate text-sm">{d.eventType}</p>
+              <p className="text-[12px] text-[var(--muted-2)]">{dateTime(d.createdAt)} · {d.attempts ?? 1} attempt{(d.attempts ?? 1) === 1 ? '' : 's'}{d.responseCode ? ` · HTTP ${d.responseCode}` : ''}</p>
             </div>
             <StatusChip status={d.status} />
             <button type="button" className={cx('icon-btn !h-8 !w-8')} aria-label="Resend" onClick={() => resend(d.id)}><IconRefresh size={14} /></button>

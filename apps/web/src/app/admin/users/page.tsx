@@ -11,7 +11,7 @@ export default function AdminUsers() {
       search
       empty="No users found"
       cols={[
-        { key: 'user', label: 'User', render: (u) => <span className="flex items-center gap-2"><Avatar src={u.avatarUrl} name={u.displayName} size={28} /><span><span className="block">{u.displayName}</span><Mono>@{u.primaryHandle}</Mono></span></span> },
+        { key: 'user', label: 'User', render: (u) => <span className="flex items-center gap-2"><Avatar src={u.avatarUrl} name={u.displayName} size={28} /><span><span className="block">{u.displayName}</span><Mono>@{u.handle}</Mono></span></span> },
         { key: 'role', label: 'Role', render: (u) => <Mono>{u.role}</Mono> },
         { key: 'kyc', label: 'KYC', render: (u) => <Mono>{u.kycLevel}</Mono> },
         { key: 'tier', label: 'Tier', render: (u) => <Mono>{u.tier}</Mono> },
@@ -23,9 +23,9 @@ export default function AdminUsers() {
         const s = String(u.status).toUpperCase();
         return (
           <>
-            {s !== 'FROZEN' && <ActionButton label="Freeze" danger path={`/v1/admin/users/${u.id}/freeze`} revalidate="/v1/admin/users">@{u.primaryHandle} can&apos;t send, cash out or spend until unfrozen.</ActionButton>}
-            {s === 'ACTIVE' && <ActionButton label="Limit" path={`/v1/admin/users/${u.id}/limit`} revalidate="/v1/admin/users">Drops @{u.primaryHandle} to unverified limits.</ActionButton>}
-            {(s === 'FROZEN' || s === 'LIMITED') && <ActionButton label="Restore" path={`/v1/admin/users/${u.id}/unfreeze`} revalidate="/v1/admin/users">Restores normal access for @{u.primaryHandle}.</ActionButton>}
+            {s !== 'FROZEN' && <ActionButton label="Freeze" danger path={`/v1/admin/users/${u.id}/freeze`} revalidate="/v1/admin/users">@{u.handle} can&apos;t send, cash out or spend until unfrozen.</ActionButton>}
+            {s === 'ACTIVE' && <ActionButton label="Limit" path={`/v1/admin/users/${u.id}/limit`} revalidate="/v1/admin/users">Drops @{u.handle} to unverified limits.</ActionButton>}
+            {(s === 'FROZEN' || s === 'LIMITED') && <ActionButton label="Restore" path={`/v1/admin/users/${u.id}/unfreeze`} revalidate="/v1/admin/users">Restores normal access for @{u.handle}.</ActionButton>}
           </>
         );
       }}

@@ -4,12 +4,12 @@ import { prisma, type Platform } from '@smoney/db';
 import { LINKABLE_PLATFORMS } from '@smoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
-import { requireUser } from '../lib/auth';
+import { requireSession, requireUser } from '../lib/auth';
 import { pkceChallenge, randomToken, sha256 } from '../lib/crypto';
 import { AppError } from '../lib/errors';
 import { parse, RATE_LIMITS, requestCountry } from '../lib/http';
 import { providers } from '../lib/providers';
-import { clearSessionCookies, COOKIE, issueSession, rotateSession } from '../lib/session';
+import { ACCESS_TTL_SEC, clearSessionCookies, COOKIE, issueSession, rotateSession, signAccessToken } from '../lib/session';
 import { demoLogin, getMe, upsertOAuthIdentity } from '../services/users';
 
 const PlatformParam = z.object({ platform: z.enum(LINKABLE_PLATFORMS) });
@@ -95,6 +95,11 @@ export async function authRoutes(app: FastifyInstance) {
     const body = parse(z.object({ refreshToken: z.string().optional() }), request.body);
     const r = await rotateSession(request, reply, body.refreshToken);
     return { accessToken: r.accessToken, expiresIn: r.expiresIn };
+  });
+
+  /** Short-lived token for the WebSocket handshake, without rotating the refresh token. */
+  app.get('/v1/auth/ws-token', { preHandler: requireSession }, async (request) => {
+    return { token: signAccessToken({ sub: request.user!.id, sid: request.sessionId! }), expiresIn: ACCESS_TTL_SEC };
   });
 
   app.post('/v1/auth/logout', async (request, reply) => {

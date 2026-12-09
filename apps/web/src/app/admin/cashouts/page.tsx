@@ -16,10 +16,10 @@ export default function AdminCashouts() {
         empty="No cash-outs"
         cols={[
           { key: 'when', label: 'When', render: (p) => dateTime(p.createdAt) },
-          { key: 'user', label: 'User', render: (p) => `@${p.user?.primaryHandle ?? '—'}` },
+          { key: 'user', label: 'User', render: (p) => (p.user ? `@${p.user}` : '—') },
           { key: 'country', label: 'Country', render: (p) => p.country ?? p.beneficiary?.country ?? '—' },
           { key: 'prov', label: 'Provider', render: (p) => <Mono>{p.provider ?? '—'}</Mono> },
-          { key: 'amt', label: 'Amount', className: 'text-right', render: (p) => <Mono>{usd(p.amount ?? p.amountUsdc)}</Mono> },
+          { key: 'amt', label: 'Amount', className: 'text-right', render: (p) => <Mono>{usd(p.amount)}</Mono> },
           { key: 'recv', label: 'They receive', className: 'text-right', render: (p) => <Mono>{p.receiveAmount ? `${Number(p.receiveAmount).toLocaleString()} ${p.receiveCurrency ?? ''}` : '—'}</Mono> },
           { key: 'status', label: 'Status', render: (p) => <StatusChip status={p.status} /> },
         ]}

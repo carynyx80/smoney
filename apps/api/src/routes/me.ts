@@ -92,7 +92,7 @@ export async function meRoutes(app: FastifyInstance) {
   app.post('/v1/me/identities/:platform/link', { preHandler: [requireSession] }, async (request) => {
     const { platform } = parse(z.object({ platform: z.enum(LINKABLE_PLATFORMS) }), request.params);
     if (!env.PAPER_MODE) {
-      return { redirectUrl: `${env.API_URL.replace(/\/$/, '')}/v1/auth/${platform}/start?link=1&redirect=${encodeURIComponent('/app/settings')}` };
+      return { redirectUrl: `${env.WEB_URL.replace(/\/$/, '')}/sm-api/v1/auth/${platform}/start?link=1&redirect=${encodeURIComponent('/app/settings')}` };
     }
     // Paper mode: instant mock link (stands in for completing that platform's OAuth).
     const body = parse(z.object({ handle: z.string().max(60).optional() }), request.body);

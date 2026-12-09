@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { PLATFORM_LABEL, type Platform } from '@smoney/shared';
+import { PLATFORM_LABEL, normalisePhone, type Platform } from '@smoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
 import { Avatar, ErrorState, InlineError, Notice, Skeleton } from '@/components/app/primitives';
@@ -12,7 +12,8 @@ import { api, ApiError } from '@/lib/api';
 import { isPaperBuild, useApi, type Me } from '@/lib/hooks';
 import { relTime, usd } from '@/lib/format';
 
-interface ClaimView { senderName: string; senderHandle: string; senderAvatar?: string | null; amount: string; platform: Platform; handle: string; status: string; expiresAt?: string; devCode?: string }
+// GET /v1/claims/:token. status: pending | claimed | refunded | cancelled | expired. needsOtp for WhatsApp.
+interface ClaimView { senderName: string; senderHandle: string; senderAvatar?: string | null; amount: string; note?: string | null; platform: Platform; handle: string; status: string; expiresAt?: string; needsOtp?: boolean }
 
 export default function ClaimPage() {
   const { token } = useParams<{ token: string }>();
@@ -46,7 +47,8 @@ export default function ClaimPage() {
 
   // Auto-claim after returning from OAuth (?auto=1)
   useEffect(() => {
-    if (me && c && c.status?.toLowerCase() === 'pending' && new URLSearchParams(window.location.search).get('auto') === '1' && !claimed && !busy && !mismatch) claim();
+    // WhatsApp claims confirm the number by code instead (see WhatsAppClaim).
+    if (me && c && c.platform !== 'whatsapp' && c.status?.toLowerCase() === 'pending' && new URLSearchParams(window.location.search).get('auto') === '1' && !claimed && !busy && !mismatch) claim();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me, c]);
 
@@ -74,6 +76,10 @@ export default function ClaimPage() {
 
   const returnTo = `/claim/${token}?auto=1`;
   const status = c?.status?.toLowerCase();
+  const isWa = c?.platform === 'whatsapp';
+  // A signed-in user who already linked a WhatsApp number can claim directly; otherwise confirm the number by code.
+  const hasWa = !!me?.identities?.some((i) => i.platform === 'whatsapp');
+  const needsCode = isWa && (!hasWa || !!mismatch);
 
   return (
     <PublicShell>
@@ -100,28 +106,39 @@ export default function ClaimPage() {
             {status === 'pending' && (
               <>
                 {c.expiresAt && <p className="text-[13px] text-[var(--muted-2)]">Claim it {relTime(c.expiresAt).startsWith('in') ? `within ${relTime(c.expiresAt).slice(3)}` : 'soon'}. After that it goes back to {c.senderName}.</p>}
-                {mismatch && (
+                {mismatch && !isWa && (
                   <Notice tone="error" className="w-full text-left">
                     This payment was sent to a different {PLATFORM_LABEL[c.platform]} account. You&apos;re signed in as <span className="mono">@{me?.user.primaryHandle}</span>. Sign in with the account it was sent to.
                     <button type="button" className="mt-2 block underline" onClick={signOut}>Sign out and switch account</button>
                   </Notice>
                 )}
                 {me === undefined && <Skeleton className="h-14 w-full" />}
-                {me && !mismatch && (
+                {me && !mismatch && !needsCode && (
                   <>
                     <p className="text-sm text-[var(--muted)]">Signed in as <span className="mono text-white">@{me.user.primaryHandle}</span></p>
                     <button type="button" className="btn btn-primary btn-lg w-full" onClick={claim} disabled={busy} data-testid="claim-button">{busy ? 'Claiming…' : `Claim ${usd(c.amount)}`}</button>
                   </>
                 )}
-                {me === null && c.platform === 'whatsapp' && <WhatsAppClaim token={token} onClaimed={(a) => setClaimed(a ?? c.amount)} />}
+                {me && needsCode && (
+                  <>
+                    <p className="text-sm text-[var(--muted)]">Signed in as <span className="mono text-white">@{me.user.primaryHandle}</span>. Confirm the WhatsApp number this was sent to.</p>
+                    <WhatsAppClaim token={token} onClaimed={(a) => { setClaimed(a ?? c.amount); loadMe(); }} />
+                  </>
+                )}
+                {me === null && isWa && (
+                  <>
+                    <p className="text-sm text-[var(--muted)]">Sign in (or create your free account), then confirm your WhatsApp number with a code.</p>
+                    <Link href={`/signin?next=${encodeURIComponent(`/claim/${token}`)}`} className="btn btn-primary btn-lg w-full !gap-3"><PlatformIcon platform="whatsapp" size={20} className="text-[var(--ink)]" /> Sign in to claim</Link>
+                  </>
+                )}
                 {me === null && c.platform !== 'whatsapp' && (
                   <a href={oauthStartUrl(c.platform, returnTo)} className="btn btn-primary btn-lg w-full !gap-3">
                     <PlatformIcon platform={c.platform} size={20} className="text-[var(--ink)]" /> Continue with {PLATFORM_LABEL[c.platform] ?? c.platform}
                   </a>
                 )}
-                {me === null && paper && c.platform !== 'whatsapp' && (
+                {me === null && paper && (
                   <form onSubmit={demo} className="flex w-full flex-col gap-2 border-t border-[var(--line)] pt-4 text-left">
-                    <label htmlFor="claim-demo" className="text-[13px] text-[var(--muted)]">Paper mode: demo login as the {PLATFORM_LABEL[c.platform]} handle this was sent to</label>
+                    <label htmlFor="claim-demo" className="text-[13px] text-[var(--muted)]">{isWa ? 'Paper mode: demo login with any handle, then confirm the number' : `Paper mode: demo login as the ${PLATFORM_LABEL[c.platform]} handle this was sent to`}</label>
                     <div className="flex gap-2">
                       <input id="claim-demo" className="input mono" placeholder="their handle" autoCapitalize="none" value={demoHandle} onChange={(e) => setDemoHandle(e.target.value)} />
                       <button type="submit" className="btn btn-ghost shrink-0" disabled={busy || !demoHandle.trim()} data-testid="claim-demo-login">Log in</button>
@@ -139,33 +156,40 @@ export default function ClaimPage() {
   );
 }
 
+/**
+ * POST /v1/claims/:token/otp/start { phone } — the number must be the one the payment was sent to.
+ * POST /v1/claims/:token/otp/verify { code, phone } (signed in) — links the number and claims: { status, amount, paymentId }.
+ */
 function WhatsAppClaim({ token, onClaimed }: { token: string; onClaimed: (amount?: string) => void }) {
-  const [stage, setStage] = useState<'start' | 'code'>('start');
+  const [stage, setStage] = useState<'phone' | 'code'>('phone');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [devCode, setDevCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const start = async () => {
+  const norm = normalisePhone(phone);
+  const start = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!norm) { setErr('Include your country code, like +234 801 234 5678'); return; }
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<any>(`/v1/claims/${encodeURIComponent(token)}/otp/start`, { method: 'POST', body: {} });
-      setDevCode(r?.devCode ?? r?.code ?? null);
+      const r = await api<any>(`/v1/claims/${encodeURIComponent(token)}/otp/start`, { method: 'POST', body: { phone: norm } });
+      setDevCode(r?.devCode ?? null);
       setStage('code');
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not send code');
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Could not send code');
     } finally {
       setBusy(false);
     }
   };
   const verify = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(code)) { setErr('Enter the 6-digit code'); return; }
+    if (!/^\d{4,10}$/.test(code)) { setErr('Enter the code we sent'); return; }
     setBusy(true);
     setErr(null);
     try {
-      const r = await api<any>(`/v1/claims/${encodeURIComponent(token)}/otp/verify`, { method: 'POST', body: { code } });
-      if (r?.accessToken) localStorage.setItem('sm_access', r.accessToken);
+      const r = await api<any>(`/v1/claims/${encodeURIComponent(token)}/otp/verify`, { method: 'POST', body: { code, phone: norm ?? undefined }, idempotent: true });
       onClaimed(r?.amount);
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : 'That code did not work');
@@ -175,15 +199,20 @@ function WhatsAppClaim({ token, onClaimed }: { token: string; onClaimed: (amount
   };
   return (
     <div className="flex w-full flex-col gap-3">
-      {stage === 'start' ? (
-        <button type="button" className="btn btn-primary btn-lg w-full !gap-3" onClick={start} disabled={busy}><PlatformIcon platform="whatsapp" size={20} className="text-[var(--ink)]" /> {busy ? 'Sending…' : 'Send me a code on WhatsApp'}</button>
+      {stage === 'phone' ? (
+        <form onSubmit={start} className="flex flex-col gap-2 text-left">
+          <label htmlFor="wa-phone" className="text-[13px] text-[var(--muted)]">Your WhatsApp number</label>
+          <input id="wa-phone" className="input mono" type="tel" inputMode="tel" autoComplete="tel" placeholder="+234 801 234 5678" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <button type="submit" className="btn btn-primary btn-lg w-full !gap-3" disabled={busy}><PlatformIcon platform="whatsapp" size={20} className="text-[var(--ink)]" /> {busy ? 'Sending…' : 'Send me a code on WhatsApp'}</button>
+        </form>
       ) : (
         <form onSubmit={verify} className="flex flex-col gap-2 text-left">
-          <label htmlFor="otp" className="text-[13px] text-[var(--muted)]">Enter the 6-digit code we sent on WhatsApp</label>
-          <input id="otp" className="input mono text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
+          <label htmlFor="otp" className="text-[13px] text-[var(--muted)]">Enter the code we sent to <span className="mono">{norm}</span></label>
+          <input id="otp" className="input mono text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
           {devCode && <p className="text-center text-[12px] text-[var(--warning)]">Paper mode code: <span className="mono">{devCode}</span></p>}
           <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Checking…' : 'Verify and claim'}</button>
-          <button type="button" className="text-[13px] text-[var(--muted)]" onClick={start} disabled={busy}>Send a new code</button>
+          <button type="button" className="text-[13px] text-[var(--muted)]" onClick={() => start()} disabled={busy}>Send a new code</button>
+          <button type="button" className="text-[13px] text-[var(--muted)]" onClick={() => { setStage('phone'); setCode(''); }} disabled={busy}>Use a different number</button>
         </form>
       )}
       <InlineError>{err}</InlineError>

@@ -87,8 +87,9 @@ export async function authenticate(request: FastifyRequest, _reply: FastifyReply
       request.user = r.user;
       request.sessionId = r.sessionId;
       request.authMethod = 'bearer';
+      return;
     }
-    return;
+    // Invalid/expired bearer: fall through to the cookie session (a stale copy must not hide a valid cookie).
   }
   const cookieToken = request.cookies?.[COOKIE.access];
   const hasSessionCookie = Boolean(cookieToken || request.cookies?.[COOKIE.refresh]);

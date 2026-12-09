@@ -13,8 +13,8 @@ export default function AdminPayments() {
       cols={[
         { key: 'when', label: 'When', render: (p) => dateTime(p.createdAt) },
         { key: 'type', label: 'Type', render: (p) => <Mono>{p.type}</Mono> },
-        { key: 'from', label: 'From', render: (p) => `@${p.sender?.primaryHandle ?? p.senderHandle ?? '—'}` },
-        { key: 'to', label: 'To', render: (p) => <Mono>{p.toPlatform ?? p.to?.platform}:{p.toHandle ?? p.to?.handle}</Mono> },
+        { key: 'from', label: 'From', render: (p) => (p.sender ? `@${p.sender}` : '—') },
+        { key: 'to', label: 'To', render: (p) => <Mono>{p.to?.platform}:{p.to?.handle}</Mono> },
         { key: 'amount', label: 'Amount', className: 'text-right', render: (p) => <Mono>{usd(p.amount)}</Mono> },
         { key: 'fee', label: 'Fee', className: 'text-right', render: (p) => <Mono>{usd(p.fee ?? 0)}</Mono> },
         { key: 'status', label: 'Status', render: (p) => <StatusChip status={p.status} /> },

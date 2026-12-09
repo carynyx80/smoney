@@ -16,7 +16,7 @@ export default function AdminDevelopers() {
           search
           empty="No API keys"
           cols={[
-            { key: 'owner', label: 'Owner', render: (k) => `@${k.user?.primaryHandle ?? '—'}` },
+            { key: 'owner', label: 'Owner', render: (k) => (k.user ? `@${k.user}` : '—') },
             { key: 'name', label: 'Name', render: (k) => k.name },
             { key: 'prefix', label: 'Prefix', render: (k) => <Mono>{k.prefix}••••</Mono> },
             { key: 'mode', label: 'Mode', render: (k) => <Mono>{k.mode}</Mono> },
@@ -33,10 +33,10 @@ export default function AdminDevelopers() {
           search
           empty="No webhook endpoints"
           cols={[
-            { key: 'owner', label: 'Owner', render: (w) => `@${w.user?.primaryHandle ?? '—'}` },
+            { key: 'owner', label: 'Owner', render: (w) => (w.user ? `@${w.user}` : '—') },
             { key: 'url', label: 'URL', render: (w) => <Mono>{w.url}</Mono> },
             { key: 'events', label: 'Events', render: (w) => <span className="text-[12px] text-[var(--muted)]">{(w.events ?? []).length} events</span> },
-            { key: 'fail', label: 'Failed (24h)', className: 'text-right', render: (w) => <Mono>{w.failedDeliveries ?? w.failures ?? 0}</Mono> },
+            { key: 'fail', label: 'Failed', className: 'text-right', render: (w) => <Mono>{w.failedDeliveries ?? 0}</Mono> },
             { key: 'created', label: 'Created', render: (w) => dateTime(w.createdAt) },
             { key: 'status', label: 'Status', render: (w) => <StatusChip status={w.active === false ? 'cancelled' : 'active'} /> },
           ]}
