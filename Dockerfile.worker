@@ -10,7 +10,7 @@ WORKDIR /app
 COPY . .
 
 # The worker imports services from @smoney/api, so the filter pulls the API package in too.
-RUN pnpm install --no-frozen-lockfile --filter "@smoney/worker..." \
+RUN pnpm install --frozen-lockfile --filter "@smoney/worker..." \
   && pnpm --filter @smoney/db generate
 
 ENV NODE_ENV=production

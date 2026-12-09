@@ -13,7 +13,7 @@ WORKDIR /app
 COPY . .
 
 # Install only the API and its workspace dependencies (@smoney/shared, @smoney/db, @smoney/providers).
-RUN pnpm install --no-frozen-lockfile --filter "@smoney/api..." \
+RUN pnpm install --frozen-lockfile --filter "@smoney/api..." \
   && pnpm --filter @smoney/db generate
 
 ENV NODE_ENV=production

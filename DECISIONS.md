@@ -24,7 +24,7 @@ Choices made where the brief was unclear. Each is the simplest sensible option.
 - `PAPER_MODE=true` is the default and is what the public demo deploy runs. All adapters use mocks.
 
 ## Migrations
-- `pnpm db:deploy` runs `prisma migrate deploy` when `prisma/migrations/` exists, otherwise `prisma db push` (first boot of the demo). Generate the baseline with `pnpm --filter @smoney/db exec prisma migrate dev --name init` against a local DB and commit it before going live.
+- Baseline migration `prisma/migrations/0_init` is committed; deploys run `prisma migrate deploy`. Add new migrations with `pnpm db:migrate`.
 
 ## Lockfile
-- Installs use `--no-frozen-lockfile` until `pnpm-lock.yaml` is committed; switch back to `--frozen-lockfile` once it is.
+- `pnpm-lock.yaml` is committed and every install uses `--frozen-lockfile`.
