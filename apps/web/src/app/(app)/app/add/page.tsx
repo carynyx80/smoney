@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { CHAINS, getChain, quoteOnRamp, toMicro, type NetworkId } from '@smoney/shared';
+import { BETA_TOPUP_MAX_USD, CHAINS, getChain, quoteOnRamp, toMicro, type NetworkId } from '@smoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';
@@ -47,12 +47,13 @@ function FromFiat() {
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<any>(null);
   const amt = toAmountString(amount);
+  const overBetaCap = (a: string) => me.paperMode && parseAmount(a) > toMicro(String(BETA_TOPUP_MAX_USD));
   const dAmt = useDebounced(amt, 350);
   const local = useMemo(() => (amt ? quoteOnRamp(toMicro(amt)) : null), [amt]);
   const country = me.user.country ?? 'US';
 
   useEffect(() => {
-    if (!dAmt || parseAmount(dAmt) < toMicro('5')) { setQuote(null); return; }
+    if (!dAmt || parseAmount(dAmt) < toMicro('5') || overBetaCap(dAmt)) { setQuote(null); return; }
     let live = true;
     setQLoading(true);
     setQErr(null);
@@ -128,6 +129,7 @@ function FromFiat() {
         )}
       </Card>
       {amt && parseAmount(amt) < toMicro('5') && <Notice tone="warn">The smallest top-up is $5.</Notice>}
+      {amt && overBetaCap(amt) && <Notice tone="warn">In the beta you can add up to ${BETA_TOPUP_MAX_USD.toLocaleString('en-US')} at a time.</Notice>}
       <InlineError>{qErr ?? err}</InlineError>
       <button type="button" className="btn btn-primary btn-lg w-full" disabled={!quote || busy || qLoading} onClick={confirm}>{busy ? 'Working…' : youPay ? `Pay ${payText(youPay)}` : 'Continue'}</button>
       {me.paperMode && <p className="text-center text-[13px] text-[var(--muted-2)]">Beta: this completes instantly with test money.</p>}
@@ -252,6 +254,7 @@ function SimulateDeposit({ network, tokens }: { network: string; tokens: string[
         <input aria-label="Amount" className="input mono" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
         <button type="button" className="btn btn-primary shrink-0" disabled={busy} onClick={run}>{busy ? 'Sending…' : 'Simulate deposit'}</button>
       </div>
+      <p className="text-[12px] text-[var(--muted-2)]">Up to ${BETA_TOPUP_MAX_USD.toLocaleString('en-US')} per test deposit.</p>
     </Card>
   );
 }

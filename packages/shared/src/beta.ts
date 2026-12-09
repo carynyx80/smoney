@@ -15,6 +15,8 @@ export const BETA_TASKS: BetaTask[] = [
 ];
 export const BETA_MAX_POINTS = BETA_TASKS.reduce((a, t) => a + t.points, 0);
 export const BETA_STARTING_BALANCE_USD = '500.00';
+/** Most test money one beta top-up (Add money or a simulated deposit) can add. */
+export const BETA_TOPUP_MAX_USD = 1000;
 
 export const AIRDROP = {
   /** total prize pool in USD (paid in USDC) */

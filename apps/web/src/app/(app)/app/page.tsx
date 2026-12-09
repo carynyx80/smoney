@@ -33,7 +33,7 @@ export default function HomePage() {
   for (const a of pendingApprovals.slice(0, 3)) attention.push({ key: `ap-${a.id}`, href: `/approve/${a.id}`, title: `Approve ${usd(a.amount)} to ${a.merchant?.displayName ?? a.merchantName ?? 'a shop'}`, body: a.description ?? 'Checkout waiting for you', icon: <IconShield size={18} /> });
   if (incoming.length) attention.push({ key: 'req', href: '/app/request', title: `${incoming.length} payment request${incoming.length > 1 ? 's' : ''}`, body: incoming[0]?.requester?.handle ? `From @${incoming[0].requester.handle}` : 'Waiting for you', icon: <IconRequest size={18} /> });
   if (pendingClaims.length) attention.push({ key: 'claims', href: '/app/activity?filter=sent', title: `${pendingClaims.length} payment${pendingClaims.length > 1 ? 's' : ''} not claimed yet`, body: 'Share the claim link to remind them', icon: <IconSend size={18} /> });
-  if (kyc === 'NONE') attention.push({ key: 'kyc', href: '/app/card', title: 'Get your card', body: '2-minute ID check unlocks your virtual Mastercard', icon: <IconCard size={18} /> });
+  if (kyc === 'NONE') attention.push({ key: 'kyc', href: '/app/card', title: 'Get your card', body: me.paperMode ? 'Try the virtual Mastercard with test money' : '2-minute ID check unlocks your virtual Mastercard', icon: <IconCard size={18} /> });
 
   return (
     <div className="flex flex-col gap-6">

@@ -1,7 +1,7 @@
 /** Small shared helpers for the rails services and routes. */
 import type { ZodTypeAny, z } from 'zod';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { fromMicro, toMicro } from '@smoney/shared';
+import { BETA_TOPUP_MAX_USD, fromMicro, toMicro } from '@smoney/shared';
 import type { LedgerMode } from '@smoney/db';
 import { env } from '../../env';
 import { AppError } from '../../lib/errors';
@@ -36,6 +36,13 @@ export function isPaper(): boolean {
 
 export function requirePaper(): void {
   if (!isPaper()) throw new AppError(403, 'paper_mode_only', 'This action is only available in paper mode.');
+}
+
+/** Beta: one top-up adds at most BETA_TOPUP_MAX_USD of test money, so balances stay believable. */
+export function capBetaTopup(amount: bigint): void {
+  if (isPaper() && amount > toMicro(String(BETA_TOPUP_MAX_USD))) {
+    throw new AppError(400, 'beta_topup_limit', `In the beta you can add up to $${BETA_TOPUP_MAX_USD.toLocaleString('en-US')} at a time.`);
+  }
 }
 
 export function amountToMicro(s: string): bigint {

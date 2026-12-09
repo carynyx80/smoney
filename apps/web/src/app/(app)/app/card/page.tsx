@@ -84,7 +84,7 @@ function CardPageInner() {
               <button type="button" className="btn btn-primary btn-lg" disabled={issuing} onClick={issue}>{issuing ? 'Issuing…' : 'Issue my card'}</button>
             )}
             <InlineError>{issueErr}</InlineError>
-            <p className="text-xs text-[var(--muted-2)]">Takes about 2 minutes. We only ask for ID here, never to send or receive.</p>
+            <p className="text-xs text-[var(--muted-2)]">{me.paperMode ? 'Beta: the ID step is a test form. Use made-up details; nothing is sent to an ID provider.' : 'Takes about 2 minutes. We only ask for ID here, never to send or receive.'}</p>
           </Card>
           <PhysicalCardTile />
         </div>

@@ -5,7 +5,7 @@ import { AmountString, NetworkSchema, TokenSchema } from '@smoney/shared';
 import { requireSession, requireUser } from '../../lib/auth';
 import { RATE_LIMITS } from '../../lib/http';
 import { withIdempotency } from '../../lib/idempotency';
-import { amountToMicro, headersOf, modeOf, parse, rawBodyOf, requirePaper, userOf } from '../../services/rails/common';
+import { amountToMicro, capBetaTopup, headersOf, modeOf, parse, rawBodyOf, requirePaper, userOf } from '../../services/rails/common';
 import { createOnRampOrder, createOnRampQuote, handleOnRampWebhook, listOnRampOrders } from '../../services/rails/onramp';
 import { claimDeposit, createRecovery, listDepositAddresses, listDeposits, listRecoveries, simulateDeposit } from '../../services/rails/deposits';
 import { linkWallet, listWallets, unlinkWallet, walletChallenge } from '../../services/rails/wallets';
@@ -34,7 +34,9 @@ export async function registerMoneyRoutes(app: FastifyInstance) {
   app.post('/v1/onramp/quote', { preHandler: requireUser, config: { rateLimit: RATE_LIMITS.payments } }, async (req) => {
     liveOnly(modeOf(req));
     const b = parse(z.object({ amount: AmountString, method: OnRampMethod, country: Country.default('US') }), req.body);
-    return createOnRampQuote(userOf(req).id, amountToMicro(b.amount), b.method, b.country);
+    const amount = amountToMicro(b.amount);
+    capBetaTopup(amount);
+    return createOnRampQuote(userOf(req).id, amount, b.method, b.country);
   });
 
   app.post('/v1/onramp/orders', { preHandler: requireUser, config: { rateLimit: RATE_LIMITS.payments } }, async (req) => {
@@ -80,7 +82,9 @@ export async function registerMoneyRoutes(app: FastifyInstance) {
   app.post('/v1/deposits/simulate', { preHandler: requireUser }, async (req) => {
     requirePaper();
     const b = parse(z.object({ network: NetworkSchema, token: TokenSchema.default('USDC'), amount: AmountString }), req.body);
-    return simulateDeposit(userOf(req).id, b.network, b.token, amountToMicro(b.amount), req.log);
+    const amount = amountToMicro(b.amount);
+    capBetaTopup(amount);
+    return simulateDeposit(userOf(req).id, b.network, b.token, amount, req.log);
   });
 
   app.post('/v1/deposits/recovery', { preHandler: requireUser }, async (req, reply) => {
