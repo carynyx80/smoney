@@ -1,24 +1,19 @@
-import { useId } from 'react';
-
-/** Smoney mark: an open "@" ring wrapped around an S. Original artwork. */
-export function LogoMark({ size = 28, mono = false, className }: { size?: number; mono?: boolean; className?: string }) {
-  const id = useId().replace(/:/g, '');
-  const stroke = mono ? 'currentColor' : `url(#sm-g-${id})`;
+/** Smoney mark: the official S-in-a-ring logo (public/logo-mark-*.png). */
+export function LogoMark({ size = 28, className }: { size?: number; mono?: boolean; className?: string }) {
+  const src = size > 96 ? '/logo-mark-512.png' : size > 40 ? '/logo-mark-256.png' : '/logo-mark-128.png';
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-      {!mono && (
-        <defs>
-          <linearGradient id={`sm-g-${id}`} x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#9b5cff" />
-            <stop offset="1" stopColor="#19f0a0" />
-          </linearGradient>
-        </defs>
-      )}
-      {/* open @ ring with a tail */}
-      <path d="M26.2 22.4A12 12 0 1 1 28 16v1.6c0 2-1.4 3.4-3.2 3.4-1.4 0-2.4-.8-2.8-2" stroke={stroke} strokeWidth="2.6" strokeLinecap="round" />
-      {/* the S */}
-      <path d="M19.6 11.6c-.8-1.1-2.1-1.7-3.6-1.7-2.1 0-3.6 1.1-3.6 2.7 0 3.7 7.4 2.2 7.4 6 0 1.7-1.6 2.9-3.8 2.9-1.7 0-3.1-.7-3.9-1.9" stroke={mono ? 'currentColor' : '#fff'} strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      decoding="async"
+      className={`inline-block shrink-0 select-none rounded-full ${className ?? ''}`}
+      style={{ width: size, height: size }}
+    />
   );
 }
 

@@ -23,7 +23,15 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: 'Smoney: Pay anyone by their @',
   description: 'Paste a username. Send money. Smoney lets you pay anyone by their social handle, cash out to almost any bank, and spend with a virtual Mastercard.',
-  icons: { icon: '/favicon.svg' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
+  },
+  openGraph: { images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'Smoney' }] },
   metadataBase: new URL(process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000'),
 };
 export const viewport: Viewport = { themeColor: '#000000', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
