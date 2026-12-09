@@ -1,16 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { Hanken_Grotesk, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 
-const interTight = localFont({
-  src: [
-    { path: './fonts/inter-tight-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: './fonts/inter-tight-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: './fonts/inter-tight-latin-700-normal.woff2', weight: '700', style: 'normal' },
-  ],
-  variable: '--font-inter-tight',
-  display: 'swap',
-});
+const body = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body', display: 'swap' });
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 const geistMono = localFont({
   src: [
     { path: './fonts/geist-mono-latin-400-normal.woff2', weight: '400', style: 'normal' },
@@ -34,11 +28,11 @@ export const metadata: Metadata = {
   openGraph: { images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'Smoney' }] },
   metadataBase: new URL(process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000'),
 };
-export const viewport: Viewport = { themeColor: '#000000', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#0b0a09', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${body.variable} ${serif.variable} ${geistMono.variable}`}>
       <body>{children}</body>
     </html>
   );

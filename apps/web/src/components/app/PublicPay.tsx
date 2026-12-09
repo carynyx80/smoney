@@ -76,7 +76,7 @@ export function PublicPayCard({ payee, title, note, fixedAmount, suggested, inac
       ) : (
         <>
           {fixedAmount ? (
-            <p className="mono text-[44px] font-medium tabular-nums">{usd(fixedAmount)}</p>
+            <p className="mono display text-[44px] font-medium tabular-nums">{usd(fixedAmount)}</p>
           ) : (
             <div className="w-full">
               {suggested && suggested.length > 0 && (

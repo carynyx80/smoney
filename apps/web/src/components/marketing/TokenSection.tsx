@@ -17,8 +17,8 @@ export function BurnBars({ daily, height = 96, label = '7-day burn in USD' }: { 
       <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="block w-full" style={{ height }} role="img" aria-label={`${label}: ${daily.map((d) => `${d.date} $${Math.round(d.usd)}`).join(', ')}`}>
         <defs>
           <linearGradient id="burn-bar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#19f0a0" />
-            <stop offset="1" stopColor="#9b5cff" />
+            <stop offset="0" stopColor="#8db596" />
+            <stop offset="1" stopColor="#c8a26b" />
           </linearGradient>
         </defs>
         {daily.map((d, i) => {
@@ -41,7 +41,7 @@ export function ContractAddress({ address = TOKEN_ADDRESS }: { address?: string 
     return (
       <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3">
         <span className="mono-label">Contract</span>
-        <span className="rounded-full border border-[rgba(245,196,81,.35)] bg-[rgba(245,196,81,.08)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)]">Not live yet</span>
+        <span className="rounded-full border border-[rgba(217,178,95,.35)] bg-[rgba(217,178,95,.08)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)]">Not live yet</span>
       </div>
     );
   }

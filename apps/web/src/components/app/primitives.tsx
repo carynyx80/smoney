@@ -89,9 +89,9 @@ export function InlineError({ children }: { children?: ReactNode }) {
 export function Notice({ children, tone = 'info', className }: { children: ReactNode; tone?: 'info' | 'warn' | 'error' | 'success'; className?: string }) {
   const colors = {
     info: 'border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--text-2)]',
-    warn: 'border-[rgba(245,196,81,.35)] bg-[rgba(245,196,81,.08)] text-[#f8dc94]',
+    warn: 'border-[rgba(217,178,95,.35)] bg-[rgba(217,178,95,.08)] text-[#f8dc94]',
     error: 'border-[rgba(255,143,163,.35)] bg-[rgba(255,143,163,.08)] text-[var(--error)]',
-    success: 'border-[rgba(95,245,182,.35)] bg-[rgba(95,245,182,.08)] text-[var(--success)]',
+    success: 'border-[rgba(141,181,150,.35)] bg-[rgba(141,181,150,.08)] text-[var(--success)]',
   }[tone];
   return <div className={cx('rounded-xl border px-4 py-3 text-sm', colors, className)}>{children}</div>;
 }

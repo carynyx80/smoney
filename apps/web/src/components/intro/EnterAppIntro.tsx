@@ -164,7 +164,7 @@ export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
       <div
         aria-hidden="true"
         className="absolute left-1/2 top-1/2 h-[2px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ width: lineW, background: 'var(--accent-grad)', boxShadow: '0 0 24px rgba(155,92,255,0.6)', opacity: 1 - lineFold * 0.9 }}
+        style={{ width: lineW, background: 'var(--accent-grad)', boxShadow: '0 0 24px rgba(200,162,107,0.6)', opacity: 1 - lineFold * 0.9 }}
       />
       {/* @ glyph */}
       <div
@@ -190,7 +190,7 @@ export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
         style={{
           transform: `translate(-50%, -50%) scale(${0.6 + morph * 0.4 + burst * 0.25}) rotate(${(1 - morph) * -90}deg)`,
           opacity: morph * (1 - burst * 0.6),
-          filter: `blur(${(1 - morph) * 6}px) drop-shadow(0 0 30px rgba(155,92,255,0.55))`,
+          filter: `blur(${(1 - morph) * 6}px) drop-shadow(0 0 30px rgba(200,162,107,0.55))`,
         }}
       >
         <LogoMark size={128} />
@@ -204,7 +204,7 @@ export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
           height: '40vmax',
           transform: `translate(-50%, -50%) scale(${burst * 6})`,
           opacity: burst > 0 ? 1 - burst * 0.75 : 0,
-          background: 'radial-gradient(closest-side, rgba(255,255,255,0.9), rgba(155,92,255,0.55) 40%, rgba(25,240,160,0.25) 70%, transparent)',
+          background: 'radial-gradient(closest-side, rgba(255,255,255,0.9), rgba(200,162,107,0.55) 40%, rgba(141,181,150,0.25) 70%, transparent)',
         }}
       />
       {/* controls */}

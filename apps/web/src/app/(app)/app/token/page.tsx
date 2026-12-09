@@ -36,7 +36,7 @@ export default function TokenPage() {
             <Card className="two-corner-glow flex flex-col gap-4">
               <p className="mono-label">Your tier</p>
               <div className="flex items-end justify-between gap-4">
-                <p className="text-4xl font-semibold">{tier.name}</p>
+                <p className="display text-4xl">{tier.name}</p>
                 <span className="chip">{tier.feeDiscountBps / 100}% off fees</span>
               </div>
               <div className="grid grid-cols-2 gap-3">

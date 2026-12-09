@@ -49,7 +49,7 @@ function LookupMock() {
       </div>
       <ul className="flex flex-col gap-2">
         {rows.map((r, i) => (
-          <li key={r.p} className="flex items-center gap-3 rounded-xl border bg-[var(--surface-2)] p-2.5" style={{ borderColor: i === 0 ? 'rgba(155,92,255,0.6)' : 'var(--line)' }}>
+          <li key={r.p} className="flex items-center gap-3 rounded-xl border bg-[var(--surface-2)] p-2.5" style={{ borderColor: i === 0 ? 'rgba(200,162,107,0.6)' : 'var(--line)' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={av(`${r.p}-maria`)} alt="" width={32} height={32} className="h-8 w-8 rounded-full bg-[var(--surface-4)]" loading="lazy" />
             <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-white">{r.name}</span>
@@ -68,7 +68,7 @@ function WalletsMock() {
     <div className="flex w-full flex-col items-center gap-5">
       <div className="flex items-center gap-4">
         {(['applepay', 'googlepay'] as const).map((w, k) => (
-          <div key={w} className="relative grid h-20 w-20 place-items-center rounded-2xl border bg-[var(--surface-2)] text-white" style={{ borderColor: i === k ? 'rgba(25,240,160,0.5)' : 'var(--line)', transition: 'border-color 300ms' }}>
+          <div key={w} className="relative grid h-20 w-20 place-items-center rounded-2xl border bg-[var(--surface-2)] text-white" style={{ borderColor: i === k ? 'rgba(141,181,150,0.5)' : 'var(--line)', transition: 'border-color 300ms' }}>
             {i === k && <span className="tap-ring absolute inset-0 rounded-2xl border border-[var(--accent-b)]" />}
             <PlatformIcon platform={w} size={30} />
           </div>
@@ -105,11 +105,11 @@ function FreezeMock() {
     <div className="flex w-full max-w-[280px] flex-col items-center gap-4">
       <VirtualCard last4="4821" frozen={frozen} />
       <div className="flex w-full items-center justify-between">
-        <span className="chip" style={frozen ? { borderColor: 'rgba(245,196,81,.35)', background: 'rgba(245,196,81,.08)' } : undefined}>
-          <span className="status-dot" style={frozen ? { background: 'var(--warning)', boxShadow: '0 0 0 3px rgba(245,196,81,.22)' } : undefined} />
+        <span className="chip" style={frozen ? { borderColor: 'rgba(217,178,95,.35)', background: 'rgba(217,178,95,.08)' } : undefined}>
+          <span className="status-dot" style={frozen ? { background: 'var(--warning)', boxShadow: '0 0 0 3px rgba(217,178,95,.22)' } : undefined} />
           {frozen ? 'Frozen' : 'Active'}
         </span>
-        <span className="relative h-7 w-12 rounded-full border border-[var(--line-strong)]" style={{ background: frozen ? 'rgba(155,92,255,.5)' : 'var(--surface-3)', transition: 'background 300ms' }}>
+        <span className="relative h-7 w-12 rounded-full border border-[var(--line-strong)]" style={{ background: frozen ? 'rgba(200,162,107,.5)' : 'var(--surface-3)', transition: 'background 300ms' }}>
           <span className="absolute top-0.5 h-[22px] w-[22px] rounded-full bg-white" style={{ left: frozen ? 22 : 2, transition: 'left 300ms var(--ease)' }} />
         </span>
       </div>

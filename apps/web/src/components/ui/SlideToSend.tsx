@@ -134,7 +134,7 @@ export function SlideToSend({ label, onConfirm, disabled = false, successLabel =
         height: ROW_H,
         touchAction: 'none',
         background: 'var(--surface-2)',
-        borderColor: success ? 'rgba(95,245,182,0.45)' : 'var(--line)',
+        borderColor: success ? 'rgba(141,181,150,0.45)' : 'var(--line)',
         opacity: disabled ? 0.5 : 1,
         transition: `border-color 300ms ${EASE}`,
       }}
@@ -147,7 +147,7 @@ export function SlideToSend({ label, onConfirm, disabled = false, successLabel =
           width: x + HANDLE + PAD * 2,
           transition: fillTransition,
           background: success
-            ? 'linear-gradient(90deg, rgba(95,245,182,0.18), rgba(95,245,182,0.30))'
+            ? 'linear-gradient(90deg, rgba(141,181,150,0.18), rgba(141,181,150,0.30))'
             : 'linear-gradient(90deg, rgba(var(--accent-a-rgb),0.22), rgba(var(--accent-b-rgb),0.16))',
         }}
       />
@@ -190,7 +190,7 @@ export function SlideToSend({ label, onConfirm, disabled = false, successLabel =
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={cancelHold}
-        className="absolute grid place-items-center outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(155,92,255,0.6)]"
+        className="absolute grid place-items-center outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(200,162,107,0.6)]"
         style={{
           top: PAD,
           left: PAD,

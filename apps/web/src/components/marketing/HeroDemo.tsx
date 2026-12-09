@@ -92,7 +92,7 @@ export function HeroDemo() {
         </div>
 
         {/* search input */}
-        <div className="flex h-12 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5" style={{ borderColor: typed > 0 && !onAmount && !onCard ? 'rgba(155,92,255,0.6)' : undefined }}>
+        <div className="flex h-12 items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5" style={{ borderColor: typed > 0 && !onAmount && !onCard ? 'rgba(200,162,107,0.6)' : undefined }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></svg>
           <span className="mono min-w-0 truncate text-[15px] text-white">
             {HANDLE.slice(0, typed)}
@@ -114,8 +114,8 @@ export function HeroDemo() {
                       transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 26, delay: phase === 'results' ? i * 0.09 : 0 }}
                       className="relative flex items-center gap-3 rounded-[14px] border bg-[var(--surface-2)] p-3"
                       style={{
-                        borderColor: i === 0 && selected ? 'rgba(155,92,255,0.9)' : 'var(--line)',
-                        boxShadow: i === 0 && selected ? '0 0 0 3px rgba(155,92,255,0.22)' : 'none',
+                        borderColor: i === 0 && selected ? 'rgba(200,162,107,0.9)' : 'var(--line)',
+                        boxShadow: i === 0 && selected ? '0 0 0 3px rgba(200,162,107,0.22)' : 'none',
                         transition: 'border-color 250ms, box-shadow 250ms',
                       }}
                     >
@@ -161,7 +161,7 @@ export function HeroDemo() {
                   <PlatformIcon platform="x" size={14} className="text-[var(--muted)]" />
                 </div>
                 <div className="relative grid flex-1 place-items-center py-2">
-                  <span className="mono text-[52px] font-medium leading-none text-white">${amount || '0'}</span>
+                  <span className="mono display text-[52px] font-medium leading-none text-white">${amount || '0'}</span>
                   <AnimatePresence>
                     {phase === 'sent' && !reduced && (
                       <motion.div key="confetti" className="pointer-events-none absolute left-1/2 top-1/2" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1, delay: 0.3 }}>
@@ -190,10 +190,10 @@ export function HeroDemo() {
                   })}
                 </div>
                 {/* slide row replica */}
-                <div className="relative h-14 overflow-hidden rounded-full border bg-[var(--surface-2)]" style={{ borderColor: phase === 'sent' ? 'rgba(95,245,182,0.45)' : 'var(--line)' }}>
+                <div className="relative h-14 overflow-hidden rounded-full border bg-[var(--surface-2)]" style={{ borderColor: phase === 'sent' ? 'rgba(141,181,150,0.45)' : 'var(--line)' }}>
                   <motion.div
                     className="absolute inset-y-0 left-0 rounded-full"
-                    style={{ background: phase === 'sent' ? 'linear-gradient(90deg, rgba(95,245,182,0.18), rgba(95,245,182,0.3))' : 'linear-gradient(90deg, rgba(var(--accent-a-rgb),0.22), rgba(var(--accent-b-rgb),0.16))' }}
+                    style={{ background: phase === 'sent' ? 'linear-gradient(90deg, rgba(141,181,150,0.18), rgba(141,181,150,0.3))' : 'linear-gradient(90deg, rgba(var(--accent-a-rgb),0.22), rgba(var(--accent-b-rgb),0.16))' }}
                     initial={false}
                     animate={{ width: phase === 'amount' ? '56px' : '100%' }}
                     transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
@@ -209,7 +209,7 @@ export function HeroDemo() {
                     className="absolute left-1 top-1 grid h-12 w-12 place-items-center rounded-[10px] text-[var(--ink)]"
                     style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.45)' }}
                     initial={false}
-                    animate={{ left: phase === 'amount' ? '4px' : 'calc(100% - 52px)', backgroundColor: phase === 'sent' ? '#5ff5b6' : '#ffffff' }}
+                    animate={{ left: phase === 'amount' ? '4px' : 'calc(100% - 52px)', backgroundColor: phase === 'sent' ? '#8db596' : '#ffffff' }}
                     transition={{ duration: reduced ? 0 : 0.7, ease: EASE }}
                   >
                     {phase === 'sent' ? (
@@ -231,7 +231,7 @@ export function HeroDemo() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <div className="flex items-center gap-2 self-start rounded-full border border-[rgba(95,245,182,0.35)] bg-[rgba(95,245,182,0.08)] px-3 py-1.5 text-[12px] font-semibold text-[var(--success)]">
+                <div className="flex items-center gap-2 self-start rounded-full border border-[rgba(141,181,150,0.35)] bg-[rgba(141,181,150,0.08)] px-3 py-1.5 text-[12px] font-semibold text-[var(--success)]">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   $25.00 sent to @{HANDLE}
                 </div>

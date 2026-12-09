@@ -35,7 +35,7 @@ export default function HomePage() {
     <div className="flex flex-col gap-6">
       <section className="card two-corner-glow overflow-hidden p-6 sm:p-8" aria-label="Balance">
         <p className="mono-label">Balance</p>
-        <p className="mono mt-2 text-[44px] font-medium leading-none tabular-nums sm:text-[64px]" aria-live="polite">
+        <p className="mono display mt-2 text-[44px] font-medium leading-none tabular-nums sm:text-[64px]" aria-live="polite">
           <CountUp value={amountNumber(me.balance)} prefix="$" decimals={2} />
         </p>
         <p className="mt-2 text-sm text-[var(--muted)]">USD, ready to send, spend or cash out</p>

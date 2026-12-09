@@ -46,7 +46,7 @@ export function Nav() {
           className="mx-auto flex h-[60px] max-w-[1100px] items-center justify-between gap-3 rounded-full border pl-4 pr-2 sm:pl-5"
           style={{
             borderColor: scrolled || open ? 'var(--line)' : 'transparent',
-            background: scrolled || open ? 'rgba(12,12,16,0.72)' : 'transparent',
+            background: scrolled || open ? 'rgba(14,13,11,0.72)' : 'transparent',
             backdropFilter: scrolled || open ? 'blur(14px)' : 'none',
             WebkitBackdropFilter: scrolled || open ? 'blur(14px)' : 'none',
             boxShadow: scrolled || open ? 'inset 0 1px 0 rgba(255,255,255,0.05)' : 'none',

@@ -151,7 +151,7 @@ export default function SendPage() {
           <span className="sm-pop grid h-16 w-16 place-items-center rounded-full bg-[var(--success)] text-[var(--ink)]"><IconCheck size={30} /></span>
           <div>
             <h2 className="text-2xl font-semibold">{result.status === 'pending_claim' ? 'Sent. Waiting for them to claim.' : 'Sent'}</h2>
-            <p className="mono mt-2 text-[40px] font-medium">{formatUsd(parseAmount(result.amount))}</p>
+            <p className="mono display mt-2 text-[40px] font-medium">{formatUsd(parseAmount(result.amount))}</p>
             <p className="mt-1 text-[var(--muted)]">to {recipientLabel(to)}{to.kind === 'profile' ? ` on ${PLATFORM_LABEL[to.match.platform as Platform]}` : ' on WhatsApp'}</p>
           </div>
           {result.status === 'pending_claim' && result.claim_url && (

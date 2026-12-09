@@ -191,7 +191,7 @@ function ShellInner({ children }: { children: ReactNode }) {
             <NotificationsBell />
           </div>
           {devOtp && (
-            <div className="border-b border-[rgba(245,196,81,.25)] bg-[rgba(245,196,81,.08)] px-4 py-2 text-center text-[13px] text-[#f8dc94]" role="status">
+            <div className="border-b border-[rgba(217,178,95,.25)] bg-[rgba(217,178,95,.08)] px-4 py-2 text-center text-[13px] text-[#f8dc94]" role="status">
               Paper mode code: <span className="mono font-medium tracking-[.2em]">{devOtp}</span>
               <button type="button" className="ml-3 underline" onClick={() => setDevOtp(null)}>Hide</button>
             </div>

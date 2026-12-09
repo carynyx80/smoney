@@ -90,7 +90,7 @@ export function ActivityDrawer({ item, onClose }: { item: ActivityItem | null; o
             <div className="flex flex-col items-center gap-3 pt-2 text-center">
               {item.counterparty && <Avatar src={item.counterparty.avatarUrl} name={item.counterparty.displayName ?? item.counterparty.handle} platform={item.counterparty.platform} size={64} />}
               <p className="text-[15px] text-[var(--muted)]">{item.title}</p>
-              <p className="mono text-[40px] font-medium tabular-nums">{signedUsd(item.amount)}</p>
+              <p className="mono display text-[40px] font-medium tabular-nums">{signedUsd(item.amount)}</p>
               <StatusChip status={item.status} />
             </div>
             <div className="card divide-y divide-[var(--line)] !rounded-2xl px-4 py-2">

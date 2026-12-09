@@ -19,8 +19,8 @@ export function Hero() {
   return (
     <section id="hero" className="relative overflow-x-clip pb-16 pt-[120px] sm:pt-[140px] lg:pb-24 lg:pt-[160px]">
       {/* parallax glow blobs */}
-      <motion.div aria-hidden="true" className="mk-blob" style={{ y: blobY, width: 620, height: 620, right: '-12%', top: -80, background: 'radial-gradient(closest-side, rgba(155,92,255,0.55), transparent)' }} />
-      <motion.div aria-hidden="true" className="mk-blob" style={{ y: blobY2, width: 480, height: 480, left: '-14%', bottom: 40, opacity: 0.3, background: 'radial-gradient(closest-side, rgba(25,240,160,0.45), transparent)' }} />
+      <motion.div aria-hidden="true" className="mk-blob" style={{ y: blobY, width: 620, height: 620, right: '-12%', top: -80, background: 'radial-gradient(closest-side, rgba(200,162,107,0.55), transparent)' }} />
+      <motion.div aria-hidden="true" className="mk-blob" style={{ y: blobY2, width: 480, height: 480, left: '-14%', bottom: 40, opacity: 0.3, background: 'radial-gradient(closest-side, rgba(141,181,150,0.45), transparent)' }} />
 
       <div className="container-x relative">
         <div className="grid items-center gap-y-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-x-[clamp(32px,4vw,96px)]">
@@ -63,8 +63,8 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
           >
-            <div aria-hidden="true" className="absolute -inset-10 -z-10 rounded-[60px]" style={{ background: 'radial-gradient(ellipse 70% 60% at 60% 35%, rgba(155,92,255,0.35), transparent 70%)' }} />
-            <div aria-hidden="true" className="absolute -bottom-16 -left-16 -z-10 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(25,240,160,0.22), transparent)' }} />
+            <div aria-hidden="true" className="absolute -inset-10 -z-10 rounded-[60px]" style={{ background: 'radial-gradient(ellipse 70% 60% at 60% 35%, rgba(200,162,107,0.35), transparent 70%)' }} />
+            <div aria-hidden="true" className="absolute -bottom-16 -left-16 -z-10 h-64 w-64 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(141,181,150,0.22), transparent)' }} />
             <div
               className="two-corner-glow relative mx-auto h-[540px] w-full max-w-[340px] rounded-[36px] border border-[var(--line-strong)] p-4 pt-5 sm:h-[560px] sm:max-w-[360px]"
               style={{ boxShadow: 'var(--shadow-float), var(--shadow-float-lg)' }}

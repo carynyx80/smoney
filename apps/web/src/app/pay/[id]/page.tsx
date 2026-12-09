@@ -72,7 +72,7 @@ export default function HostedCheckoutPage() {
             </div>
             <div>
               <p className="text-sm text-[var(--muted)]">{c.description}</p>
-              <p className="mono mt-1 text-[44px] font-medium tabular-nums">{usd(c.amount)}</p>
+              <p className="mono display mt-1 text-[44px] font-medium tabular-nums">{usd(c.amount)}</p>
             </div>
 
             {status === 'PAID' ? (

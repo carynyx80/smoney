@@ -38,7 +38,7 @@ export function AmountInput({ value, onChange, label = 'Amount', autoFocus, max,
     <div className="flex flex-col items-center">
       <label htmlFor={id} className="mono-label mb-2">{label}</label>
       <div className="flex items-baseline justify-center gap-1">
-        <span className="mono text-[40px] text-[var(--muted-2)] sm:text-[48px]">$</span>
+        <span className="mono display text-[40px] text-[var(--muted-2)] sm:text-[48px]">$</span>
         <input
           id={id}
           value={value}
@@ -49,7 +49,7 @@ export function AmountInput({ value, onChange, label = 'Amount', autoFocus, max,
           placeholder="0"
           aria-invalid={over || undefined}
           onChange={(e) => onChange(sanitize(e.target.value))}
-          className={cx('mono w-full max-w-[11ch] bg-transparent text-center text-[52px] font-medium tabular-nums outline-none placeholder:text-[var(--surface-6)] sm:text-[60px]', over && 'text-[var(--error)]')}
+          className={cx('mono display w-full max-w-[11ch] bg-transparent text-center text-[56px] tabular-nums outline-none placeholder:text-[var(--surface-6)] sm:text-[60px]', over && 'text-[var(--error)]')}
           style={{ width: `${Math.max(2, (value || '0').length + 1)}ch`, boxShadow: 'none' }}
         />
       </div>

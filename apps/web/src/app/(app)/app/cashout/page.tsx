@@ -336,7 +336,7 @@ function QuoteStep({ quote, amount, bene, onRefresh, refreshing, onConfirm, err 
     <div className="flex flex-col gap-5">
       <Card className="flex flex-col items-center gap-1 text-center">
         <p className="mono-label">They receive</p>
-        <p className="mono text-[40px] font-medium tabular-nums">{receive.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-[22px] text-[var(--muted)]">{quote.receiveCurrency}</span></p>
+        <p className="mono display text-[40px] font-medium tabular-nums">{receive.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-[22px] text-[var(--muted)]">{quote.receiveCurrency}</span></p>
         <p className="text-sm text-[var(--muted)]">to {bene.accountName ?? 'your account'} · {beneLine(bene)}</p>
       </Card>
       <Card className="!py-3">
