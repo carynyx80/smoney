@@ -1,5 +1,5 @@
 /*! Smoney tip button embed. Usage:
- * <script src="https://smoney.app/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
+ * <script src="https://www.smoney.work/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
  */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
     '.smoney-tip__mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;background:linear-gradient(135deg,#9b5cff,#19f0a0)}';
 
   function originFrom(script) {
-    try { return new URL(script.src, window.location.href).origin; } catch (e) { return 'https://smoney.app'; }
+    try { return new URL(script.src, window.location.href).origin; } catch (e) { return 'https://www.smoney.work'; }
   }
 
   function parseTo(to) {

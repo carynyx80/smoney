@@ -11,7 +11,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
     { label: 'Docs', href: '/docs' }, { label: 'API keys', href: '/app/developers' }, { label: 'OpenAPI', href: '/sm-api/openapi.json' }, { label: 'llms.txt', href: '/llms.txt' },
   ] },
   { title: 'Company', links: [
-    { label: 'Token', href: '/token' }, { label: 'FAQ', href: '/#faq' }, { label: 'Contact', href: 'mailto:hello@smoney.app' },
+    { label: 'Token', href: '/token' }, { label: 'FAQ', href: '/#faq' }, { label: 'Contact', href: 'https://x.com/smoneywork' },
   ] },
   { title: 'Legal', links: [
     { label: 'Terms', href: '/docs#terms' }, { label: 'Privacy', href: '/docs#privacy' }, { label: 'Compliance', href: '/docs#compliance' },

@@ -6,7 +6,7 @@ The Smoney Developer API lets apps send money by username, create payment links 
 
 ## Basics
 
-- Base URL: `https://api.smoney.app/v1`
+- Base URL: `https://www.smoney.work/sm-api/v1`
 - Auth: `Authorization: Bearer sm_live_...` (live) or `sm_test_...` (sandbox; separate ledger auto-funded with $10,000 of fake money)
 - Scopes: `read`, `payments:write`, `links:write`, `webhooks:write`
 - JSON everywhere. Amounts are decimal strings in USD, e.g. `"25.00"`. Currency is always `"USDC"`.
@@ -28,8 +28,8 @@ The Smoney Developer API lets apps send money by username, create payment links 
 - `POST /v1/payments` body `{ "to": { "platform": "x", "handle": "jordanlee" }, "amount": "25.00", "currency": "USDC", "note": "optional", "metadata": {} }` -> payment object. `status` is `completed` for Smoney users or `pending_claim` (with `claim_url` and `expires_at`) for escrow.
 - `GET /v1/payments` (cursor pagination), `GET /v1/payments/{id}`, `POST /v1/payments/{id}/cancel` (pending claims only).
 - `GET /v1/balance` -> `{ "balance": "123.45", "currency": "USDC" }`
-- `POST /v1/payment-links`, `GET /v1/payment-links`, `DELETE /v1/payment-links/{id}`. Types: `FIXED`, `OPEN`, `TIP` (Tip me page at `https://smoney.app/tip/{handle}`).
-- `POST /v1/checkouts` (amount, currency, description, success_url, cancel_url, metadata) and `GET /v1/checkouts/{id}`. The hosted page `https://smoney.app/pay/{id}` asks the payer only for their username and sends them an approval request in the app (expires after 10 minutes).
+- `POST /v1/payment-links`, `GET /v1/payment-links`, `DELETE /v1/payment-links/{id}`. Types: `FIXED`, `OPEN`, `TIP` (Tip me page at `https://www.smoney.work/tip/{handle}`).
+- `POST /v1/checkouts` (amount, currency, description, success_url, cancel_url, metadata) and `GET /v1/checkouts/{id}`. The hosted page `https://www.smoney.work/pay/{id}` asks the payer only for their username and sends them an approval request in the app (expires after 10 minutes).
 - `POST /v1/webhooks`, `GET /v1/webhooks`, `DELETE /v1/webhooks/{id}`, `POST /v1/webhooks/{id}/test`.
 - `GET /v1/fees/quote?amount=25&mode=send_new|cashout|add&country=NG` (public) -> fee quote.
 - `GET /v1/burn` (public) -> $SMONEY burn overview.
@@ -46,7 +46,7 @@ The Smoney Developer API lets apps send money by username, create payment links 
   "currency": "USDC",
   "to": { "platform": "x", "handle": "jordanlee" },
   "note": "Thanks for the design",
-  "claim_url": "https://smoney.app/claim/cl_...",
+  "claim_url": "https://www.smoney.work/claim/cl_...",
   "expires_at": "2027-01-08T12:00:00Z",
   "metadata": null,
   "created_at": "2026-12-09T12:00:00Z"
@@ -75,10 +75,10 @@ const payment = await smoney.payments.create({
 ## Tip button embed
 
 ```html
-<script src="https://smoney.app/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
+<script src="https://www.smoney.work/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
 ```
 
-Renders a "Tip with Smoney" button that opens `https://smoney.app/tip/{handle}?amount=5`.
+Renders a "Tip with Smoney" button that opens `https://www.smoney.work/tip/{handle}?amount=5`.
 
 ## $SMONEY
 
@@ -90,5 +90,5 @@ Smoney is software, not a bank. Cash-out and cards are provided by licensed part
 
 ## Links
 
-- Docs: https://smoney.app/docs
-- Burn tracker: https://smoney.app/burn
+- Docs: https://www.smoney.work/docs
+- Burn tracker: https://www.smoney.work/burn

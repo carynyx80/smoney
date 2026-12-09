@@ -50,7 +50,7 @@ const RESPONSE = `{
   "currency": "USDC",
   "to": { "platform": "tiktok", "handle": "maria.lopez" },
   "note": "Thanks for the clip",
-  "claim_url": "https://smoney.app/claim/3f9c...",
+  "claim_url": "https://smoney.work/claim/3f9c...",
   "expires_at": "2027-01-08T12:00:00.000Z",
   "metadata": null,
   "created_at": "2026-12-09T12:00:00.000Z"
@@ -95,7 +95,7 @@ const payment = await smoney.payments.create({
 });
 // payment.status: 'completed' | 'pending_claim'`;
 
-const EMBED = `<script src="https://smoney.app/embed.js"
+const EMBED = `<script src="https://www.smoney.work/embed.js"
   data-smoney-button data-to="x:jordanlee" data-amount="5"></script>`;
 
 const ERRORS = `{ "error": { "code": "insufficient_funds", "message": "Not enough balance" } }`;

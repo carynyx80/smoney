@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Reveal } from '@/components/ui/Reveal';
 
-const CURL = `curl https://api.smoney.app/v1/payments \\
+const CURL = `curl https://www.smoney.work/sm-api/v1/payments \\
   -H "Authorization: Bearer sm_test_..." \\
   -H "Idempotency-Key: 4f1c2a9e-..." \\
   -H "Content-Type: application/json" \\
@@ -35,7 +35,7 @@ const RESPONSE = `{
   "fee": "0.25",
   "currency": "USDC",
   "to": { "platform": "x", "handle": "jordanlee" },
-  "claim_url": "https://smoney.app/claim/cl_...",
+  "claim_url": "https://smoney.work/claim/cl_...",
   "expires_at": "2027-01-08T12:00:00Z",
   "created_at": "2026-12-09T12:00:00Z"
 }`;

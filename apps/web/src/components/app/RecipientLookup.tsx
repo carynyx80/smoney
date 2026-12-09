@@ -30,7 +30,7 @@ const HINTS: Record<string, string> = {
   unsupported_site: "We can't send to profiles on that site yet. Try X, TikTok, Instagram, Facebook, Telegram, YouTube, GitHub or a WhatsApp number.",
   no_handle: "That link doesn't point to a profile.",
   bad_phone: 'Phone numbers need a country code, like +234 801 234 5678.',
-  bad_smoney_link: 'Smoney links look like smoney.app/@name.',
+  bad_smoney_link: 'Smoney links look like smoney.work/@name.',
 };
 
 interface Props {

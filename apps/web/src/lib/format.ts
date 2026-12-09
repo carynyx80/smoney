@@ -114,5 +114,5 @@ export function errMessage(e: unknown): string {
 
 export function origin(): string {
   if (typeof window !== 'undefined') return window.location.origin;
-  return process.env.NEXT_PUBLIC_WEB_URL ?? 'https://smoney.app';
+  return process.env.NEXT_PUBLIC_WEB_URL ?? 'https://www.smoney.work';
 }

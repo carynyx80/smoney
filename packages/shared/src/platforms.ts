@@ -93,7 +93,7 @@ export function parseLookupQuery(input: string): ParsedQuery {
       const phone = normalisePhone(num);
       return phone ? { kind: 'phone', phone } : { kind: 'invalid', reason: 'bad_phone' };
     }
-    if (host === 'smoney.app' || host.endsWith('.smoney.app')) {
+    if (['smoney.work', 'smoney.app'].some((d) => host === d || host.endsWith(`.${d}`))) {
       const m = /^\/@([^/?#]+)/.exec(path);
       if (m) return { kind: 'smoney', handle: normaliseHandle(m[1]!) };
       return { kind: 'invalid', reason: 'bad_smoney_link' };

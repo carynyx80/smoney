@@ -186,7 +186,7 @@ function CreateLink() {
       {type === 'FIXED' ? (
         <TextField label="Amount" inputMode="decimal" className="mono" placeholder="25.00" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
       ) : (
-        <TextField label="Suggested amounts" hint={type === 'TIP' ? 'Shown as quick buttons on smoney.app/tip/you' : 'Quick picks; people can still type any amount'} className="mono" value={suggested} onChange={(e) => setSuggested(e.target.value)} />
+        <TextField label="Suggested amounts" hint={type === 'TIP' ? 'Shown as quick buttons on smoney.work/tip/you' : 'Quick picks; people can still type any amount'} className="mono" value={suggested} onChange={(e) => setSuggested(e.target.value)} />
       )}
       <TextField label="Note (optional)" placeholder={type === 'TIP' ? 'Thanks for watching!' : 'Design consult, 1 hour'} maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
       <TextField label="Expires (optional)" type="date" min={new Date().toISOString().slice(0, 10)} value={expiry} onChange={(e) => setExpiry(e.target.value)} />

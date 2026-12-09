@@ -82,7 +82,7 @@ function PaymentAddress() {
   return (
     <Card className="flex flex-col gap-3">
       <SectionTitle>Your payment address</SectionTitle>
-      <CopyRow value={`smoney.app/@${me.user.primaryHandle}`} />
+      <CopyRow value={`smoney.work/@${me.user.primaryHandle}`} />
       <p className="text-[13px] text-[var(--muted)]">Anyone can pay you with this link or by searching any of your linked handles.</p>
     </Card>
   );

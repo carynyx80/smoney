@@ -57,10 +57,10 @@ export function Nav() {
           <Link href="/" aria-label="Smoney home" className="flex min-h-[44px] shrink-0 items-center rounded-full">
             <Logo size={28} />
           </Link>
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-0.5 lg:flex">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <a href={l.href} className="rounded-full px-3 py-2 text-[14px] font-medium text-[var(--muted)] transition-colors hover:text-white">
+                <a href={l.href} className="whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-medium text-[var(--muted)] transition-colors hover:text-white">
                   {l.label}
                 </a>
               </li>
@@ -71,7 +71,7 @@ export function Nav() {
             <EnterAppButton className="!h-10 !px-4 !text-[14px]" />
             <button
               type="button"
-              className="icon-btn md:!hidden"
+              className="icon-btn lg:!hidden"
               style={{ width: 44, height: 44 }}
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
@@ -86,7 +86,7 @@ export function Nav() {
         </nav>
       </header>
       {open && (
-        <div id="mobile-menu" className="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div id="mobile-menu" className="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="container-x flex h-full flex-col pb-10 pt-28">
             <ul className="flex flex-col">
               {NAV_LINKS.map((l) => (

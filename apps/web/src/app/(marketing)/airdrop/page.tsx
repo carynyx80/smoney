@@ -15,7 +15,7 @@ export default function AirdropPage() {
     <div className="min-h-screen overflow-x-clip bg-black">
       <Nav />
       <main id="main" className="section-bg">
-        <section className="mk-section">
+        <section className="mk-section !pt-[120px] sm:!pt-[140px]">
           <div className="container-x mx-auto max-w-[1040px]">
             <h1 className="mk-h2">The Smoney beta airdrop</h1>
             <p className="mk-lead mt-4 max-w-[620px]">

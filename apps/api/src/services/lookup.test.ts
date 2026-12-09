@@ -26,6 +26,7 @@ describe('lookup query parsing', () => {
 
   it('smoney links resolve directly; bare handles are normalised; junk is rejected', () => {
     expect(parseLookupQuery('smoney.app/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+    expect(parseLookupQuery('https://www.smoney.work/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
     expect(parseLookupQuery('  @JordanLee ')).toEqual({ kind: 'handle', handle: 'jordanlee' });
     expect(normaliseHandle('@@Maria')).toBe('maria');
     expect(parseLookupQuery('').kind).toBe('invalid');

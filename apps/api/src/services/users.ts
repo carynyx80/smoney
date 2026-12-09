@@ -159,7 +159,7 @@ export async function demoLogin(rawHandle: string | undefined, opts: { ip?: stri
 }
 
 export function paymentAddress(primaryHandle: string): string {
-  return `smoney.app/@${primaryHandle}`;
+  return `smoney.work/@${primaryHandle}`;
 }
 
 export function tierInfo(tierId: string, kycLevel: string) {

@@ -16,6 +16,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   // Same-origin proxy so session cookies are first-party on Vercel. WebSockets go direct to NEXT_PUBLIC_API_URL.
   async rewrites() { return [{ source: '/sm-api/:path*', destination: `${api}/:path*` }]; },
+  // Personal pay links: smoney.work/@name opens that person's pay page.
+  async redirects() { return [{ source: '/@:handle', destination: '/tip/:handle', permanent: false }]; },
   eslint: { ignoreDuringBuilds: true },
   async headers() {
     return [{ source: '/:path*', headers: [

@@ -9,7 +9,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export const DEFAULT_BASE_URL = 'https://api.smoney.app/v1';
+export const DEFAULT_BASE_URL = 'https://www.smoney.work/sm-api/v1';
 
 export type Platform = 'x' | 'instagram' | 'tiktok' | 'facebook' | 'telegram' | 'youtube' | 'github' | 'whatsapp' | 'smoney';
 export interface Recipient { platform: Platform; handle: string; platformUserId?: string }
@@ -62,7 +62,7 @@ export interface WebhookEndpoint { id: string; url: string; events: WebhookEvent
 export interface WebhookEvent<T = Record<string, unknown>> { id: string; type: WebhookEventType; created_at: string; data: T }
 
 export interface SmoneyOptions {
-  /** Default https://api.smoney.app/v1 */
+  /** Default https://www.smoney.work/sm-api/v1 */
   baseUrl?: string;
   /** Request timeout in ms (default 30000). */
   timeoutMs?: number;
@@ -210,7 +210,7 @@ export class Smoney {
       this.request('POST', `/payments/${encodeURIComponent(id)}/cancel`, { body: {}, idempotencyKey: opts.idempotencyKey ?? randomKey() }),
   };
 
-  /** Find who a username, profile link, phone number or smoney.app/@name belongs to. */
+  /** Find who a username, profile link, phone number or smoney.work/@name belongs to. */
   lookup(query: string): Promise<LookupResult> {
     return this.request('POST', '/lookup', { body: { query } });
   }
