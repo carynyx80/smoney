@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RealtimeMessage } from '@smoney/shared';
 import { api, API_URL } from './api';
-import { mutate, patchCache } from './hooks';
+import { mutate, patchCache, refreshSession } from './hooks';
 
 /**
  * One shared WebSocket per tab. Subscribers get every RealtimeMessage.
@@ -31,7 +31,7 @@ function setStatus(s: RtStatus) {
  *  1. the access token handed out at sign-in (localStorage sm_access), unless the server just rejected it;
  *  2. an in-memory token from this tab;
  *  3. GET /v1/auth/ws-token — a non-rotating token for the current session (if the API exposes it);
- *  4. POST /v1/auth/refresh — rotates the refresh cookie, so only one tab at a time may call it (Web Locks).
+ *  4. POST /v1/auth/refresh — rotates the refresh cookie; see refreshSession() (single-flight, cross-tab lock).
  */
 let lsRejected = false;
 let refreshing: Promise<string | null> | null = null;
@@ -44,19 +44,8 @@ async function fetchToken(): Promise<string | null> {
   } catch {
     /* endpoint missing or session expired: fall back to refresh */
   }
-  const doRefresh = async () => {
-    try {
-      const r = await api<{ accessToken?: string }>('/v1/auth/refresh', { method: 'POST', body: {} });
-      const t = r?.accessToken ?? null;
-      // Keep the bearer copy in step: the old one stops matching after rotation-time expiry.
-      if (t && localStorage.getItem('sm_access')) localStorage.setItem('sm_access', t);
-      return t;
-    } catch {
-      return null;
-    }
-  };
-  const locks = (navigator as Navigator & { locks?: { request: (name: string, cb: () => Promise<string | null>) => Promise<string | null> } }).locks;
-  return locks ? locks.request('sm-refresh', doRefresh) : doRefresh();
+  // Rotating refresh: single-flight + cross-tab lock live in refreshSession().
+  return refreshSession();
 }
 
 async function token(): Promise<string | null> {

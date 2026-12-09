@@ -5,8 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { PLATFORM_LABEL, type Platform } from '@smoney/shared';
 import { Logo } from '@/components/ui/Logo';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
-import { api, ApiError } from '@/lib/api';
-import { primaryIdentity, useMe, type Me } from '@/lib/hooks';
+import { ApiError } from '@/lib/api';
+import { primaryIdentity, refreshSession, useMe, type Me } from '@/lib/hooks';
 import { useRealtime } from '@/lib/realtime';
 import { Sheet } from './Sheet';
 import { NotificationsBell } from './Notifications';
@@ -79,15 +79,15 @@ function ShellInner({ children }: { children: ReactNode }) {
 
   useEffect(() => { setCollapsed(localStorage.getItem('sm_sidebar') === 'collapsed'); }, []);
   useEffect(() => { setMore(false); }, [path]);
-  // Session guard: on 401 try one silent refresh, then send to sign-in.
+  // Session guard: useApi already retries once after a silent refresh; a 401 that still reaches here
+  // means the session is gone. Try one more refresh (another tab may have rotated it), then sign in.
   const triedRefresh = useRef(false);
+  useEffect(() => { if (me) triedRefresh.current = false; }, [me]);
   useEffect(() => {
     if (!(error instanceof ApiError && error.status === 401)) return;
     if (triedRefresh.current) { router.replace(`/signin?next=${encodeURIComponent(path)}`); return; }
     triedRefresh.current = true;
-    api<{ accessToken?: string }>('/v1/auth/refresh', { method: 'POST', body: {} })
-      .then((r) => { if (r?.accessToken && localStorage.getItem('sm_access')) localStorage.setItem('sm_access', r.accessToken); return reload(); })
-      .catch(() => router.replace(`/signin?next=${encodeURIComponent(path)}`));
+    refreshSession().then((t) => (t ? reload() : router.replace(`/signin?next=${encodeURIComponent(path)}`)));
   }, [error, path, router, reload]);
   useEffect(() => { if (me?.devOtp) setDevOtp(me.devOtp); }, [me?.devOtp]);
 

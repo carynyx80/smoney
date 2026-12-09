@@ -8,7 +8,7 @@ import { Sheet } from '@/components/app/Sheet';
 import { COUNTRIES } from '@/components/app/countries';
 import { Avatar, Card, CopyRow, InlineError, MobileSubtitle, Notice, PageHeader, SectionTitle, SelectField, SkeletonRows, StatusChip, TextField, Toggle, useToast, ErrorState } from '@/components/app/primitives';
 import { api } from '@/lib/api';
-import { kycLevel, mutate, useApi } from '@/lib/hooks';
+import { kycLevel, mutate, refreshSession, useApi } from '@/lib/hooks';
 import { asList, compact, relTime } from '@/lib/format';
 import { resetRealtimeToken } from '@/lib/realtime';
 
@@ -95,9 +95,16 @@ function LinkedAccounts() {
     setBusy(p);
     try {
       const r = await api<any>(`/v1/me/identities/${p}/link`, { method: 'POST', body: {} });
-      const redirect = r?.redirectUrl ?? r?.url;
-      if (redirect) { window.location.href = redirect; return; }
-      mutate('/v1/me');
+      if (r?.redirectUrl) {
+        // Live mode: OAuth link flow. Go through the same-origin proxy so the session cookie is sent
+        // (the API's redirectUrl points at the API host, where our first-party cookies don't exist).
+        // Refresh first: the access cookie lives 15 minutes and a top-level navigation can't refresh itself.
+        await refreshSession();
+        window.location.href = `/sm-api/v1/auth/${encodeURIComponent(p)}/start?link=1&redirect=${encodeURIComponent('/app/settings')}`;
+        return;
+      }
+      // Paper mode: linked instantly; the response is the updated /v1/me.
+      if (r?.user) mutate((k) => k === '/v1/me', r); else mutate('/v1/me');
       toast(`${PLATFORM_LABEL[p as Platform]} linked`, 'success');
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not link', 'error');
@@ -237,7 +244,9 @@ function Kyc() {
   const { me } = useShell();
   const q = useApi<any>('/v1/kyc');
   const level = q.data?.level ?? kycLevel(me);
-  const status = q.data?.status ?? q.data?.case?.status;
+  // API: { level, status: 'not_started' | 'pending' | 'approved' | 'rejected', case }
+  const raw = q.data?.status ?? q.data?.case?.status;
+  const status = raw === 'not_started' ? null : raw;
   return (
     <Card className="flex items-center justify-between gap-4">
       <div>
@@ -269,7 +278,7 @@ function Sessions() {
       <ul className="flex flex-col">
         {sessions.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-3 border-b border-[var(--line)] py-2.5 text-sm last:border-0">
-            <div className="min-w-0"><p className="truncate">{s.userAgent ?? s.device ?? 'Browser'}{s.current && <span className="ml-2 text-[11px] text-[var(--accent-b)]">This device</span>}</p><p className="text-[12px] text-[var(--muted-2)]">{s.ip ? `${s.ip} · ` : ''}Active {relTime(s.lastSeenAt ?? s.updatedAt ?? s.createdAt)}</p></div>
+            <div className="min-w-0"><p className="truncate">{s.userAgent ?? s.device ?? 'Browser'}{s.current && <span className="ml-2 text-[11px] text-[var(--accent-b)]">This device</span>}</p><p className="text-[12px] text-[var(--muted-2)]">{s.ip ? `${s.ip} · ` : ''}Signed in {relTime(s.createdAt)}</p></div>
           </li>
         ))}
       </ul>

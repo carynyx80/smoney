@@ -24,7 +24,8 @@ function hrefFor(n: Notif): string | null {
 export function useNotifications() {
   const q = useApi<any>('/v1/notifications', { refreshInterval: 60_000 });
   const items = asList<Notif>(q.data);
-  const unread = typeof q.data?.unread === 'number' ? q.data.unread : items.filter((n) => !n.readAt && !n.read).length;
+  // API: { items, unreadCount }
+  const unread = typeof q.data?.unreadCount === 'number' ? q.data.unreadCount : items.filter((n) => !n.readAt && !n.read).length;
   return { ...q, items, unread };
 }
 
@@ -63,7 +64,10 @@ export function NotificationsPanel({ open, onClose }: { open: boolean; onClose: 
               <li key={n.id}>
                 <button
                   type="button"
-                  onClick={() => { const h = hrefFor(n); onClose(); if (h) router.push(h); }}
+                  onClick={() => {
+                    if (isUnread) api(`/v1/notifications/${encodeURIComponent(n.id)}/read`, { method: 'POST', body: {} }).then(() => reload()).catch(() => {});
+                    const h = hrefFor(n); onClose(); if (h) router.push(h);
+                  }}
                   className="flex w-full gap-3 rounded-xl px-2 py-3 text-left hover:bg-white/[.04]"
                 >
                   <span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', isUnread ? 'bg-[var(--accent-b)]' : 'bg-transparent')} aria-hidden />

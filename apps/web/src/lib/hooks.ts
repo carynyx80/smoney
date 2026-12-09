@@ -13,10 +13,53 @@ function emit(key: string) {
   listeners.get(key)?.forEach((fn) => fn());
 }
 
+/* ------------------------------------------------------------------ */
+/* Session refresh                                                     */
+/* ------------------------------------------------------------------ */
+let refreshFlight: Promise<string | null> | null = null;
+let lastRefreshFail = 0;
+
+/**
+ * Rotate the session (POST /v1/auth/refresh). Access tokens live 15 minutes and the refresh token
+ * rotates on every call, so calls are single-flight per tab and serialised across tabs with a Web Lock.
+ * Keeps the Bearer copy (localStorage sm_access, set by demo sign-in) in step. Resolves to the new
+ * access token, or null when the session is gone.
+ */
+export function refreshSession(): Promise<string | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (Date.now() - lastRefreshFail < 5_000) return Promise.resolve(null);
+  const run = async (): Promise<string | null> => {
+    try {
+      const r = await api<{ accessToken?: string }>('/v1/auth/refresh', { method: 'POST', body: {} });
+      const t = r?.accessToken ?? null;
+      if (t && localStorage.getItem('sm_access')) localStorage.setItem('sm_access', t);
+      return t;
+    } catch {
+      lastRefreshFail = Date.now();
+      return null;
+    }
+  };
+  const locks = (navigator as Navigator & { locks?: { request: (name: string, cb: () => Promise<string | null>) => Promise<string | null> } }).locks;
+  refreshFlight ??= (locks ? locks.request('sm-session-refresh', run) : run()).finally(() => { refreshFlight = null; });
+  return refreshFlight;
+}
+
+/** GET with one silent session refresh on 401. */
+async function getWithRefresh(key: string): Promise<unknown> {
+  try {
+    return await api(key);
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 401 || key.startsWith('/v1/auth/')) throw err;
+    const t = await refreshSession();
+    if (!t) throw err;
+    return api(key);
+  }
+}
+
 function fetchKey(key: string): Promise<unknown> {
   const existing = cache.get(key);
   if (existing?.promise) return existing.promise;
-  const promise = api(key)
+  const promise = getWithRefresh(key)
     .then((data) => {
       cache.set(key, { data, ts: Date.now() });
       emit(key);

@@ -247,7 +247,7 @@ model LedgerAccount {
   mode           LedgerMode        @default(LIVE)
   userId         String?
   user           User?             @relation(fields: [userId], references: [id])
-  /** cached running balance in micro-USDC (credits - debits for USER-like accounts) */
+  /// cached running balance in micro-USDC (credits - debits for USER-like accounts)
   balance        BigInt            @default(0)
   allowNegative  Boolean           @default(false)
   createdAt      DateTime          @default(now())
@@ -516,7 +516,7 @@ model Beneficiary {
   bankId        String
   bankName      String
   accountName   String
-  /** AES-GCM encrypted JSON of account fields */
+  /// AES-GCM encrypted JSON of account fields
   fieldsEnc     String
   last4         String
   createdAt     DateTime        @default(now())
@@ -638,7 +638,7 @@ model Webhook {
   userId     String
   user       User      @relation(fields: [userId], references: [id])
   url        String
-  /** encrypted signing secret */
+  /// encrypted signing secret
   secretEnc  String
   events     String[]
   mode       LedgerMode @default(LIVE)
@@ -692,7 +692,7 @@ model StakePosition {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id])
-  /** whole tokens, 18-dec not needed off-chain */
+  /// whole tokens, 18-dec not needed off-chain
   amount    BigInt
   tier      String
   rewardsClaimed BigInt @default(0)
