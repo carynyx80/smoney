@@ -130,7 +130,7 @@ function FromFiat() {
       {amt && parseAmount(amt) < toMicro('5') && <Notice tone="warn">The smallest top-up is $5.</Notice>}
       <InlineError>{qErr ?? err}</InlineError>
       <button type="button" className="btn btn-primary btn-lg w-full" disabled={!quote || busy || qLoading} onClick={confirm}>{busy ? 'Working…' : youPay ? `Pay ${payText(youPay)}` : 'Continue'}</button>
-      {me.paperMode && <p className="text-center text-[13px] text-[var(--muted-2)]">Paper mode: this completes instantly with test money.</p>}
+      {me.paperMode && <p className="text-center text-[13px] text-[var(--muted-2)]">Beta: this completes instantly with test money.</p>}
     </div>
   );
 }
@@ -246,7 +246,7 @@ function SimulateDeposit({ network, tokens }: { network: string; tokens: string[
   };
   return (
     <Card className="flex flex-col gap-3">
-      <SectionTitle>Paper mode</SectionTitle>
+      <SectionTitle>Test deposit</SectionTitle>
       <div className="flex flex-col gap-2 sm:flex-row">
         <select aria-label="Token" className="input sm:!w-32" value={token} onChange={(e) => setToken(e.target.value)}>{tokens.map((t) => <option key={t}>{t}</option>)}</select>
         <input aria-label="Amount" className="input mono" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />

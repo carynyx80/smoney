@@ -48,3 +48,4 @@ export const IconVerified = ({ size = 14, ...p }: P) => (
     <path d="m7.8 12.3 2.8 2.8 5.6-5.8" stroke="#0a0a0c" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+export const IconGift = (p: P) => <svg {...base(p)}><rect x="3.5" y="8" width="17" height="4" rx="1" /><path d="M5 12v8.5h14V12M12 8v12.5M12 8c-1.5-3.5-5.5-3.5-5.5-1.2C6.5 8 9 8 12 8Zm0 0c1.5-3.5 5.5-3.5 5.5-1.2C17.5 8 15 8 12 8Z" /></svg>;

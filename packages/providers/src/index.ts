@@ -113,6 +113,8 @@ export interface Features {
   /** platforms people can sign in / link with */
   signIn: OAuthPlatform[];
   demoLogin: boolean;
+  /** public beta: username + passcode accounts with test money */
+  betaLogin: boolean;
 }
 
 /** Keys each OAuth platform needs on mainnet. */
@@ -131,7 +133,9 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
     return {
       networks: CHAINS.map((c) => c.id), tokens: Object.fromEntries(CHAINS.map((c) => [c.id, c.tokens])),
       deposits: true, depositMode: 'hd', withdrawals: true, onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
-      signIn: [...OAUTH_PLATFORMS] as OAuthPlatform[], demoLogin: true,
+      // Public beta: mock sign-in would let anyone pose as any handle, so it is off unless ALLOW_DEMO_LOGIN.
+      signIn: (envStr(env, 'ALLOW_DEMO_LOGIN') === 'true' ? [...OAUTH_PLATFORMS] : []) as OAuthPlatform[],
+      demoLogin: envStr(env, 'ALLOW_DEMO_LOGIN') === 'true', betaLogin: true,
     };
   }
   const seed = Boolean(envStr(env, 'HD_MASTER_SEED'));
@@ -155,6 +159,7 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
     buyback: String(env.BUYBACK_ENABLED ?? '').toLowerCase() === 'true' && has('SMONEY_TOKEN_ADDRESS') && has('RPC_ELYSIUM') && hot,
     signIn: (OAUTH_PLATFORMS as readonly OAuthPlatform[]).filter((p) => OAUTH_KEYS[p].every(has)),
     demoLogin: false,
+    betaLogin: false,
   };
 }
 

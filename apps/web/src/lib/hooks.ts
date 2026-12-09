@@ -210,6 +210,7 @@ export interface Features {
   buyback: boolean;
   signIn: string[];
   demoLogin: boolean;
+  betaLogin?: boolean;
 }
 export interface AppConfig {
   mode: 'paper' | 'mainnet';

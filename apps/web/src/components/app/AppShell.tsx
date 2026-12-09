@@ -12,13 +12,14 @@ import { Sheet } from './Sheet';
 import { NotificationsBell } from './Notifications';
 import { Avatar, cx, ErrorState, Skeleton, ToastProvider } from './primitives';
 import {
-  IconActivity, IconBack, IconBank, IconCard, IconChevron, IconCode, IconHome, IconLink, IconMore, IconPlus, IconRequest, IconSend, IconSettings, IconShield, IconSidebar, IconToken,
+  IconActivity, IconBack, IconBank, IconCard, IconChevron, IconCode, IconHome, IconLink, IconMore, IconPlus, IconRequest, IconSend, IconSettings, IconShield, IconSidebar, IconToken, IconGift,
 } from './icons';
 
 export interface NavItem { href: string; label: string; icon: (p: { size?: number }) => ReactNode; admin?: boolean }
 export const NAV: NavItem[] = [
   { href: '/app', label: 'Home', icon: IconHome },
   { href: '/app/send', label: 'Send', icon: IconSend },
+  { href: '/app/airdrop', label: 'Airdrop', icon: IconGift },
   { href: '/app/request', label: 'Request', icon: IconRequest },
   { href: '/app/card', label: 'Card', icon: IconCard },
   { href: '/app/add', label: 'Add Money', icon: IconPlus },
@@ -30,8 +31,8 @@ export const NAV: NavItem[] = [
   { href: '/app/settings', label: 'Settings', icon: IconSettings },
   { href: '/admin', label: 'Admin', icon: IconShield, admin: true },
 ];
-const BOTTOM_ALL = ['/app', '/app/send', '/app/card', '/app/activity'];
-const BOTTOM_NO_CARD = ['/app', '/app/send', '/app/add', '/app/activity'];
+const BOTTOM_ALL = ['/app', '/app/send', '/app/airdrop', '/app/activity'];
+const BOTTOM_NO_CARD = ['/app', '/app/send', '/app/airdrop', '/app/activity'];
 
 function isActive(path: string, href: string) {
   if (href === '/app') return path === '/app';
@@ -56,8 +57,8 @@ export function isStaff(me?: Me) {
 
 export function PaperBadge() {
   return (
-    <span className="chip !py-1 !text-[11px]" title="Paper mode: every flow uses test money">
-      <span className="status-dot" /> Paper mode: no real money
+    <span className="chip !py-1 !text-[11px]" title="Beta: every flow uses test money">
+      <span className="status-dot" /> Beta · test money only
     </span>
   );
 }
@@ -178,10 +179,10 @@ function ShellInner({ children }: { children: ReactNode }) {
               <button type="button" className="icon-btn !h-9 !w-9 !border-transparent" aria-label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push('/app'))}><IconBack size={20} /></button>
             )}
             <h1 className="flex-1 truncate text-[17px] font-semibold">{isRoot ? `Hi, ${me?.user.displayName?.split(' ')[0] ?? ''}` : title}</h1>
-            {me?.paperMode && <span className="chip !px-2 !py-0.5 !text-[10px]"><span className="status-dot" /> Paper</span>}
+            {me?.paperMode && <span className="chip !px-2 !py-0.5 !text-[10px]"><span className="status-dot" /> Beta</span>}
             <NotificationsBell />
           </div>
-          {me?.paperMode && <p className="px-4 pb-1.5 text-[11px] text-[var(--muted-2)]">Paper mode: no real money</p>}
+          {me?.paperMode && <p className="px-4 pb-1.5 text-[11px] text-[var(--muted-2)]">Beta: test money only</p>}
         </header>
 
         <div className={cx('transition-[padding] duration-300', collapsed ? 'lg:pl-[76px]' : 'lg:pl-[248px]')} style={{ transitionTimingFunction: 'var(--ease)' }}>

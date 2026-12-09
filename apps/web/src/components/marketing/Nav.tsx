@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   { href: '/#card', label: 'Card' },
   { href: '/#pricing', label: 'Pricing' },
   { href: '/#developers', label: 'Developers' },
+  { href: '/airdrop', label: 'Airdrop' },
   { href: '/token', label: 'Token' },
   { href: '/#faq', label: 'FAQ' },
 ];

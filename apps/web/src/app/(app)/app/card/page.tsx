@@ -366,7 +366,7 @@ function SimulateSheet({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <Sheet open={open} onClose={onClose} title="Simulate a purchase">
       <form onSubmit={run} className="flex flex-col gap-4 pb-2">
-        <Notice>Paper mode only. Makes a fake card purchase against your test balance.</Notice>
+        <Notice>Beta only. Makes a fake card purchase against your test balance.</Notice>
         <TextField label="Shop" value={merchant} onChange={(e) => setMerchant(e.target.value)} />
         <TextField label="Amount" inputMode="decimal" className="mono" value={amount} onChange={(e) => setAmount(e.target.value)} />
         <InlineError>{err}</InlineError>

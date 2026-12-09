@@ -18,6 +18,7 @@ import { meRoutes } from './routes/me';
 import { moneyRoutes } from './routes/money';
 import { systemRoutes } from './routes/system';
 import { registerRailsRoutes } from './routes/rails/index';
+import { registerBetaRoutes } from './routes/beta';
 import { registerAdminRoutes } from './routes/admin/index';
 
 export function loggerOptions(): FastifyServerOptions['logger'] {
@@ -149,6 +150,7 @@ export async function buildServer(opts: { logger?: FastifyServerOptions['logger'
   await app.register(moneyRoutes);
   await app.register(developerRoutes);
   await registerRailsRoutes(app);
+  await registerBetaRoutes(app);
   await registerAdminRoutes(app);
 
   return app;

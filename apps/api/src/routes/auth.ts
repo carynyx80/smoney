@@ -85,7 +85,8 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.post('/v1/auth/demo', { config: { rateLimit: RATE_LIMITS.auth } }, async (request, reply) => {
-    if (!env.PAPER_MODE) throw new AppError(404, 'not_found', 'Not found.');
+    // Logs in as any handle with no secret: only for local testing, never on a public beta.
+    if (!providers.features.demoLogin) throw new AppError(404, 'not_found', 'Not found.');
     const body = parse(z.object({ handle: z.string().max(40).optional() }), request.body);
     const { user } = await demoLogin(body.handle, { ip: request.ip });
     if (user.status === 'FROZEN') throw new AppError(403, 'account_frozen', 'This account is frozen.');

@@ -142,7 +142,7 @@ function StakeCard({ stake }: { stake: number }) {
         <input id="stake-amt" className="input mono" inputMode="numeric" placeholder="1000" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
       </div>
       {n > 0 && <p className="text-[13px] text-[var(--muted)]">After this you&apos;ll be <span className="text-white">{preview.name}</span> ({preview.feeDiscountBps / 100}% off fees).</p>}
-      <Notice>Paper mode stakes are off-chain accounting. No real tokens move.</Notice>
+      <Notice>Beta stakes are off-chain accounting. No real tokens move.</Notice>
       <InlineError>{err}</InlineError>
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Working…' : mode === 'stake' ? 'Stake' : 'Unstake'}</button>
     </Card>

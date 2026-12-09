@@ -71,7 +71,9 @@ describe('Hyperliquid number formatting', () => {
 describe('mainnet features', () => {
   it('paper mode switches everything on', () => {
     const f = computeFeatures({}, true);
-    expect(f.demoLogin).toBe(true);
+    expect(f.betaLogin).toBe(true);
+    expect(f.demoLogin).toBe(false);
+    expect(computeFeatures({ ALLOW_DEMO_LOGIN: 'true' }, true).demoLogin).toBe(true);
     expect(f.networks.length).toBeGreaterThan(0);
   });
 

@@ -1,0 +1,34 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { AIRDROP } from '@smoney/shared';
+import { Nav } from '@/components/marketing/Nav';
+import { Footer } from '@/components/marketing/Footer';
+import { AirdropPublic } from '@/components/airdrop/Airdrop';
+
+export const metadata: Metadata = {
+  title: `Airdrop: $${AIRDROP.poolUsd.toLocaleString('en-US')} for ${AIRDROP.winners} beta testers · Smoney`,
+  description: `Try the Smoney beta with test money, finish tasks, and the top ${AIRDROP.winners} split $${AIRDROP.poolUsd.toLocaleString('en-US')}. Funded by ${AIRDROP.source}.`,
+};
+
+export default function AirdropPage() {
+  return (
+    <div className="min-h-screen overflow-x-clip bg-black">
+      <Nav />
+      <main id="main" className="section-bg">
+        <section className="mk-section">
+          <div className="container-x mx-auto max-w-[1040px]">
+            <h1 className="mk-h2">The Smoney beta airdrop</h1>
+            <p className="mk-lead mt-4 max-w-[620px]">
+              Use Smoney with test money, finish the tasks, and climb the leaderboard. The top {AIRDROP.winners} each get ${AIRDROP.perWinnerUsd} in real USDC, paid from {AIRDROP.source}.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/signin" className="btn btn-primary btn-lg">Join the beta<span className="arrow" aria-hidden>→</span></Link>
+            </div>
+            <div className="mt-10"><AirdropPublic /></div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}

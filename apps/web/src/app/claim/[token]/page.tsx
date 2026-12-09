@@ -9,7 +9,7 @@ import { Avatar, ErrorState, InlineError, Notice, Skeleton } from '@/components/
 import { IconCheck } from '@/components/app/icons';
 import { demoLogin } from '@/components/app/session';
 import { api, ApiError } from '@/lib/api';
-import { isPaperBuild, useApi, type Me } from '@/lib/hooks';
+import { isPaperBuild, useApi, useConfig, type Me } from '@/lib/hooks';
 import { relTime, usd } from '@/lib/format';
 
 // GET /v1/claims/:token. status: pending | claimed | refunded | cancelled | expired. needsOtp for WhatsApp.
@@ -24,7 +24,9 @@ export default function ClaimPage() {
   const [mismatch, setMismatch] = useState<string | null>(null);
   const [claimed, setClaimed] = useState<string | null>(null);
   const [demoHandle, setDemoHandle] = useState('');
-  const paper = isPaperBuild();
+  const cfg = useConfig();
+  // Demo login only when the API allows it (never on the public beta).
+  const paper = Boolean(cfg.data?.features.demoLogin) && isPaperBuild();
   const c = q.data;
 
   const loadMe = () => api<Me>('/v1/me').then(setMe).catch(() => setMe(null));
@@ -209,7 +211,7 @@ function WhatsAppClaim({ token, onClaimed }: { token: string; onClaimed: (amount
         <form onSubmit={verify} className="flex flex-col gap-2 text-left">
           <label htmlFor="otp" className="text-[13px] text-[var(--muted)]">Enter the code we sent to <span className="mono">{norm}</span></label>
           <input id="otp" className="input mono text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
-          {devCode && <p className="text-center text-[12px] text-[var(--warning)]">Paper mode code: <span className="mono">{devCode}</span></p>}
+          {devCode && <p className="text-center text-[12px] text-[var(--warning)]">Beta code: <span className="mono">{devCode}</span></p>}
           <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Checking…' : 'Verify and claim'}</button>
           <button type="button" className="text-[13px] text-[var(--muted)]" onClick={() => start()} disabled={busy}>Send a new code</button>
           <button type="button" className="text-[13px] text-[var(--muted)]" onClick={() => { setStage('phone'); setCode(''); }} disabled={busy}>Use a different number</button>

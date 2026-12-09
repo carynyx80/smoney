@@ -12,6 +12,15 @@ export async function demoLogin(handle?: string): Promise<{ user: any; accessTok
   return r;
 }
 
+/** Beta: create an account or log in with username + passcode. */
+export async function betaAuth(mode: 'join' | 'login', handle: string, passcode: string): Promise<{ user: any; accessToken?: string }> {
+  const r = await api<{ user: any; accessToken?: string }>('/v1/auth/beta', { method: 'POST', body: { mode, handle: handle.replace(/^@/, '').trim().toLowerCase(), passcode } });
+  if (r?.accessToken) localStorage.setItem('sm_access', r.accessToken);
+  resetRealtimeToken();
+  mutate(() => true);
+  return r;
+}
+
 /** Only allow same-site relative redirects. */
 export function safeNext(raw: string | null | undefined, fallback = '/app'): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return fallback;

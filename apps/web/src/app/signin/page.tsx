@@ -5,7 +5,7 @@ import { LOGIN_PLATFORMS, PLATFORM_LABEL } from '@smoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
 import { InlineError } from '@/components/app/primitives';
-import { demoLogin, safeNext } from '@/components/app/session';
+import { betaAuth, demoLogin, safeNext } from '@/components/app/session';
 import { isPaperBuild, useConfig } from '@/lib/hooks';
 
 export default function SignInPage() {
@@ -15,11 +15,14 @@ export default function SignInPage() {
   const [showHandle, setShowHandle] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [mode, setMode] = useState<'join' | 'login'>('join');
+  const [passcode, setPasscode] = useState('');
   const cfg = useConfig();
   const features = cfg.data?.features;
   // Until /v1/config answers, fall back to the build flag; after that the API decides.
-  const paper = features ? features.demoLogin : isPaperBuild();
-  const platforms = features ? LOGIN_PLATFORMS.filter((p) => features.signIn.includes(p)) : isPaperBuild() ? LOGIN_PLATFORMS : [];
+  const paper = features ? features.demoLogin : false;
+  const beta = features ? Boolean(features.betaLogin) : isPaperBuild();
+  const platforms = features ? LOGIN_PLATFORMS.filter((p) => features.signIn.includes(p)) : [];
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -40,6 +43,52 @@ export default function SignInPage() {
       setBusy(false);
     }
   };
+
+  const submitBeta = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    try {
+      await betaAuth(mode, handle, passcode);
+      router.replace(mode === 'join' ? '/app/airdrop' : next);
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Could not sign you in');
+      setBusy(false);
+    }
+  };
+
+  if (beta) {
+    return (
+      <PublicShell>
+        <div className="flex flex-1 flex-col justify-center">
+          <p className="mono-label">Public beta · test money</p>
+          <h1 className="mt-2 text-[34px] tracking-tight">{mode === 'join' ? 'Join the Smoney beta' : 'Welcome back'}</h1>
+          <p className="mt-2 text-[var(--muted)]">{mode === 'join' ? 'Get $500 of test money, try every feature, and finish tasks to compete for the $10,000 airdrop.' : 'Log in with your beta username and passcode.'}</p>
+          <div className="mt-6 grid grid-cols-2 rounded-xl border border-[var(--line)] p-1" role="tablist">
+            {(['join', 'login'] as const).map((m) => (
+              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErr(null); }}
+                className={`h-10 rounded-lg text-[14px] font-medium ${mode === m ? 'bg-[var(--surface-3)] text-[var(--text)]' : 'text-[var(--muted)]'}`}>{m === 'join' ? 'Create account' : 'Log in'}</button>
+            ))}
+          </div>
+          <form onSubmit={submitBeta} className="mt-5 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="beta-handle" className="text-[13px] font-medium">Username</label>
+              <input id="beta-handle" className="input" placeholder="yourname" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" value={handle} onChange={(e) => setHandle(e.target.value)} required />
+              {mode === 'join' && <p className="text-xs text-[var(--muted-2)]">3-24 letters, numbers, dots or underscores. Others pay you with it.</p>}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="beta-pass" className="text-[13px] font-medium">Passcode</label>
+              <input id="beta-pass" type="password" className="input" autoComplete={mode === 'join' ? 'new-password' : 'current-password'} minLength={6} value={passcode} onChange={(e) => setPasscode(e.target.value)} required />
+              {mode === 'join' && <p className="text-xs text-[var(--muted-2)]">At least 6 characters. You need it to log back in; we can&apos;t reset it during the beta.</p>}
+            </div>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'One moment…' : mode === 'join' ? 'Create beta account' : 'Log in'}</button>
+          </form>
+          <InlineError>{err}</InlineError>
+          <p className="mt-6 text-xs text-[var(--muted-2)]">Beta balances are test money with no value. One account per person; duplicate accounts are removed from the airdrop.</p>
+        </div>
+      </PublicShell>
+    );
+  }
 
   return (
     <PublicShell>

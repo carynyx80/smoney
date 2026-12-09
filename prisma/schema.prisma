@@ -173,6 +173,8 @@ model User {
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
   deletedAt        DateTime?
+  /// beta accounts only: scrypt hash of the passcode chosen at sign-up
+  betaPasscodeHash String?
 
   identities       Identity[]
   sessions         Session[]
@@ -185,6 +187,7 @@ model User {
   deposits         Deposit[]
   withdrawals      ChainWithdrawal[]
   linkedWallets    LinkedWallet[]
+  taskCompletions  TaskCompletion[]
   recoveries       DepositRecovery[]
   onRampOrders     OnRampOrder[]
   payouts          OffRampPayout[]
@@ -841,4 +844,16 @@ model ReconciliationRun {
   drift     BigInt
   details   Json
   createdAt DateTime @default(now())
+}
+
+/// Beta task done by a user (points for the airdrop leaderboard). One row per user and task.
+model TaskCompletion {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  taskId    String
+  points    Int
+  createdAt DateTime @default(now())
+  @@unique([userId, taskId])
+  @@index([taskId])
 }
