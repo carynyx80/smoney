@@ -1,36 +1,32 @@
-"""Draws the Smoney "Send" mark into the PNG/ICO icons in apps/web/public.
+"""Draws the Smoney two-arc S mark into the PNG/ICO icons in apps/web/public.
 
 Same shapes as MARK in src/components/ui/Logo.tsx (100x100 grid). Run: python3 apps/web/scripts/make-icons.py
 Needs Pillow only.
 """
+import math
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 INK, IVORY, SAGE = (11, 10, 9, 255), (243, 238, 229, 255), (141, 181, 150, 255)
-P0, P1, P2, P3 = (29, 33.5), (71, 25.5), (27, 69.5), (61, 61.5)
-STROKE, FROM, TO = 7, (24, 27.5, 10), (71, 67.5, 15)
+STROKE, R = 13, 18
+# (centre, start angle, end angle) in degrees, screen coordinates (y down). Matches MARK in Logo.tsx.
+TOP = ((50, 32), 0, -270)      # right, over the top and left, to the bottom
+BOTTOM = ((50, 68), -90, 180)  # top, round the right and bottom, to the left
 OUT = Path(__file__).resolve().parent.parent / 'public'
 SS = 8  # supersampling
 
 
-def mark(img, box, line=IVORY, end=SAGE):
-    """Draw the mark scaled into box=(x, y, size) on a supersampled image."""
+def mark(img, box, top=IVORY, bottom=SAGE):
+    """Draw the two-arc S scaled into box=(x, y, size) on a supersampled image."""
     d = ImageDraw.Draw(img)
     x0, y0, size = box
     k = size / 100
-    tx = lambda x, y: (x0 + x * k, y0 + y * k)
     r = STROKE / 2 * k
-    for i in range(801):
-        t = i / 800
-        u = 1 - t
-        x = u**3 * P0[0] + 3 * u * u * t * P1[0] + 3 * u * t * t * P2[0] + t**3 * P3[0]
-        y = u**3 * P0[1] + 3 * u * u * t * P1[1] + 3 * u * t * t * P2[1] + t**3 * P3[1]
-        cx, cy = tx(x, y)
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=line)
-    for (cx, cy, rr), col in ((FROM, line), (TO, end)):
-        cx, cy = tx(cx, cy)
-        rr *= k
-        d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=col)
+    for ((cx, cy), a0, a1), col in ((TOP, top), (BOTTOM, bottom)):
+        for i in range(721):
+            a = math.radians(a0 + (a1 - a0) * i / 720)
+            x, y = x0 + (cx + R * math.cos(a)) * k, y0 + (cy + R * math.sin(a)) * k
+            d.ellipse((x - r, y - r, x + r, y + r), fill=col)
 
 
 def render(px, bg=None, radius=0.0, scale=1.0):

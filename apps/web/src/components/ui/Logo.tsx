@@ -1,20 +1,20 @@
 /**
- * Smoney mark, "Send": a small dot (the sender) joined by an S-shaped path to a larger sage-green dot
- * (the person paid). Drawn on a 100×100 grid; the PNG icons in public/ are made from the same shapes
- * by scripts/make-icons.py, so change both together.
+ * Smoney mark: an S made of two arcs, ivory on top and sage green below, like money passing from
+ * one hand to another. Drawn on a 100×100 grid; the PNG icons in public/ are made from the same
+ * shapes by scripts/make-icons.py, so change both together.
  */
 export const MARK = {
-  path: 'M29 33.5 C71 25.5 27 69.5 61 61.5',
-  stroke: 7,
-  from: { cx: 24, cy: 27.5, r: 10 },
-  to: { cx: 71, cy: 67.5, r: 15 },
+  top: 'M68 32 A18 18 0 1 0 50 50',
+  bottom: 'M50 50 A18 18 0 1 1 32 68',
+  stroke: 13,
   ivory: '#f3eee5',
   sage: '#8db596',
 } as const;
 
 export function LogoMark({ size = 28, mono = false, className }: { size?: number; mono?: boolean; className?: string }) {
-  const line = mono ? 'currentColor' : MARK.ivory;
-  const end = mono ? 'currentColor' : MARK.sage;
+  const top = mono ? 'currentColor' : MARK.ivory;
+  const bottom = mono ? 'currentColor' : MARK.sage;
+  const line = { fill: 'none', strokeWidth: MARK.stroke, strokeLinecap: 'round' as const };
   return (
     <svg
       width={size}
@@ -24,9 +24,8 @@ export function LogoMark({ size = 28, mono = false, className }: { size?: number
       focusable="false"
       className={`inline-block shrink-0 ${className ?? ''}`}
     >
-      <path d={MARK.path} fill="none" stroke={line} strokeWidth={MARK.stroke} strokeLinecap="round" />
-      <circle {...MARK.from} fill={line} />
-      <circle {...MARK.to} fill={end} />
+      <path d={MARK.top} stroke={top} {...line} />
+      <path d={MARK.bottom} stroke={bottom} {...line} />
     </svg>
   );
 }
