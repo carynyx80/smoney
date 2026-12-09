@@ -15,7 +15,7 @@ const FILTERS = [
   { value: 'card', label: 'Card' },
   { value: 'add_money', label: 'Add money' },
   { value: 'cash_out', label: 'Cash out' },
-  { value: 'fee', label: 'Fees' },
+  { value: 'fees', label: 'Fees' },
 ] as const;
 type Filter = (typeof FILTERS)[number]['value'];
 

@@ -100,7 +100,7 @@ function CardDetail({ card }: { card: any }) {
   const [freezing, setFreezing] = useState(false);
   const [wallet, setWallet] = useState<'apple' | 'google' | null>(null);
   const [simOpen, setSimOpen] = useState(false);
-  const frozen = card.status === 'FROZEN';
+  const frozen = card.frozen ?? String(card.status).toLowerCase() === 'frozen';
   const left = useCountdown(revealed?.hideAt ?? null);
 
   useEffect(() => setWallet(deviceWallet()), []);
@@ -272,7 +272,8 @@ function Limits({ card }: { card: any }) {
     e.preventDefault();
     const out: Record<string, unknown> = { online: form.online, inStore: form.inStore };
     for (const k of ['perTransaction', 'daily', 'monthly'] as const) {
-      if (!form[k]) continue;
+      // PUT /v1/card/limits needs all three amounts plus both switches.
+      if (!form[k]) { setErr('Fill in all three limits.'); return; }
       const a = toAmountString(form[k]);
       if (!a) { setErr('Limits must be amounts like 500 or 500.00'); return; }
       out[k] = a;
@@ -335,8 +336,10 @@ function SimulateSheet({ open, onClose }: { open: boolean; onClose: () => void }
     setBusy(true);
     setErr(null);
     try {
+      // API: { approved, reason, transactionId, transaction, threeDs }
       const r = await api<any>('/v1/card/simulate', { method: 'POST', body: { merchant, amount: a } });
-      toast(String(r?.status ?? '').toUpperCase() === 'DECLINED' ? `Declined: ${r.declineReason ?? 'not enough balance'}` : `Paid ${usd(a)} at ${merchant}`, String(r?.status ?? '').toUpperCase() === 'DECLINED' ? 'error' : 'success');
+      const declined = r?.approved === false;
+      toast(declined ? `Declined: ${declineText(r.reason)}` : `Paid ${usd(a)} at ${merchant}`, declined ? 'error' : 'success');
       mutate('/v1/card/transactions');
       mutate('/v1/me');
       mutate('/v1/activity');
@@ -358,4 +361,14 @@ function SimulateSheet({ open, onClose }: { open: boolean; onClose: () => void }
       </form>
     </Sheet>
   );
+}
+
+function declineText(reason?: string | null): string {
+  switch (reason) {
+    case 'insufficient_funds': return 'not enough balance';
+    case 'card_frozen': return 'card is frozen';
+    case 'over_transaction_limit': case 'over_daily_limit': case 'over_monthly_limit': return 'over your card limit';
+    case 'channel_disabled': return 'this kind of purchase is turned off';
+    default: return 'not approved';
+  }
 }

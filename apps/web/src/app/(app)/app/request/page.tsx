@@ -108,13 +108,12 @@ function SplitBill() {
 
   const totalStr = toAmountString(total);
   const totalMicro = totalStr ? parseAmount(totalStr) : 0n;
-  // Even split includes you: total / (people + 1); remainder cents go to the first people.
+  // Even split includes you, exactly as the API computes it: total / (people + 1) in micro-units,
+  // remainder micro-units go to the first share (yours), so everyone else gets the floor.
   const evenShares = (() => {
-    const n = BigInt(people.length + 1);
     if (!people.length || totalMicro === 0n) return people.map(() => 0n);
-    const cents = totalMicro / 10_000n;
-    const base = cents / n, rem = cents % n;
-    return people.map((_, i) => (base + (BigInt(i) < rem ? 1n : 0n)) * 10_000n);
+    const each = totalMicro / BigInt(people.length + 1);
+    return people.map(() => each);
   })();
   const customSum = people.reduce((s, p) => s + (toAmountString(p.amount) ? parseAmount(toAmountString(p.amount)!) : 0n), 0n);
   const valid = !!title.trim() && totalMicro > 0n && people.length > 0 && (mode === 'even' || (customSum > 0n && customSum <= totalMicro && people.every((p) => toAmountString(p.amount))));
@@ -126,8 +125,9 @@ function SplitBill() {
       const body = {
         title: title.trim(),
         total: totalStr,
-        mode,
-        people: people.map((p, i) => ({ to: recipientBody(p.r), ...(mode === 'custom' ? { amount: toAmountString(p.amount) } : { amount: (Number(evenShares[i]) / 1e6).toFixed(2) }) })),
+        mode: mode === 'custom' ? 'CUSTOM' : 'EVEN',
+        // EVEN: the API computes the shares; CUSTOM: each person's amount is required.
+        people: people.map((p) => ({ to: recipientBody(p.r), ...(mode === 'custom' ? { amount: toAmountString(p.amount) } : {}) })),
       };
       const r = await api('/v1/requests/split', { method: 'POST', body });
       setDone(r);
@@ -145,7 +145,7 @@ function SplitBill() {
     return (
       <div className="flex flex-col gap-4">
         <Notice tone="success">Requests sent for &ldquo;{title}&rdquo;. Everyone can pay from the app or their link.</Notice>
-        {reqs.map((r: any, i: number) => { const u = shareUrlOf(r); return u ? <CopyRow key={r.id ?? i} value={u} label={r.payerHandle ? `@${r.payerHandle}` : `Person ${i + 1}`} /> : null; })}
+        {reqs.map((r: any, i: number) => { const u = shareUrlOf(r); return u ? <CopyRow key={r.id ?? i} value={u} label={r.to?.handle ? (r.to.platform === 'whatsapp' ? r.to.handle : `@${r.to.handle}`) : `Person ${i + 1}`} /> : null; })}
         <button type="button" className="btn btn-ghost" onClick={() => { setDone(null); setPeople([]); setTitle(''); setTotal(''); }}>Split another bill</button>
       </div>
     );

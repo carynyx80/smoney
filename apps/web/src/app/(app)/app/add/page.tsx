@@ -59,13 +59,16 @@ function FromFiat() {
     return () => { live = false; };
   }, [dAmt, method, country]);
 
-  const youPay = quote?.youPay ?? quote?.totalCharge ?? (local ? (Number(local.youPay) / 1e6).toFixed(2) : null);
-  const youGet = quote?.receiveAmount ?? quote?.receiveUsdc ?? amt;
+  // API quote: { quoteId, provider, youPay (fiat, 2dp), youPayCurrency, youGet, providerFee, smoneySpread, totalFees, expiresAt }
+  const payCcy: string = quote?.youPayCurrency ?? 'USD';
+  const youPay = quote?.youPay ?? (local ? (Number(local.youPay) / 1e6).toFixed(2) : null);
+  const youGet = quote?.youGet ?? amt;
   const providerFee = quote?.providerFee ?? (local ? (Number(local.providerFee) / 1e6).toFixed(2) : null);
-  const spread = quote?.smoneySpread ?? quote?.smoneyFee ?? (local ? (Number(local.smoneySpread) / 1e6).toFixed(2) : null);
+  const spread = quote?.smoneySpread ?? (local ? (Number(local.smoneySpread) / 1e6).toFixed(2) : null);
+  const payText = (v: string) => (payCcy === 'USD' ? usd(v) : `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${payCcy}`);
 
   const confirm = async () => {
-    const quoteId = quote?.quoteId ?? quote?.id;
+    const quoteId = quote?.quoteId;
     if (!quoteId) return;
     setBusy(true);
     setErr(null);
@@ -112,7 +115,7 @@ function FromFiat() {
       <Card className="!py-3">
         {qLoading && !quote ? <div className="space-y-2 py-1"><Skeleton className="h-4" /><Skeleton className="h-4 w-2/3" /></div> : (
           <>
-            <p className="py-1.5 text-[15px]">You pay <span className="mono font-medium">{youPay ? usd(youPay) : '—'}</span>, you get <span className="mono font-medium">{youGet ? usd(youGet) : '—'}</span></p>
+            <p className="py-1.5 text-[15px]">You pay <span className="mono font-medium">{youPay ? payText(youPay) : '—'}</span>, you get <span className="mono font-medium">{youGet ? usd(youGet) : '—'}</span></p>
             <div className="my-1 h-px bg-[var(--line)]" />
             <KV k="Payment partner fee" v={providerFee ? usd(providerFee) : '—'} />
             <KV k="Smoney fee (0.5%)" v={spread ? usd(spread) : '—'} />
@@ -122,7 +125,7 @@ function FromFiat() {
       </Card>
       {amt && parseAmount(amt) < toMicro('5') && <Notice tone="warn">The smallest top-up is $5.</Notice>}
       <InlineError>{qErr ?? err}</InlineError>
-      <button type="button" className="btn btn-primary btn-lg w-full" disabled={!quote || busy || qLoading} onClick={confirm}>{busy ? 'Working…' : youPay ? `Pay ${usd(youPay)}` : 'Continue'}</button>
+      <button type="button" className="btn btn-primary btn-lg w-full" disabled={!quote || busy || qLoading} onClick={confirm}>{busy ? 'Working…' : youPay ? `Pay ${payText(youPay)}` : 'Continue'}</button>
       {me.paperMode && <p className="text-center text-[13px] text-[var(--muted-2)]">Paper mode: this completes instantly with test money.</p>}
     </div>
   );
