@@ -23,6 +23,7 @@ export default function AirdropPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signin" className="btn btn-primary btn-lg">Join the beta<span className="arrow" aria-hidden>→</span></Link>
+              <a href="https://x.com/smoneywork" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">Follow @smoneywork for updates</a>
             </div>
             <div className="mt-10"><AirdropPublic /></div>
           </div>

@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
   },
   openGraph: { images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'Smoney' }] },
+  twitter: { card: 'summary', site: '@smoneywork', creator: '@smoneywork' },
   metadataBase: new URL(process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000'),
 };
 export const viewport: Viewport = { themeColor: '#0b0a09', width: 'device-width', initialScale: 1, viewportFit: 'cover' };

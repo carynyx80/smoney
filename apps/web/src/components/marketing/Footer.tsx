@@ -19,9 +19,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
 ];
 
 const SOCIAL = [
-  { p: 'x' as const, label: 'Smoney on X', href: 'https://x.com/smoneyapp' },
-  { p: 'telegram' as const, label: 'Smoney on Telegram', href: 'https://t.me/smoneyapp' },
-  { p: 'github' as const, label: 'Smoney on GitHub', href: 'https://github.com/smoneyapp' },
+  { p: 'x' as const, label: 'Smoney on X (@smoneywork)', href: 'https://x.com/smoneywork' },
 ];
 
 /** Footer (spec 4.13). */
