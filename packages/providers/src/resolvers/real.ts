@@ -99,16 +99,18 @@ export class GitHubProfileResolver implements ProfileResolver {
 }
 
 /**
- * TikTok, Instagram, Telegram, Facebook: there is no official public username-lookup API we may
+ * TikTok, Instagram, Telegram, Facebook (and X / YouTube without API keys): there is no official public username-lookup API we may
  * use for arbitrary handles, and scraping public pages is against their terms. These resolvers are
- * deliberately disabled and always return null. People on these platforms are still found once
- * they join Smoney (Identity table) or via a pasted profile URL. Replace with an official partner
+ * deliberately disabled and return null; lookup then offers the handle as an unconfirmed profile
+ * (with a link to the public page) so people can still be paid, and they claim by signing in. Replace with an official partner
  * API here if one becomes available.
  */
 export class DisabledProfileResolver implements ProfileResolver {
   readonly mode = 'live' as const;
   readonly name: string;
-  constructor(readonly platform: Exclude<ResolverPlatform, 'x' | 'youtube' | 'github'>) {
+  /** cannot say whether a handle exists: lookup offers the handle as "unconfirmed" instead */
+  readonly canConfirm = false;
+  constructor(readonly platform: ResolverPlatform) {
     this.name = `resolver-${platform}`;
   }
   async resolve(): Promise<PublicProfile | null> {

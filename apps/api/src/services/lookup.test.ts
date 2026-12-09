@@ -174,3 +174,21 @@ describe('lookup engine', () => {
     expect(ranked.map((r) => r.handle)).toEqual(['c', 'b', 'd', 'a']);
   });
 });
+
+describe('unconfirmed platforms', () => {
+  it('offers a handle on platforms that cannot be looked up, after real matches', async () => {
+    const disabled = (p: Platform) => ({ ...resolver(p, async () => null), canConfirm: false }) as unknown as ProfileResolver;
+    const res = await lookup('maria.lopez', { deps: deps({ resolvers: [disabled('instagram'), disabled('tiktok'), resolver('github', async () => null)] }) });
+    const ig = res.matches.find((m) => m.platform === 'instagram')!;
+    expect(ig.unconfirmed).toBe(true);
+    expect(ig.profileUrl).toBe('https://www.instagram.com/maria.lopez/');
+    expect(res.matches.map((m) => m.platform)).toEqual(['instagram', 'tiktok']);
+  });
+
+  it('does not add an unconfirmed card when someone on Smoney already has that handle there', async () => {
+    const disabled = { ...resolver('x', async () => null), canConfirm: false } as unknown as ProfileResolver;
+    const res = await lookup('jordanlee', { deps: deps({ resolvers: [disabled], findSmoneyIdentities: async () => [jordan] }) });
+    expect(res.matches).toHaveLength(1);
+    expect(res.matches[0]!.onSmoney).toBe(true);
+  });
+});

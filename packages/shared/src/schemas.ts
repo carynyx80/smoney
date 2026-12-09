@@ -22,6 +22,10 @@ export const ProfileMatch = z.object({
   verified: z.boolean(),
   onSmoney: z.boolean(),
   smoneyUserId: z.string().nullable(),
+  /** the platform has no lookup we may use: the handle is valid but the profile was not checked */
+  unconfirmed: z.boolean().optional(),
+  /** public profile page, so the sender can check it is the right person */
+  profileUrl: z.string().nullable().optional(),
 });
 export type ProfileMatch = z.infer<typeof ProfileMatch>;
 export const LookupResponse = z.object({

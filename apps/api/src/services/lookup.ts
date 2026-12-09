@@ -5,7 +5,7 @@
  * One slow or failing provider never fails the lookup; it is listed in `failedProviders`.
  */
 import { prisma } from '@smoney/db';
-import { HANDLE_RULES, LOOKUP, normaliseHandle, parseLookupQuery, type LookupResponse, type Platform, type ProfileMatch } from '@smoney/shared';
+import { HANDLE_RULES, LOOKUP, normaliseHandle, parseLookupQuery, profileUrl, type LookupResponse, type Platform, type ProfileMatch } from '@smoney/shared';
 import type { ProfileResolver, PublicProfile } from '@smoney/providers';
 import { AppError } from '../lib/errors';
 import { hitCounter, redis as defaultRedis, type RedisLike } from '../lib/redis';
@@ -127,6 +127,14 @@ export function rankMatches(matches: ProfileMatch[]): ProfileMatch[] {
     .map((x) => x.m);
 }
 
+export function unconfirmedMatch(platform: Platform, handle: string): ProfileMatch {
+  return {
+    id: matchId(platform, null, handle), platform, platformUserId: null, handle, displayName: `@${handle}`,
+    avatarUrl: null, followerCount: null, verified: false, onSmoney: false, smoneyUserId: null,
+    unconfirmed: true, profileUrl: profileUrl(platform, handle),
+  };
+}
+
 const TIMEOUT = Symbol('timeout');
 
 /** Run all resolvers in parallel with a per-provider and a global timeout. */
@@ -196,7 +204,13 @@ export async function lookup(query: string, opts: { userId?: string; rateKey?: s
       return rule ? rule.test(handle) : true;
     });
     const [smoneyRows, pub] = await Promise.all([deps.findSmoneyIdentities({ handle, platform }), runResolvers(resolvers, handle, deps.providerTimeoutMs, deps.globalTimeoutMs)]);
-    const matches = rankMatches(dedupeMatches(smoneyRows.map(fromIdentity), pub.found.map(fromPublic)));
+    const known = rankMatches(dedupeMatches(smoneyRows.map(fromIdentity), pub.found.map(fromPublic)));
+    // Platforms we cannot look up: still offer the handle, marked unconfirmed, so it can be paid.
+    const have = new Set(known.map((m) => m.platform));
+    const unconfirmed = resolvers
+      .filter((r) => (r as { canConfirm?: boolean }).canConfirm === false && !have.has(r.platform))
+      .map((r) => unconfirmedMatch(r.platform, handle));
+    const matches = [...known, ...unconfirmed];
     result = { ...base, kind: parsed.kind, matches, failedProviders: pub.failed };
   }
   // Partial results are not cached, so "Couldn't check TikTok · Retry" can actually retry.

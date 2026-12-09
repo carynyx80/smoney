@@ -176,7 +176,7 @@ export function RecipientLookup({ onSelect, initialQuery = '', placeholder = 'Us
                 </motion.li>
               ))}
             </ul>
-            <p className="text-[13px] text-[var(--muted)]">Same name, different people. Check the photo and followers before you send.</p>
+            <p className="text-[13px] text-[var(--muted)]">{matches.some((m) => m.unconfirmed) ? 'Pick the app they use. "Not checked" means we can\'t look that app up, so open the profile to make sure it\'s them.' : 'Same name, different people. Check the photo and followers before you send.'}</p>
           </>
         )}
 
@@ -216,21 +216,34 @@ function NoMatchOption({ icon, label, onClick }: { icon: React.ReactNode; label:
   );
 }
 
+function OpenProfile({ m }: { m: ProfileMatch }) {
+  if (!m.profileUrl) return null;
+  return (
+    <a href={m.profileUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-[13px] text-[var(--accent-a)] underline-offset-2 hover:underline">
+      Open profile ↗
+    </a>
+  );
+}
+
 export function MatchMeta({ m }: { m: ProfileMatch }) {
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--muted)]">
-      <span className="mono">@{m.handle}</span>
-      <span aria-hidden>·</span>
+      {!m.unconfirmed && <><span className="mono">@{m.handle}</span><span aria-hidden>·</span></>}
       <span>{PLATFORM_LABEL[m.platform as Platform]}</span>
+      {m.unconfirmed && <><span aria-hidden>·</span><span>not checked</span></>}
       {m.followerCount !== null && m.followerCount !== undefined && (<><span aria-hidden>·</span><span><span className="mono">{compact(m.followerCount)}</span> followers</span></>)}
     </span>
   );
 }
 
 export function MatchCard({ m, onClick }: { m: ProfileMatch; onClick: () => void }) {
+  const label = `${m.displayName}, @${m.handle} on ${PLATFORM_LABEL[m.platform as Platform]}${m.onSmoney ? ', on Smoney' : ''}${m.unconfirmed ? ', not checked' : ''}`;
   return (
-    <button type="button" onClick={onClick} className="card card-hover flex w-full items-center gap-3 p-3.5 text-left sm:p-4" aria-label={`${m.displayName}, @${m.handle} on ${PLATFORM_LABEL[m.platform as Platform]}${m.onSmoney ? ', on Smoney' : ''}`}>
-      <Avatar src={m.avatarUrl} name={m.displayName} platform={m.platform} size={48} />
+    <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
+      className="card card-hover flex w-full cursor-pointer items-center gap-3 p-3.5 text-left sm:p-4" aria-label={label}>
+      {m.unconfirmed
+        ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)]"><PlatformIcon platform={m.platform} size={22} /></span>
+        : <Avatar src={m.avatarUrl} name={m.displayName} platform={m.platform} size={48} />}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-[15px] font-semibold">{m.displayName}</span>
@@ -238,19 +251,25 @@ export function MatchCard({ m, onClick }: { m: ProfileMatch; onClick: () => void
         </span>
         <MatchMeta m={m} />
       </span>
+      {m.unconfirmed && <OpenProfile m={m} />}
       <IconChevron size={18} className="shrink-0 text-[var(--muted-2)]" />
-    </button>
+    </div>
   );
 }
 
 function SingleMatch({ m, onConfirm, label }: { m: ProfileMatch; onConfirm: () => void; label?: string }) {
   return (
     <div className="card flex flex-col items-center gap-3 p-6 text-center">
-      <Avatar src={m.avatarUrl} name={m.displayName} platform={m.platform} size={72} />
+      {m.unconfirmed
+        ? <span className="grid h-[72px] w-[72px] place-items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)]"><PlatformIcon platform={m.platform} size={30} /></span>
+        : <Avatar src={m.avatarUrl} name={m.displayName} platform={m.platform} size={72} />}
       <div>
         <p className="flex items-center justify-center gap-2 text-lg font-semibold">{m.displayName} {m.onSmoney && <Verified label={false} />}</p>
         <div className="mt-1 flex justify-center"><MatchMeta m={m} /></div>
-        {m.onSmoney ? <p className="mt-2 text-[13px] text-[var(--success)]">On Smoney. Arrives instantly.</p> : <p className="mt-2 text-[13px] text-[var(--muted)]">Not on Smoney yet. They&apos;ll get a claim link.</p>}
+        {m.onSmoney ? <p className="mt-2 text-[13px] text-[var(--success)]">On Smoney. Arrives instantly.</p>
+          : m.unconfirmed ? <p className="mt-2 max-w-sm text-[13px] text-[var(--muted)]">We can&apos;t look up {PLATFORM_LABEL[m.platform as Platform]} profiles, so check the spelling. The money waits safely until @{m.handle} signs in with {PLATFORM_LABEL[m.platform as Platform]}, and comes back to you if no one claims it.</p>
+          : <p className="mt-2 text-[13px] text-[var(--muted)]">Not on Smoney yet. They&apos;ll get a claim link.</p>}
+        {m.unconfirmed && <div className="mt-2"><OpenProfile m={m} /></div>}
       </div>
       <button type="button" className="btn btn-primary mt-1 w-full sm:w-auto" onClick={onConfirm}>{label ?? `Pay @${m.handle}`}<span className="arrow" aria-hidden>→</span></button>
     </div>

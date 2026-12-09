@@ -20,6 +20,21 @@ export const HANDLE_RULES: Record<Exclude<Platform, 'whatsapp'>, RegExp> = {
   smoney: /^[a-z0-9._]{2,30}$/,
 };
 
+/** Public profile page for a handle (used to let senders double-check unconfirmed profiles). */
+export function profileUrl(platform: Platform, handle: string): string | null {
+  const h = encodeURIComponent(handle.replace(/^@+/, ''));
+  switch (platform) {
+    case 'x': return `https://x.com/${h}`;
+    case 'instagram': return `https://www.instagram.com/${h}/`;
+    case 'tiktok': return `https://www.tiktok.com/@${h}`;
+    case 'facebook': return `https://www.facebook.com/${h}`;
+    case 'telegram': return `https://t.me/${h}`;
+    case 'youtube': return `https://www.youtube.com/@${h}`;
+    case 'github': return `https://github.com/${h}`;
+    default: return null;
+  }
+}
+
 export function normaliseHandle(raw: string): string {
   return raw.trim().replace(/^@+/, '').toLowerCase();
 }
