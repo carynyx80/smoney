@@ -22,10 +22,10 @@ export const NAV: NavItem[] = [
   { href: '/app/airdrop', label: 'Airdrop', icon: IconGift },
   { href: '/app/request', label: 'Request', icon: IconRequest },
   { href: '/app/card', label: 'Card', icon: IconCard },
-  { href: '/app/add', label: 'Add Money', icon: IconPlus },
-  { href: '/app/cashout', label: 'Cash Out', icon: IconBank },
+  { href: '/app/add', label: 'Add money', icon: IconPlus },
+  { href: '/app/cashout', label: 'Cash out', icon: IconBank },
   { href: '/app/activity', label: 'Activity', icon: IconActivity },
-  { href: '/app/links', label: 'Pay Links', icon: IconLink },
+  { href: '/app/links', label: 'Pay links', icon: IconLink },
   { href: '/app/developers', label: 'Developers', icon: IconCode },
   { href: '/app/token', label: 'Token', icon: IconToken },
   { href: '/app/settings', label: 'Settings', icon: IconSettings },
@@ -174,7 +174,7 @@ function ShellInner({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[rgba(0,0,0,.72)] pt-[env(safe-area-inset-top)] backdrop-blur-[14px] lg:hidden">
           <div className="flex h-14 items-center gap-2 px-3">
             {isRoot ? (
-              <Link href="/app" aria-label="Smoney home" className="px-1"><Logo size={26} /></Link>
+              <Link href="/app" aria-label="Smoney home" className="px-1"><Logo size={26} withWordmark={false} /></Link>
             ) : (
               <button type="button" className="icon-btn !h-9 !w-9 !border-transparent" aria-label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push('/app'))}><IconBack size={20} /></button>
             )}

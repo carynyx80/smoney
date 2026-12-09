@@ -6,7 +6,7 @@ import { VirtualCard } from '@/components/ui/VirtualCard';
 import { useShell } from '@/components/app/AppShell';
 import { ActivityDrawer, ActivityRow, type ActivityItem } from '@/components/app/Activity';
 import { Card, EmptyState, ErrorState, SectionTitle, Skeleton, SkeletonRows } from '@/components/app/primitives';
-import { IconActivity, IconBank, IconChevron, IconPlus, IconSend, IconCard, IconShield, IconRequest } from '@/components/app/icons';
+import { IconActivity, IconBank, IconChevron, IconPlus, IconSend, IconCard, IconShield, IconRequest, IconGift } from '@/components/app/icons';
 import { kycLevel, useApi } from '@/lib/hooks';
 import { amountNumber, asList, usd } from '@/lib/format';
 
@@ -14,6 +14,8 @@ export default function HomePage() {
   const { me } = useShell();
   const activity = useApi<any>('/v1/activity?limit=5');
   const card = useApi<any>('/v1/card');
+  const beta = useApi<{ points: number; maxPoints: number; eligible: boolean; tasks: { id: string; title: string; points: number; href: string; done: boolean }[] }>(me.paperMode ? '/v1/beta/tasks' : null);
+  const board = useApi<{ you: { rank: number } | null }>(me.paperMode ? '/v1/beta/leaderboard' : null);
   const requests = useApi<any>('/v1/requests');
   const approvals = useApi<any>('/v1/approvals');
   const [open, setOpen] = useState<ActivityItem | null>(null);
@@ -24,6 +26,8 @@ export default function HomePage() {
   const pendingClaims = items.filter((i) => i.kind === 'sent' && i.status === 'pending');
   const kyc = kycLevel(me);
   const c = card.data?.card;
+  // No card yet and the 'Get your card' prompt is already shown above: skip the big placeholder.
+  const showCard = !!c || card.loading || kyc !== 'NONE';
 
   const attention: { key: string; href: string; title: string; body: string; icon: React.ReactNode }[] = [];
   for (const a of pendingApprovals.slice(0, 3)) attention.push({ key: `ap-${a.id}`, href: `/approve/${a.id}`, title: `Approve ${usd(a.amount)} to ${a.merchant?.displayName ?? a.merchantName ?? 'a shop'}`, body: a.description ?? 'Checkout waiting for you', icon: <IconShield size={18} /> });
@@ -40,11 +44,33 @@ export default function HomePage() {
         </p>
         <p className="mt-2 text-sm text-[var(--muted)]">USD, ready to send, spend or cash out</p>
         <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:gap-3">
-          <Link href="/app/add" className="btn btn-ghost !gap-2 !px-3 sm:!px-5"><IconPlus size={18} /> Add<span className="hidden sm:inline"> money</span></Link>
+          <Link href="/app/add" className="btn btn-ghost !gap-2 !px-3 sm:!px-5"><IconPlus size={18} /> <span>Add<span className="hidden sm:inline"> money</span></span></Link>
           <Link href="/app/send" className="btn btn-primary !gap-2 !px-3 sm:!px-5"><IconSend size={18} /> Send</Link>
           <Link href="/app/cashout" className="btn btn-ghost !gap-2 !px-3 sm:!px-5"><IconBank size={18} /> Cash out</Link>
         </div>
       </section>
+
+      {beta.data && (() => {
+        const b = beta.data;
+        const next = b.tasks.find((t) => !t.done);
+        const rank = board.data?.you?.rank;
+        return (
+          <Link href="/app/airdrop" className="card card-hover flex min-w-0 flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6" aria-label="Beta airdrop progress">
+            <span className="flex min-w-0 flex-1 items-center gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[rgba(var(--accent-a-rgb),.4)] text-[var(--accent-a)]"><IconGift size={20} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-medium">$10,000 airdrop{rank ? ` · you're #${rank}` : ''}</span>
+                <span className="block truncate text-[13px] text-[var(--muted)]">{next ? `Next: ${next.title} (+${next.points})` : b.eligible ? 'All tasks done. You are eligible.' : 'Link your prize wallet to be eligible.'}</span>
+              </span>
+            </span>
+            <span className="flex items-center gap-3 sm:w-[220px]">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-4)]"><span className="block h-full rounded-full bg-[var(--accent-a)]" style={{ width: `${Math.min(100, (b.points / b.maxPoints) * 100)}%` }} /></span>
+              <span className="mono shrink-0 text-[13px] text-[var(--muted)]">{b.points}/{b.maxPoints}</span>
+              <IconChevron size={16} className="text-[var(--muted-2)]" />
+            </span>
+          </Link>
+        );
+      })()}
 
       {attention.length > 0 && (
         <section aria-label="Needs your attention">
@@ -64,8 +90,8 @@ export default function HomePage() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <section aria-label="Your card" className="min-w-0">
+      <div className={`grid grid-cols-1 gap-6 ${showCard ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]' : ''}`}>
+        {showCard && <section aria-label="Your card" className="min-w-0">
           <SectionTitle action={<Link href="/app/card" className="text-[13px] text-[var(--muted)] hover:text-white">Manage</Link>}>Card</SectionTitle>
           {card.loading ? (
             <Skeleton className="aspect-[1.586] w-full !rounded-[20px]" />
@@ -80,7 +106,7 @@ export default function HomePage() {
               <span className="text-sm text-[var(--muted)]">A virtual Mastercard that spends your balance. Add it to Apple Pay or Google Pay.</span>
             </Link>
           )}
-        </section>
+        </section>}
 
         <section aria-label="Recent activity" className="min-w-0">
           <SectionTitle action={<Link href="/app/activity" className="text-[13px] text-[var(--muted)] hover:text-white">See all</Link>}>Recent activity</SectionTitle>

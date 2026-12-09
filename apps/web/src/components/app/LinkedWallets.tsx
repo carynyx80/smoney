@@ -15,7 +15,7 @@ function injected(): Eip1193 | null {
 }
 
 /** Wallets the user proved they own. USDC sent from these to the Smoney address is credited to them. */
-export function LinkedWallets({ compact = false }: { compact?: boolean }) {
+export function LinkedWallets({ compact = false, purpose = 'deposits' }: { compact?: boolean; purpose?: 'deposits' | 'airdrop' }) {
   const q = useApi<{ items: Wallet[] }>('/v1/wallets');
   const items = asList<Wallet>(q.data, 'items');
   const [adding, setAdding] = useState(false);
@@ -28,8 +28,8 @@ export function LinkedWallets({ compact = false }: { compact?: boolean }) {
 
   return (
     <Card className="flex flex-col gap-3">
-      <SectionTitle>Your wallets</SectionTitle>
-      {!compact && <p className="text-[13px] text-[var(--muted)]">Link the wallets you send USDC from. Payments from a linked wallet are added to your balance automatically.</p>}
+      <SectionTitle>{purpose === 'airdrop' ? 'Your prize wallet' : 'Your wallets'}</SectionTitle>
+      {!compact && <p className="text-[13px] text-[var(--muted)]">{purpose === 'airdrop' ? 'Link the wallet that should receive your prize. You sign a short message to prove it is yours; nothing is sent and it costs nothing.' : 'Link the wallets you send USDC from. Payments from a linked wallet are added to your balance automatically.'}</p>}
       {q.loading && <SkeletonRows n={1} />}
       {!q.loading && items.length === 0 && !adding && <p className="text-[14px] text-[var(--muted)]">No wallet linked yet.</p>}
       {items.length > 0 && (

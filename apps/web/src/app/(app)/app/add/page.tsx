@@ -123,7 +123,7 @@ function FromFiat() {
             <div className="my-1 h-px bg-[var(--line)]" />
             <KV k="Payment partner fee" v={providerFee ? usd(providerFee) : '—'} />
             <KV k="Smoney fee (0.5%)" v={spread ? usd(spread) : '—'} />
-            {quote?.provider && <KV k="Partner" v={<span className="font-sans capitalize">{quote.provider}</span>} />}
+            {quote?.provider && <KV k="Partner" v={<span className="font-sans">{/mock/i.test(quote.provider) ? 'Test payment (beta)' : quote.provider}</span>} />}
           </>
         )}
       </Card>

@@ -150,7 +150,7 @@ export function AirdropApp() {
         )}
       </Card>
 
-      {t && !t.eligible && <LinkedWallets />}
+      {t && !t.eligible && <LinkedWallets purpose="airdrop" />}
 
       {info.data && <Pool info={info.data} />}
       <div className="grid gap-4 lg:grid-cols-2">
