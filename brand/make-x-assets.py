@@ -23,16 +23,18 @@ def header(w=1500, h=500):
     s = lambda v: int(v * SS)
     # mark on the right
     icons.mark(img, (s(1130), s(115), s(270)))
-    # headline, left-aligned in the middle band (X covers the bottom-left with the profile photo)
-    serif = ImageFont.truetype(SERIF, s(104))
-    x, y = s(150), s(150)
-    head = 'Pay anyone by their '
-    d.text((x, y), head, font=serif, fill=IVORY)
-    d.text((x + d.textlength(head, font=serif), y), '@.', font=serif, fill=BRASS)
-    sans = ImageFont.truetype(SANS, s(30))
-    d.text((x + s(4), y + s(140)), 'Paste a username. Send money. Cash out almost anywhere.', font=sans, fill=MUTED)
-    small = ImageFont.truetype(SANS, s(22))
-    d.text((x + s(4), y + s(196)), 'smoney.work  ·  public beta live', font=small, fill=(141, 181, 150))
+    # copy, left-aligned in the middle band (X covers the bottom-left with the profile photo)
+    x = s(150)
+    big = ImageFont.truetype(SERIF, s(108))
+    d.text((x, s(118)), 'The first social money.', font=big, fill=IVORY)
+    mid = ImageFont.truetype(SERIF, s(54))
+    y2, pre = s(250), 'Your '
+    d.text((x + s(3), y2), pre, font=mid, fill=MUTED)
+    px = x + s(3) + d.textlength(pre, font=mid)
+    d.text((px, y2), '@', font=mid, fill=BRASS)
+    d.text((px + d.textlength('@ ', font=mid), y2), 'is your account number.', font=mid, fill=MUTED)
+    small = ImageFont.truetype(SANS, s(23))
+    d.text((x + s(5), s(338)), 'Pay anyone on X, Instagram or TikTok   ·   Beta live on Elysium   ·   smoney.work', font=small, fill=(141, 181, 150))
     img.resize((w, h), Image.LANCZOS).convert('RGB').save(ROOT / 'x-header.png')
 
 
