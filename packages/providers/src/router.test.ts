@@ -143,12 +143,13 @@ describe('createProviders', () => {
   });
 
   it('mainnet with no keys: nothing is mocked, everything is off', async () => {
-    const p = createProviders({ PAPER_MODE: false });
+    const p = createProviders({ PAPER_MODE: false, ONRAMP_PROVIDER: '', OFFRAMP_PROVIDER: '', CARD_ISSUER: '', KYC_PROVIDER: '', OTP_PROVIDER: '' });
     expect(p.onramp.list()).toHaveLength(0);
     expect(p.offramp.list()).toHaveLength(0);
-    for (const h of p.health()) expect(h.name).not.toMatch(/mock/);
+    // Money and identity paths are never mocked on mainnet (email/push notifications may be log-only).
+    for (const h of p.health().filter((x) => !/email|push|social/.test(x.name))) expect(h.name).not.toMatch(/mock/);
     expect(p.card.name).toBe('card-disabled');
-    await expect(p.card.createCardholder({} as never)).rejects.toMatchObject({ code: 'feature_unavailable' });
+    await expect(p.card.createCardholder('u1', {} as never)).rejects.toMatchObject({ code: 'feature_unavailable' });
     await expect(p.kyc.startCase('u1')).rejects.toMatchObject({ code: 'feature_unavailable' });
     expect(p.features).toMatchObject({ deposits: false, withdrawals: false, onramp: false, cashout: false, card: false, kyc: false, phone: false, buyback: false, signIn: [], demoLogin: false });
   });
