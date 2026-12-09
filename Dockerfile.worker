@@ -1,0 +1,19 @@
+# Smoney worker (BullMQ jobs: escrow refunds/reminders, deposits, sweeps, payouts, webhooks, buy-back, reconciliation).
+FROM node:20-slim
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm i -g pnpm@9.15.4
+
+WORKDIR /app
+COPY . .
+
+# The worker imports services from @smoney/api, so the filter pulls the API package in too.
+RUN pnpm install --no-frozen-lockfile --filter "@smoney/worker..." \
+  && pnpm --filter @smoney/db generate
+
+ENV NODE_ENV=production
+
+# Migrations are applied by the API service; the worker only connects.
+CMD ["sh", "-c", "cd apps/worker && exec node --import tsx src/index.ts"]

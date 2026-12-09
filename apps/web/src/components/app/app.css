@@ -1,0 +1,28 @@
+/* App-only additions (signed-in app, public pay pages, admin). Tokens come from globals.css. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes sm-toast-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.sm-toast-in { animation: sm-toast-in 220ms var(--ease) both; }
+
+@keyframes sm-pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1) } }
+.sm-pop { animation: sm-pop 520ms var(--ease) both; }
+
+.sm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sm-table th { text-align: left; font-weight: 500; color: var(--muted-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.sm-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.sm-table tr:last-child td { border-bottom: 0; }
+.sm-table tbody tr:hover td { background: rgba(255,255,255,.025); }
+
+.sm-code { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; background: var(--surface-0); border: 1px solid var(--line); border-radius: 14px; padding: 16px; overflow-x: auto; white-space: pre; color: var(--text-2); }
+
+.sm-radio-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-1); transition: border-color 200ms var(--ease), background 200ms var(--ease); }
+.sm-radio-card:hover { border-color: var(--line-hover); }
+.sm-radio-card[aria-checked="true"], .sm-radio-card[aria-pressed="true"], .sm-radio-card[data-active="true"] { border-color: rgba(var(--accent-b-rgb), .55); background: linear-gradient(90deg, rgba(var(--accent-b-rgb), .08), rgba(var(--accent-a-rgb), .08)), var(--surface-1); }
+
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .6; }
+select.input { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+
+@media (max-width: 999px) {
+  input, select, textarea { font-size: 16px !important; }
+}

@@ -1,0 +1,29 @@
+import type { NextConfig } from 'next';
+
+const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${api} ${api.replace(/^http/, 'ws')} https:`,
+  "frame-ancestors 'none'",
+].join('; ');
+
+const config: NextConfig = {
+  transpilePackages: ['@smoney/shared'],
+  reactStrictMode: true,
+  // Same-origin proxy so session cookies are first-party on Vercel. WebSockets go direct to NEXT_PUBLIC_API_URL.
+  async rewrites() { return [{ source: '/sm-api/:path*', destination: `${api}/:path*` }]; },
+  eslint: { ignoreDuringBuilds: true },
+  async headers() {
+    return [{ source: '/:path*', headers: [
+      { key: 'Content-Security-Policy', value: csp },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+    ] }];
+  },
+};
+export default config;

@@ -1,0 +1,16 @@
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/.vercel
+**/playwright-report
+**/test-results
+**/*.log
+.git
+.github
+.env
+.env.*
+!.env.example
+**/.DS_Store
+AGENTS_BRIEF.md

@@ -1,0 +1,24 @@
+{
+  "name": "@smoney/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "echo 'worker runs from TS via tsx'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@smoney/shared": "workspace:*",
+    "@smoney/db": "workspace:*",
+    "@smoney/providers": "workspace:*",
+    "@smoney/api": "workspace:*",
+    "bullmq": "^5.34.0",
+    "ioredis": "^5.4.2",
+    "pino": "^9.5.0",
+    "zod": "^3.23.8",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.6.3" }
+}

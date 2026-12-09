@@ -1,0 +1,192 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { PLATFORM_LABEL, type Platform } from '@smoney/shared';
+import { PlatformIcon } from '@/components/ui/PlatformIcon';
+import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
+import { Avatar, ErrorState, InlineError, Notice, Skeleton } from '@/components/app/primitives';
+import { IconCheck } from '@/components/app/icons';
+import { demoLogin } from '@/components/app/session';
+import { api, ApiError } from '@/lib/api';
+import { isPaperBuild, useApi, type Me } from '@/lib/hooks';
+import { relTime, usd } from '@/lib/format';
+
+interface ClaimView { senderName: string; senderHandle: string; senderAvatar?: string | null; amount: string; platform: Platform; handle: string; status: string; expiresAt?: string; devCode?: string }
+
+export default function ClaimPage() {
+  const { token } = useParams<{ token: string }>();
+  const q = useApi<ClaimView>(`/v1/claims/${encodeURIComponent(token)}`);
+  const [me, setMe] = useState<Me | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [mismatch, setMismatch] = useState<string | null>(null);
+  const [claimed, setClaimed] = useState<string | null>(null);
+  const [demoHandle, setDemoHandle] = useState('');
+  const paper = isPaperBuild();
+  const c = q.data;
+
+  const loadMe = () => api<Me>('/v1/me').then(setMe).catch(() => setMe(null));
+  useEffect(() => { loadMe(); }, []);
+
+  const claim = async () => {
+    setBusy(true);
+    setErr(null);
+    setMismatch(null);
+    try {
+      const r = await api<{ status: string; amount: string }>(`/v1/claims/${encodeURIComponent(token)}/claim`, { method: 'POST', body: {}, idempotent: true });
+      setClaimed(r.amount ?? c?.amount ?? '0');
+    } catch (e) {
+      if (e instanceof ApiError && (e.status === 403 || /mismatch|identity/i.test(e.code))) setMismatch(e.message);
+      else setErr(e instanceof Error ? e.message : 'Could not claim');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Auto-claim after returning from OAuth (?auto=1)
+  useEffect(() => {
+    if (me && c && c.status?.toLowerCase() === 'pending' && new URLSearchParams(window.location.search).get('auto') === '1' && !claimed && !busy && !mismatch) claim();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me, c]);
+
+  const demo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!demoHandle.trim()) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      await demoLogin(demoHandle);
+      await loadMe();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Demo login failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    await api('/v1/auth/logout', { method: 'POST', body: {} }).catch(() => {});
+    localStorage.removeItem('sm_access');
+    setMe(null);
+    setMismatch(null);
+  };
+
+  const returnTo = `/claim/${token}?auto=1`;
+  const status = c?.status?.toLowerCase();
+
+  return (
+    <PublicShell>
+      <div className="flex flex-1 flex-col justify-center">
+        {q.loading && <div className="card flex flex-col items-center gap-4 p-8"><Skeleton className="h-16 w-16 !rounded-full" /><Skeleton className="h-6 w-2/3" /><Skeleton className="h-12 w-1/2" /></div>}
+        {q.error && <div className="card"><ErrorState error={q.error instanceof ApiError && q.error.status === 404 ? "This claim link doesn't exist or has been used." : q.error} onRetry={q.reload} title="Can't open this link" /></div>}
+        {c && claimed && (
+          <div className="card flex flex-col items-center gap-4 p-8 text-center">
+            <span className="sm-pop grid h-16 w-16 place-items-center rounded-full bg-[var(--success)] text-[var(--ink)]"><IconCheck size={30} /></span>
+            <h1 className="text-2xl font-semibold"><span className="mono">{usd(claimed)}</span> is yours</h1>
+            <p className="text-[var(--muted)]">It&apos;s in your Smoney balance. Spend it with your card, send it on, or cash out to your bank.</p>
+            <Link href="/app" className="btn btn-primary btn-lg w-full" data-testid="go-to-app">Open Smoney<span className="arrow" aria-hidden>→</span></Link>
+          </div>
+        )}
+        {c && !claimed && (
+          <div className="card flex flex-col items-center gap-5 p-6 text-center sm:p-8">
+            <Avatar src={c.senderAvatar} name={c.senderName} size={72} />
+            <div>
+              <h1 className="text-[22px] font-semibold leading-snug">{c.senderName} sent you <span className="mono">{usd(c.amount)}</span></h1>
+              <p className="mt-1 text-sm text-[var(--muted)]">from @{c.senderHandle} · to {PLATFORM_LABEL[c.platform] ?? c.platform} <span className="mono">{c.platform === 'whatsapp' ? c.handle : `@${c.handle}`}</span></p>
+            </div>
+            {status === 'claimed' && <Notice tone="success" className="w-full">This payment has already been claimed.</Notice>}
+            {(status === 'refunded' || status === 'cancelled' || status === 'expired') && <Notice className="w-full">This payment is no longer available. It went back to the sender.</Notice>}
+            {status === 'pending' && (
+              <>
+                {c.expiresAt && <p className="text-[13px] text-[var(--muted-2)]">Claim it {relTime(c.expiresAt).startsWith('in') ? `within ${relTime(c.expiresAt).slice(3)}` : 'soon'}. After that it goes back to {c.senderName}.</p>}
+                {mismatch && (
+                  <Notice tone="error" className="w-full text-left">
+                    This payment was sent to a different {PLATFORM_LABEL[c.platform]} account. You&apos;re signed in as <span className="mono">@{me?.user.primaryHandle}</span>. Sign in with the account it was sent to.
+                    <button type="button" className="mt-2 block underline" onClick={signOut}>Sign out and switch account</button>
+                  </Notice>
+                )}
+                {me === undefined && <Skeleton className="h-14 w-full" />}
+                {me && !mismatch && (
+                  <>
+                    <p className="text-sm text-[var(--muted)]">Signed in as <span className="mono text-white">@{me.user.primaryHandle}</span></p>
+                    <button type="button" className="btn btn-primary btn-lg w-full" onClick={claim} disabled={busy} data-testid="claim-button">{busy ? 'Claiming…' : `Claim ${usd(c.amount)}`}</button>
+                  </>
+                )}
+                {me === null && c.platform === 'whatsapp' && <WhatsAppClaim token={token} onClaimed={(a) => setClaimed(a ?? c.amount)} />}
+                {me === null && c.platform !== 'whatsapp' && (
+                  <a href={oauthStartUrl(c.platform, returnTo)} className="btn btn-primary btn-lg w-full !gap-3">
+                    <PlatformIcon platform={c.platform} size={20} className="text-[var(--ink)]" /> Continue with {PLATFORM_LABEL[c.platform] ?? c.platform}
+                  </a>
+                )}
+                {me === null && paper && c.platform !== 'whatsapp' && (
+                  <form onSubmit={demo} className="flex w-full flex-col gap-2 border-t border-[var(--line)] pt-4 text-left">
+                    <label htmlFor="claim-demo" className="text-[13px] text-[var(--muted)]">Paper mode: demo login as the {PLATFORM_LABEL[c.platform]} handle this was sent to</label>
+                    <div className="flex gap-2">
+                      <input id="claim-demo" className="input mono" placeholder="their handle" autoCapitalize="none" value={demoHandle} onChange={(e) => setDemoHandle(e.target.value)} />
+                      <button type="submit" className="btn btn-ghost shrink-0" disabled={busy || !demoHandle.trim()} data-testid="claim-demo-login">Log in</button>
+                    </div>
+                  </form>
+                )}
+                <p className="text-[12px] text-[var(--muted-2)]">Free to claim. Smoney checks that it&apos;s really you before releasing the money.</p>
+              </>
+            )}
+            <InlineError>{err}</InlineError>
+          </div>
+        )}
+      </div>
+    </PublicShell>
+  );
+}
+
+function WhatsAppClaim({ token, onClaimed }: { token: string; onClaimed: (amount?: string) => void }) {
+  const [stage, setStage] = useState<'start' | 'code'>('start');
+  const [code, setCode] = useState('');
+  const [devCode, setDevCode] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const start = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await api<any>(`/v1/claims/${encodeURIComponent(token)}/otp/start`, { method: 'POST', body: {} });
+      setDevCode(r?.devCode ?? r?.code ?? null);
+      setStage('code');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Could not send code');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(code)) { setErr('Enter the 6-digit code'); return; }
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await api<any>(`/v1/claims/${encodeURIComponent(token)}/otp/verify`, { method: 'POST', body: { code } });
+      if (r?.accessToken) localStorage.setItem('sm_access', r.accessToken);
+      onClaimed(r?.amount);
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'That code did not work');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {stage === 'start' ? (
+        <button type="button" className="btn btn-primary btn-lg w-full !gap-3" onClick={start} disabled={busy}><PlatformIcon platform="whatsapp" size={20} className="text-[var(--ink)]" /> {busy ? 'Sending…' : 'Send me a code on WhatsApp'}</button>
+      ) : (
+        <form onSubmit={verify} className="flex flex-col gap-2 text-left">
+          <label htmlFor="otp" className="text-[13px] text-[var(--muted)]">Enter the 6-digit code we sent on WhatsApp</label>
+          <input id="otp" className="input mono text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus />
+          {devCode && <p className="text-center text-[12px] text-[var(--warning)]">Paper mode code: <span className="mono">{devCode}</span></p>}
+          <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Checking…' : 'Verify and claim'}</button>
+          <button type="button" className="text-[13px] text-[var(--muted)]" onClick={start} disabled={busy}>Send a new code</button>
+        </form>
+      )}
+      <InlineError>{err}</InlineError>
+    </div>
+  );
+}

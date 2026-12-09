@@ -1,0 +1,25 @@
+# Smoney API (Fastify + WebSockets). Runs TypeScript directly with tsx (see DECISIONS.md).
+FROM node:20-slim
+
+# openssl is required by the Prisma query engine.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm i -g pnpm@9.15.4
+
+WORKDIR /app
+
+# Whole workspace (filtered by .dockerignore). The lockfile pins every dependency.
+COPY . .
+
+# Install only the API and its workspace dependencies (@smoney/shared, @smoney/db, @smoney/providers).
+RUN pnpm install --no-frozen-lockfile --filter "@smoney/api..." \
+  && pnpm --filter @smoney/db generate
+
+ENV NODE_ENV=production
+ENV PORT=4000
+EXPOSE 4000
+
+# On every start: apply pending migrations, optionally seed the paper-mode demo, then serve.
+# Set SEED_ON_START=true for the public paper-mode demo (seed must be safe to re-run).
+CMD ["sh", "-c", "pnpm --filter @smoney/db migrate:deploy && if [ \"$SEED_ON_START\" = \"true\" ]; then pnpm --filter @smoney/db seed || echo 'seed skipped'; fi && cd apps/api && exec node --import tsx src/index.ts"]

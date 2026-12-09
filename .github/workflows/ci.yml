@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smoney
+          POSTGRES_PASSWORD: smoney
+          POSTGRES_DB: smoney
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U smoney" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      PAPER_MODE: "true"
+      NODE_ENV: test
+      DATABASE_URL: postgresql://smoney:smoney@localhost:5432/smoney
+      REDIS_URL: redis://localhost:6379
+      # CI-only throwaway values (not secrets).
+      SESSION_SECRET: ci-session-secret-ci-session-secret-0000
+      APP_ENCRYPTION_KEY: ci-encryption-key-ci-encryption-key-000
+      PHONE_HASH_PEPPER: ci-pepper
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Prisma generate
+        run: pnpm --filter @smoney/db generate
+
+      - name: Migrate test database
+        run: pnpm --filter @smoney/db migrate:deploy
+
+      - name: Secret scan (repo script)
+        run: node scripts/secret-scan.mjs
+
+      - name: Typecheck
+        if: always()
+        run: pnpm -r --no-bail typecheck
+
+      - name: Unit tests
+        if: always()
+        run: pnpm test
+
+      - name: Build web
+        if: always()
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+        run: pnpm --filter @smoney/web build
+
+      - name: Baseline migration SQL
+        if: always()
+        run: |
+          mkdir -p out
+          cp pnpm-lock.yaml out/ || true
+          cd packages/db && npx prisma migrate diff --from-empty --to-schema-datamodel ../../prisma/schema.prisma --script > ../../out/migration.sql || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lock-and-migration
+          path: out/
+
+      - name: Dependency audit (prod, non-blocking)
+        run: pnpm audit --prod || true
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

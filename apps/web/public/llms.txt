@@ -1,0 +1,94 @@
+# Smoney
+
+> Smoney (Social Money) lets people pay anyone by their social username. Paste a handle like `carynyx80`, pick the matching profile (X, TikTok, Instagram, Facebook, Telegram, YouTube, GitHub, WhatsApp or Smoney), and send US dollars (held as USDC, 1 USDC = 1 USD). If the recipient is not on Smoney yet, the money waits safely for 30 days and they claim it by signing in with that same social account; unclaimed payments are refunded automatically.
+
+The Smoney Developer API lets apps send money by username, create payment links and Tip me pages, run username-based checkouts, and receive signed webhooks.
+
+## Basics
+
+- Base URL: `https://api.smoney.app/v1`
+- Auth: `Authorization: Bearer sm_live_...` (live) or `sm_test_...` (sandbox; separate ledger auto-funded with $10,000 of fake money)
+- Scopes: `read`, `payments:write`, `links:write`, `webhooks:write`
+- JSON everywhere. Amounts are decimal strings in USD, e.g. `"25.00"`. Currency is always `"USDC"`.
+- `Idempotency-Key` header is required on every POST that moves money. Same key + same body returns the stored response; same key + different body returns `422`.
+- Errors: `{ "error": { "code": "string", "message": "string" } }`
+- Rate limit: 120 requests per minute per key; `429` with `Retry-After` when exceeded.
+- OpenAPI: `/openapi.json` on the API host.
+
+## Fees
+
+- Smoney user to Smoney user: 0%
+- To someone not on Smoney yet (escrow) and cash-out: 1%, minimum $0.10. The sender pays amount + fee; the recipient gets the full amount.
+- Fees may be discounted by $SMONEY staking tier (Free 0%, Bronze 10%, Silver 25%, Gold 50%).
+- Limits: min $1, max $1,000 per payment ($10,000 once verified).
+
+## Endpoints
+
+- `POST /v1/lookup` body `{ "query": "carynyx80" }` -> matching profiles across platforms (avatar, display name, platform, followers, whether they are on Smoney).
+- `POST /v1/payments` body `{ "to": { "platform": "x", "handle": "carynyx80" }, "amount": "25.00", "currency": "USDC", "note": "optional", "metadata": {} }` -> payment object. `status` is `completed` for Smoney users or `pending_claim` (with `claim_url` and `expires_at`) for escrow.
+- `GET /v1/payments` (cursor pagination), `GET /v1/payments/{id}`, `POST /v1/payments/{id}/cancel` (pending claims only).
+- `GET /v1/balance` -> `{ "balance": "123.45", "currency": "USDC" }`
+- `POST /v1/payment-links`, `GET /v1/payment-links`, `DELETE /v1/payment-links/{id}`. Types: `FIXED`, `OPEN`, `TIP` (Tip me page at `https://smoney.app/tip/{handle}`).
+- `POST /v1/checkouts` (amount, currency, description, success_url, cancel_url, metadata) and `GET /v1/checkouts/{id}`. The hosted page `https://smoney.app/pay/{id}` asks the payer only for their username and sends them an approval request in the app (expires after 10 minutes).
+- `POST /v1/webhooks`, `GET /v1/webhooks`, `DELETE /v1/webhooks/{id}`, `POST /v1/webhooks/{id}/test`.
+- `GET /v1/fees/quote?amount=25&mode=send_new|cashout|add&country=NG` (public) -> fee quote.
+- `GET /v1/burn` (public) -> $SMONEY burn overview.
+
+## Payment object
+
+```json
+{
+  "id": "pay_8Jk2mQ4x",
+  "object": "payment",
+  "status": "pending_claim",
+  "amount": "25.00",
+  "fee": "0.25",
+  "currency": "USDC",
+  "to": { "platform": "x", "handle": "carynyx80" },
+  "note": "Thanks for the design",
+  "claim_url": "https://smoney.app/claim/cl_...",
+  "expires_at": "2027-01-08T12:00:00Z",
+  "metadata": null,
+  "created_at": "2026-12-09T12:00:00Z"
+}
+```
+
+## Webhooks
+
+- Events: `payment.created`, `payment.claimed`, `payment.refunded`, `checkout.paid`, `deposit.credited`, `cashout.updated`, `card.transaction`.
+- Payload: `{ "id", "type", "created_at", "data" }`.
+- Signature header: `Smoney-Signature: t=<unix>,v1=<hex hmac>` where `v1 = HMAC-SHA256(endpoint_secret, t + "." + rawBody)`. Reject if older than 5 minutes. Reply 2xx within 10 seconds; failures retry with exponential backoff for about a day.
+
+## JS SDK
+
+```js
+import { Smoney } from '@smoney/sdk';
+const smoney = new Smoney(process.env.SMONEY_API_KEY);
+const payment = await smoney.payments.create({
+  to: { platform: 'tiktok', handle: 'maria.lopez' },
+  amount: '25.00',
+  note: 'Thanks for the clip',
+  idempotencyKey: crypto.randomUUID(),
+});
+```
+
+## Tip button embed
+
+```html
+<script src="https://smoney.app/embed.js" data-smoney-button data-to="x:carynyx80" data-amount="5"></script>
+```
+
+Renders a "Tip with Smoney" button that opens `https://smoney.app/tip/{handle}?amount=5`.
+
+## $SMONEY
+
+Community token on Elysium mainnet (chain ID 99901). 40% of fees buy back $SMONEY on Hyperliquid and burn it, 30% go to stakers, 30% to operations. Not required to use Smoney.
+
+## Notes
+
+Smoney is software, not a bank. Cash-out and cards are provided by licensed partners and may need ID verification.
+
+## Links
+
+- Docs: https://smoney.app/docs
+- Burn tracker: https://smoney.app/burn

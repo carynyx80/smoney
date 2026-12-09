@@ -1,0 +1,669 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role { USER SUPPORT ADMIN }
+enum UserStatus { ACTIVE LIMITED FROZEN DELETED }
+enum KycLevel { NONE BASIC FULL }
+enum Platform { x instagram tiktok facebook telegram youtube github whatsapp smoney }
+enum LedgerAccountType { USER ESCROW COMPANY_FLOAT FEES BURN_RESERVE HOLDER_REWARDS OPS ONRAMP_CLEARING OFFRAMP_CLEARING CARD_FUNDING CHAIN_DEPOSITS }
+enum LedgerMode { LIVE SANDBOX }
+enum EntryDirection { DEBIT CREDIT }
+enum PaymentType { INTERNAL ESCROW REQUEST CHECKOUT API }
+enum PaymentStatus { COMPLETED PENDING_CLAIM CLAIMED REFUNDED CANCELLED FAILED }
+enum EscrowStatus { PENDING CLAIMED REFUNDED CANCELLED }
+enum RequestStatus { PENDING PAID DECLINED CANCELLED }
+enum DepositStatus { DETECTED CONFIRMING CREDITED SWEPT FAILED }
+enum RecoveryStatus { OPEN INVESTIGATING RECOVERED REJECTED }
+enum OnRampStatus { QUOTED PENDING COMPLETED FAILED }
+enum PayoutStatus { PROCESSING SENT FAILED REFUNDED }
+enum KycStatus { PENDING APPROVED REJECTED }
+enum CardStatus { ACTIVE FROZEN CANCELLED }
+enum CardTxStatus { AUTHORIZED DECLINED SETTLED REVERSED }
+enum LinkType { FIXED OPEN TIP }
+enum CheckoutStatus { OPEN AWAITING_APPROVAL PAID EXPIRED CANCELLED }
+enum WebhookDeliveryStatus { PENDING SUCCEEDED FAILED }
+enum RiskStatus { OPEN WARNED LIMITED FROZEN CLEARED }
+
+model User {
+  id               String     @id @default(cuid())
+  role             Role       @default(USER)
+  status           UserStatus @default(ACTIVE)
+  primaryHandle    String     @unique
+  displayName      String
+  avatarUrl        String?
+  email            String?
+  country          String?
+  kycLevel         KycLevel   @default(NONE)
+  tier             String     @default("FREE")
+  derivationIndex  Int        @unique @default(autoincrement())
+  notificationPrefs Json      @default("{\"push\":true,\"email\":false,\"inApp\":true}")
+  contactsSyncOptIn Boolean   @default(false)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  deletedAt        DateTime?
+
+  identities       Identity[]
+  sessions         Session[]
+  ledgerAccounts   LedgerAccount[]
+  paymentsSent     Payment[]  @relation("sender")
+  paymentsReceived Payment[]  @relation("recipient")
+  escrowsSent      Escrow[]   @relation("escrowSender")
+  escrowsClaimed   Escrow[]   @relation("escrowClaimer")
+  depositAddresses DepositAddress[]
+  deposits         Deposit[]
+  recoveries       DepositRecovery[]
+  onRampOrders     OnRampOrder[]
+  payouts          OffRampPayout[]
+  beneficiaries    Beneficiary[]
+  kycCases         KycCase[]
+  cardholder       Cardholder?
+  paymentLinks     PaymentLink[]
+  checkouts        Checkout[]  @relation("merchant")
+  checkoutsPaid    Checkout[]  @relation("payer")
+  apiKeys          ApiKey[]
+  webhooks         Webhook[]
+  notifications    Notification[]
+  stakePositions   StakePosition[]
+  riskFlags        RiskFlag[]
+  contacts         Contact[]
+  requestsMade     MoneyRequest[] @relation("requester")
+  requestsReceived MoneyRequest[] @relation("payer")
+}
+
+model Identity {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform         Platform
+  platformUserId   String
+  handle           String
+  handleNormalised String
+  displayName      String
+  avatarUrl        String?
+  followerCount    Int?
+  verified         Boolean  @default(false)
+  isPrimary        Boolean  @default(false)
+  phoneHash        String?
+  createdAt        DateTime @default(now())
+
+  @@unique([platform, platformUserId])
+  @@index([platform, handleNormalised])
+  @@index([handleNormalised])
+  @@index([userId])
+}
+
+model Session {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String   @unique
+  userAgent        String?
+  ip               String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime @default(now())
+  @@index([userId])
+}
+
+model OAuthState {
+  id           String   @id @default(cuid())
+  state        String   @unique
+  codeVerifier String
+  platform     Platform
+  redirectTo   String?
+  linkUserId   String?
+  claimToken   String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+}
+
+model LedgerAccount {
+  id             String            @id @default(cuid())
+  type           LedgerAccountType
+  mode           LedgerMode        @default(LIVE)
+  userId         String?
+  user           User?             @relation(fields: [userId], references: [id])
+  /** cached running balance in micro-USDC (credits - debits for USER-like accounts) */
+  balance        BigInt            @default(0)
+  allowNegative  Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  entries        LedgerEntry[]
+  @@unique([type, mode, userId])
+  @@index([userId])
+}
+
+model LedgerTransaction {
+  id             String        @id @default(cuid())
+  type           String
+  mode           LedgerMode    @default(LIVE)
+  idempotencyKey String?       @unique
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+  entries        LedgerEntry[]
+  @@index([createdAt])
+}
+
+model LedgerEntry {
+  id            String            @id @default(cuid())
+  transactionId String
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id])
+  accountId     String
+  account       LedgerAccount     @relation(fields: [accountId], references: [id])
+  amount        BigInt
+  direction     EntryDirection
+  createdAt     DateTime          @default(now())
+  @@index([accountId, createdAt])
+  @@index([transactionId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  type              PaymentType
+  status            PaymentStatus
+  mode              LedgerMode    @default(LIVE)
+  senderId          String
+  sender            User          @relation("sender", fields: [senderId], references: [id])
+  recipientId       String?
+  recipient         User?         @relation("recipient", fields: [recipientId], references: [id])
+  toPlatform        Platform
+  toHandle          String
+  toPlatformUserId  String?
+  toDisplayName     String?
+  toAvatarUrl       String?
+  amount            BigInt
+  fee               BigInt        @default(0)
+  note              String?
+  metadata          Json?
+  ledgerTxId        String?
+  escrowId          String?       @unique
+  escrow            Escrow?       @relation(fields: [escrowId], references: [id])
+  checkoutId        String?
+  apiKeyId          String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  @@index([senderId, createdAt])
+  @@index([recipientId, createdAt])
+  @@index([toPlatform, toHandle])
+}
+
+model Escrow {
+  id               String       @id @default(cuid())
+  senderId         String
+  sender           User         @relation("escrowSender", fields: [senderId], references: [id])
+  platform         Platform
+  platformUserId   String?
+  handleNormalised String
+  phoneHash        String?
+  amount           BigInt
+  feeAmount        BigInt
+  status           EscrowStatus @default(PENDING)
+  claimTokenHash   String       @unique
+  expiresAt        DateTime
+  claimedByUserId  String?
+  claimedBy        User?        @relation("escrowClaimer", fields: [claimedByUserId], references: [id])
+  claimedAt        DateTime?
+  refundedAt       DateTime?
+  remindersSent    Int[]        @default([])
+  mode             LedgerMode   @default(LIVE)
+  createdAt        DateTime     @default(now())
+  payment          Payment?
+  claims           Claim[]
+  @@index([status, expiresAt])
+  @@index([platform, handleNormalised])
+}
+
+model Claim {
+  id         String   @id @default(cuid())
+  escrowId   String
+  escrow     Escrow   @relation(fields: [escrowId], references: [id])
+  userId     String?
+  success    Boolean
+  reason     String?
+  ip         String?
+  createdAt  DateTime @default(now())
+  @@index([escrowId])
+}
+
+model OtpChallenge {
+  id         String   @id @default(cuid())
+  phoneHash  String
+  codeHash   String
+  attempts   Int      @default(0)
+  purpose    String
+  escrowId   String?
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+  @@index([phoneHash, createdAt])
+}
+
+model MoneyRequest {
+  id           String        @id @default(cuid())
+  requesterId  String
+  requester    User          @relation("requester", fields: [requesterId], references: [id])
+  payerId      String?
+  payer        User?         @relation("payer", fields: [payerId], references: [id])
+  toPlatform   Platform
+  toHandle     String
+  amount       BigInt
+  note         String?
+  status       RequestStatus @default(PENDING)
+  shareToken   String        @unique
+  splitBillId  String?
+  splitBill    SplitBill?    @relation(fields: [splitBillId], references: [id])
+  paymentId    String?
+  createdAt    DateTime      @default(now())
+  @@index([payerId, status])
+  @@index([toPlatform, toHandle])
+}
+
+model SplitBill {
+  id          String         @id @default(cuid())
+  creatorId   String
+  title       String
+  total       BigInt
+  mode        String         @default("EVEN")
+  createdAt   DateTime       @default(now())
+  requests    MoneyRequest[]
+}
+
+model Contact {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform    Platform
+  handle      String
+  displayName String
+  avatarUrl   String?
+  lastPaidAt  DateTime?
+  createdAt   DateTime @default(now())
+  @@unique([userId, platform, handle])
+}
+
+model DepositAddress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  network   String
+  address   String
+  createdAt DateTime @default(now())
+  @@unique([userId, network])
+  @@unique([network, address])
+}
+
+model Deposit {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  network       String
+  token         String
+  address       String
+  txHash        String
+  amount        BigInt
+  creditedUsdc  BigInt?
+  confirmations Int           @default(0)
+  status        DepositStatus @default(DETECTED)
+  sweepTxHash   String?
+  ledgerTxId    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  @@unique([network, txHash, address])
+  @@index([status])
+}
+
+model DepositRecovery {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  network   String
+  txHash    String
+  token     String
+  amount    String?
+  status    RecoveryStatus @default(OPEN)
+  fee       BigInt?
+  notes     String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model OnRampOrder {
+  id              String       @id @default(cuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  provider        String
+  providerOrderId String?      @unique
+  method          String
+  amountUsdc      BigInt
+  youPayFiat      Float
+  fiatCurrency    String
+  providerFee     BigInt
+  smoneySpread    BigInt
+  status          OnRampStatus @default(QUOTED)
+  providerEventId String?      @unique
+  ledgerTxId      String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model OffRampQuote {
+  id             String   @id @default(cuid())
+  userId         String
+  provider       String
+  amountUsdc     BigInt
+  feeUsdc        BigInt
+  fxRate         Float
+  receiveAmount  Float
+  receiveCurrency String
+  country        String
+  etaMinutes     Int
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime @default(now())
+}
+
+model OffRampPayout {
+  id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id])
+  provider         String
+  providerPayoutId String?      @unique
+  quoteId          String       @unique
+  beneficiaryId    String?
+  beneficiary      Beneficiary? @relation(fields: [beneficiaryId], references: [id])
+  amountUsdc       BigInt
+  feeUsdc          BigInt
+  fxRate           Float
+  receiveAmount    Float
+  receiveCurrency  String
+  country          String
+  status           PayoutStatus @default(PROCESSING)
+  failureReason    String?
+  ledgerTxId       String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  @@index([status])
+}
+
+model Beneficiary {
+  id            String          @id @default(cuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id])
+  country       String
+  bankId        String
+  bankName      String
+  accountName   String
+  /** AES-GCM encrypted JSON of account fields */
+  fieldsEnc     String
+  last4         String
+  createdAt     DateTime        @default(now())
+  deletedAt     DateTime?
+  payouts       OffRampPayout[]
+}
+
+model KycCase {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  provider   String
+  providerCaseId String @unique
+  status     KycStatus @default(PENDING)
+  level      KycLevel  @default(NONE)
+  reason     String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Cardholder {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  provider    String
+  providerCardholderId String @unique
+  createdAt   DateTime @default(now())
+  cards       Card[]
+}
+
+model Card {
+  id             String     @id @default(cuid())
+  cardholderId   String
+  cardholder     Cardholder @relation(fields: [cardholderId], references: [id])
+  providerCardId String     @unique
+  network        String     @default("mastercard")
+  last4          String
+  expMonth       Int
+  expYear        Int
+  status         CardStatus @default(ACTIVE)
+  limits         Json
+  appleProvisioned  Boolean @default(false)
+  googleProvisioned Boolean @default(false)
+  createdAt      DateTime   @default(now())
+  transactions   CardTransaction[]
+}
+
+model CardTransaction {
+  id           String       @id @default(cuid())
+  cardId       String
+  card         Card         @relation(fields: [cardId], references: [id])
+  providerTxId String       @unique
+  merchant     String
+  amount       BigInt
+  currency     String       @default("USD")
+  status       CardTxStatus
+  declineReason String?
+  ledgerTxId   String?
+  createdAt    DateTime     @default(now())
+  @@index([cardId, createdAt])
+}
+
+model PaymentLink {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  slug             String    @unique
+  type             LinkType
+  amount           BigInt?
+  suggestedAmounts BigInt[]  @default([])
+  note             String?
+  expiresAt        DateTime?
+  active           Boolean   @default(true)
+  views            Int       @default(0)
+  paymentsCount    Int       @default(0)
+  totalReceived    BigInt    @default(0)
+  mode             LedgerMode @default(LIVE)
+  createdAt        DateTime  @default(now())
+}
+
+model Checkout {
+  id            String         @id @default(cuid())
+  merchantId    String
+  merchant      User           @relation("merchant", fields: [merchantId], references: [id])
+  payerId       String?
+  payer         User?          @relation("payer", fields: [payerId], references: [id])
+  amount        BigInt
+  currency      String         @default("USDC")
+  description   String
+  successUrl    String
+  cancelUrl     String
+  metadata      Json?
+  status        CheckoutStatus @default(OPEN)
+  approvalToken String?        @unique
+  approvalExpiresAt DateTime?
+  paymentId     String?
+  mode          LedgerMode     @default(LIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  name       String
+  prefix     String
+  keyHash    String    @unique
+  scopes     String[]
+  mode       LedgerMode
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  usageCount Int       @default(0)
+  createdAt  DateTime  @default(now())
+}
+
+model Webhook {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  url        String
+  /** encrypted signing secret */
+  secretEnc  String
+  events     String[]
+  mode       LedgerMode @default(LIVE)
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  deliveries WebhookDelivery[]
+}
+
+model WebhookDelivery {
+  id           String                @id @default(cuid())
+  webhookId    String
+  webhook      Webhook               @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  eventId      String
+  eventType    String
+  payload      Json
+  status       WebhookDeliveryStatus @default(PENDING)
+  attempts     Int                   @default(0)
+  responseCode Int?
+  lastError    String?
+  nextAttemptAt DateTime?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  @@index([webhookId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  @@index([userId, createdAt])
+}
+
+model FeeDistribution {
+  id            String   @id @default(cuid())
+  ledgerTxId    String
+  feeAmount     BigInt
+  burn          BigInt
+  holderRewards BigInt
+  ops           BigInt
+  source        String
+  createdAt     DateTime @default(now())
+}
+
+model StakePosition {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  /** whole tokens, 18-dec not needed off-chain */
+  amount    BigInt
+  tier      String
+  rewardsClaimed BigInt @default(0)
+  rewardsPending BigInt @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  unstakedAt DateTime?
+}
+
+model BurnRecord {
+  id           String   @id @default(cuid())
+  usdSpent     BigInt
+  tokensBurned BigInt
+  price        Float
+  buyTxHash    String
+  burnTxHash   String
+  chain        String   @default("elysium")
+  createdAt    DateTime @default(now())
+}
+
+model RewardDistribution {
+  id        String   @id @default(cuid())
+  total     BigInt
+  stakers   Int
+  createdAt DateTime @default(now())
+}
+
+model RiskFlag {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id])
+  kind      String
+  severity  Int        @default(1)
+  details   Json?
+  status    RiskStatus @default(OPEN)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  target    String?
+  reason    String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime @default(now())
+  @@index([actorId, createdAt])
+  @@index([action])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(cuid())
+  key          String
+  scope        String
+  requestHash  String
+  statusCode   Int
+  response     Json
+  createdAt    DateTime @default(now())
+  @@unique([scope, key])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String?
+  kind      String
+  createdAt DateTime @default(now())
+  @@unique([userId, kind])
+}
+
+model ProviderState {
+  name          String   @id
+  kind          String
+  disabled      Boolean  @default(false)
+  lastSuccessAt DateTime?
+  lastErrorAt   DateTime?
+  latencyMs     Int      @default(0)
+  errorCount    Int      @default(0)
+  successCount  Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+model ReconciliationRun {
+  id        String   @id @default(cuid())
+  ok        Boolean
+  drift     BigInt
+  details   Json
+  createdAt DateTime @default(now())
+}
