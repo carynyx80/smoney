@@ -200,6 +200,7 @@ export interface Features {
   networks: string[];
   tokens: Record<string, string[]>;
   deposits: boolean;
+  depositMode?: 'hd' | 'direct';
   withdrawals: boolean;
   onramp: boolean;
   cashout: boolean;

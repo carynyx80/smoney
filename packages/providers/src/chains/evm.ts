@@ -84,7 +84,7 @@ export class EvmChainWatcher implements ChainWatcher {
     for (const { token, c } of this.tokens()) {
       for (let i = 0; i < addresses.length; i += 100) {
         const chunk = addresses.slice(i, i + 100).map(pad32);
-        const logs = await rpc.call<{ transactionHash: string; blockNumber: string; data: string; topics: string[] }[]>('eth_getLogs', [{
+        const logs = await rpc.call<{ transactionHash: string; blockNumber: string; logIndex: string; data: string; topics: string[] }[]>('eth_getLogs', [{
           fromBlock: `0x${start.toString(16)}`, toBlock: `0x${end.toString(16)}`, address: c.address, topics: [ERC20_TRANSFER_TOPIC, null, chunk],
         }]);
         for (const l of logs) {
@@ -92,11 +92,35 @@ export class EvmChainWatcher implements ChainWatcher {
           out.push({
             network: this.network, token, address: topicToAddr(l.topics[2]!), txHash: l.transactionHash,
             amount: scaleDecimals(BigInt(l.data), c.decimals, 6), confirmations: head - block + 1, blockNumber: block,
+            from: topicToAddr(l.topics[1]!), logIndex: Number(BigInt(l.logIndex)),
           });
         }
       }
     }
     return { deposits: out, cursor: String(end) };
+  }
+
+  async transfersInTx(txHash: string, to: string): Promise<ObservedDeposit[]> {
+    const rpc = this.rpc();
+    const [receipt, head] = await Promise.all([
+      rpc.call<{ blockNumber: string; status: string; logs: { address: string; data: string; topics: string[]; logIndex: string }[] } | null>('eth_getTransactionReceipt', [txHash]),
+      rpc.call<string>('eth_blockNumber', []),
+    ]);
+    if (!receipt || receipt.status !== '0x1') return [];
+    const block = Number(BigInt(receipt.blockNumber));
+    const want = to.toLowerCase();
+    const out: ObservedDeposit[] = [];
+    for (const l of receipt.logs) {
+      if (l.topics[0] !== ERC20_TRANSFER_TOPIC || l.topics.length < 3) continue;
+      const match = this.tokens().find((t) => t.c.address.toLowerCase() === l.address.toLowerCase());
+      if (!match || topicToAddr(l.topics[2]!).toLowerCase() !== want) continue;
+      out.push({
+        network: this.network, token: match.token, address: topicToAddr(l.topics[2]!), txHash,
+        amount: scaleDecimals(BigInt(l.data), match.c.decimals, 6), confirmations: Number(BigInt(head)) - block + 1, blockNumber: block,
+        from: topicToAddr(l.topics[1]!), logIndex: Number(BigInt(l.logIndex)),
+      });
+    }
+    return out;
   }
 
   async getConfirmations(txHash: string): Promise<number> {
@@ -183,6 +207,12 @@ export function liveTokens(env: EnvBag, network: NetworkId): TokenId[] {
  * Networks offered on mainnet: EVM networks with an RPC URL and at least one stablecoin contract.
  * LIVE_NETWORKS (comma list, e.g. "elysium,hyperliquid") narrows it further.
  */
+/** Company wallet for a network (where direct deposits are sent), or null. */
+export function companyWallet(env: EnvBag, network: NetworkId): string | null {
+  const v = envStr(env, `COMPANY_WALLET_${network.toUpperCase()}`);
+  return v && /^0x[0-9a-fA-F]{40}$/.test(v) ? v : null;
+}
+
 export function liveNetworks(env: EnvBag): NetworkId[] {
   const only = envStr(env, 'LIVE_NETWORKS')?.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   return CHAINS.filter((c) => c.kind === 'evm' && envStr(env, c.rpcEnv) && liveTokens(env, c.id).length > 0 && (!only || only.includes(c.id))).map((c) => c.id);

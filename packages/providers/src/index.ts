@@ -22,7 +22,7 @@ import { YellowCardOffRamp } from './offramp/yellowcard';
 import { BridgeOffRamp } from './offramp/bridge';
 import { OffRampRouter, type OffRampWithCoverage } from './offramp/router';
 import {
-  createChainWatchers, EvmGasStation, HdDepositAddressProvider, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
+  companyWallet, createChainWatchers, EvmGasStation, HdDepositAddressProvider, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
 } from './chains';
 import { OAUTH_PLATFORMS } from './oauth';
 import { createKyc } from './kyc';
@@ -96,6 +96,11 @@ export interface Features {
   networks: NetworkId[];
   tokens: Partial<Record<NetworkId, TokenId[]>>;
   deposits: boolean;
+  /**
+   * hd: every user gets their own deposit address (needs HD_MASTER_SEED).
+   * direct: everyone sends to the company wallet from a wallet they linked (no seed needed).
+   */
+  depositMode: 'hd' | 'direct';
   /** send USDC/USDT from the balance to an outside wallet */
   withdrawals: boolean;
   onramp: boolean;
@@ -125,18 +130,22 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
   if (paper) {
     return {
       networks: CHAINS.map((c) => c.id), tokens: Object.fromEntries(CHAINS.map((c) => [c.id, c.tokens])),
-      deposits: true, withdrawals: true, onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
+      deposits: true, depositMode: 'hd', withdrawals: true, onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
       signIn: [...OAUTH_PLATFORMS] as OAuthPlatform[], demoLogin: true,
     };
   }
-  const networks = envStr(env, 'HD_MASTER_SEED') ? liveNetworks(env) : [];
-  const hot = Boolean(envStr(env, 'HD_MASTER_SEED') || envStr(env, 'HOT_WALLET_PRIVATE_KEY'));
+  const seed = Boolean(envStr(env, 'HD_MASTER_SEED'));
+  // With a seed: per-user deposit addresses. Without: direct deposits to the company wallet of each network.
+  const depositMode: 'hd' | 'direct' = seed ? 'hd' : 'direct';
+  const networks = liveNetworks(env).filter((n) => seed || companyWallet(env, n));
+  const hot = Boolean(seed || envStr(env, 'HOT_WALLET_PRIVATE_KEY'));
   const has = (k: string) => Boolean(envStr(env, k));
   const kycProvider = String(env.KYC_PROVIDER ?? '').toLowerCase();
   return {
     networks,
     tokens: Object.fromEntries(networks.map((n) => [n, liveTokens(env, n)])),
     deposits: networks.length > 0,
+    depositMode,
     withdrawals: networks.length > 0 && hot && String(env.WITHDRAWALS_ENABLED ?? 'true').toLowerCase() !== 'false',
     onramp: Object.values(ONRAMP_KEYS).some(has),
     cashout: Object.values(OFFRAMP_KEYS).some(has),

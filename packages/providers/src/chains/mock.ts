@@ -10,7 +10,7 @@ export function mockTxHash(network: NetworkId, seed: string): string {
   return `0x${sha256Hex(seed)}`;
 }
 
-export interface InjectDepositInput { address: string; token?: TokenId; amount: bigint; txHash?: string; confirmations?: number }
+export interface InjectDepositInput { address: string; token?: TokenId; amount: bigint; txHash?: string; confirmations?: number; from?: string }
 
 /**
  * In-memory chain. `injectDeposit()` adds a deposit (used by "Simulate deposit" and tests);
@@ -42,7 +42,7 @@ export class MockChainWatcher implements ChainWatcher {
     this.block += 1 + (this.seq % 3);
     const txHash = input.txHash ?? mockTxHash(this.network, `deposit:${this.network}:${input.address}:${input.amount}:${this.seq}`);
     const confirmations = input.confirmations ?? chain.confirmations;
-    const d: ObservedDeposit = { network: this.network, token, address: input.address, txHash, amount: input.amount, confirmations, blockNumber: this.block };
+    const d: ObservedDeposit = { network: this.network, token, address: input.address, txHash, amount: input.amount, confirmations, blockNumber: this.block, from: input.from, logIndex: 0 };
     this.deposits.push(d);
     this.confirmations.set(txHash, confirmations);
     return d;
@@ -61,6 +61,10 @@ export class MockChainWatcher implements ChainWatcher {
       .filter((d) => watch.has(this.normalise(d.address)))
       .map((d) => ({ ...d, confirmations: this.confirmations.get(d.txHash) ?? d.confirmations }));
     return { deposits, cursor: String(this.deposits.length) };
+  }
+
+  async transfersInTx(txHash: string, to: string): Promise<ObservedDeposit[]> {
+    return this.deposits.filter((d) => d.txHash === txHash && this.normalise(d.address) === this.normalise(to)).map((d) => ({ ...d, confirmations: this.confirmations.get(d.txHash) ?? d.confirmations }));
   }
 
   async getConfirmations(txHash: string): Promise<number> {

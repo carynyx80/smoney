@@ -8,7 +8,8 @@
  * Worker entry point: processWithdrawals.
  */
 import { prisma } from '@smoney/db';
-import { formatUsd, getChain, toMicro, txUrl, type NetworkId, type TokenId } from '@smoney/shared';
+import { directAddress } from './deposits';
+import { CHAINS, formatUsd, getChain, toMicro, txUrl, type NetworkId, type TokenId } from '@smoney/shared';
 import {
   broadcastRaw, erc20Balance, formatUnits, hotWallet, isEvmAddress, publicClient, signErc20Transfer, sweepDestination, tokenContract, toRawUnits, txStatus, withSenderLock,
 } from '@smoney/providers';
@@ -72,6 +73,7 @@ export async function createWithdrawal(userId: string, input: { network: string;
 
   const own = await prisma.depositAddress.findFirst({ where: { address: { equals: to, mode: 'insensitive' } }, select: { id: true } });
   if (own) throw new AppError(400, 'internal_address', 'That is a Smoney deposit address. Send to the person by their @ instead.');
+  if (CHAINS.some((c) => directAddress(c.id)?.toLowerCase() === to.toLowerCase())) throw new AppError(400, 'internal_address', 'That is the Smoney deposit address. Send to your own wallet instead.');
 
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true, kycLevel: true } });
   if (user.status === 'FROZEN' || user.status === 'DELETED') throw new AppError(403, 'account_frozen', 'Your account is frozen. Contact support.');

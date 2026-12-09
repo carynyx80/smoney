@@ -7,7 +7,8 @@ import { RATE_LIMITS } from '../../lib/http';
 import { withIdempotency } from '../../lib/idempotency';
 import { amountToMicro, headersOf, modeOf, parse, rawBodyOf, requirePaper, userOf } from '../../services/rails/common';
 import { createOnRampOrder, createOnRampQuote, handleOnRampWebhook, listOnRampOrders } from '../../services/rails/onramp';
-import { createRecovery, listDepositAddresses, listDeposits, listRecoveries, simulateDeposit } from '../../services/rails/deposits';
+import { claimDeposit, createRecovery, listDepositAddresses, listDeposits, listRecoveries, simulateDeposit } from '../../services/rails/deposits';
+import { linkWallet, listWallets, unlinkWallet, walletChallenge } from '../../services/rails/wallets';
 import {
   createBeneficiary, createCashoutQuote, createPayout, deleteBeneficiary, listBanks, listBeneficiaries, listCashoutCountries, listPayouts, requiredFields,
 } from '../../services/rails/offramp';
@@ -53,6 +54,28 @@ export async function registerMoneyRoutes(app: FastifyInstance) {
   // ---------------- crypto deposits
   app.get('/v1/deposits/addresses', { preHandler: requireUser }, async (req) => listDepositAddresses(userOf(req).id));
   app.get('/v1/deposits', { preHandler: requireUser }, async (req) => ({ items: await listDeposits(userOf(req).id) }));
+
+  // Direct mode: "I sent it" claims, only for transfers from the user's linked wallets.
+  app.post('/v1/deposits/claim', { preHandler: requireSession, config: { rateLimit: RATE_LIMITS.payments } }, async (req) => {
+    const b = parse(z.object({ network: NetworkSchema, tx: z.string().trim().min(10).max(300) }), req.body);
+    return claimDeposit(userOf(req).id, b, req.log);
+  });
+
+  // ---------------- linked wallets (signed-in users only)
+  app.get('/v1/wallets', { preHandler: requireSession }, async (req) => listWallets(userOf(req).id));
+  app.post('/v1/wallets/challenge', { preHandler: requireSession, config: { rateLimit: RATE_LIMITS.auth } }, async (req) => {
+    const b = parse(z.object({ address: z.string().trim().min(40).max(44) }), req.body);
+    const u = userOf(req);
+    return walletChallenge(u.id, u.primaryHandle, b.address);
+  });
+  app.post('/v1/wallets', { preHandler: requireSession, config: { rateLimit: RATE_LIMITS.auth } }, async (req) => {
+    const b = parse(z.object({ address: z.string().trim().min(40).max(44), signature: z.string().trim().min(10).max(200), label: z.string().max(40).optional() }), req.body);
+    return linkWallet(userOf(req).id, b);
+  });
+  app.delete('/v1/wallets/:id', { preHandler: requireSession }, async (req) => {
+    const { id } = parse(z.object({ id: z.string().min(1).max(100) }), req.params);
+    return unlinkWallet(userOf(req).id, id);
+  });
 
   app.post('/v1/deposits/simulate', { preHandler: requireUser }, async (req) => {
     requirePaper();

@@ -84,12 +84,36 @@ describe('mainnet features', () => {
     expect(f.buyback).toBe(false);
   });
 
+  it('direct mode: company wallet + RPC + token, no seed needed', () => {
+    const base = { RPC_ELYSIUM: 'https://rpc.example', TOKEN_ADDRESS_ELYSIUM_USDC: '0x0000000000000000000000000000000000000001' };
+    expect(computeFeatures(base, false).deposits).toBe(false);
+    const f = computeFeatures({ ...base, COMPANY_WALLET_ELYSIUM: '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc' }, false);
+    expect(f.depositMode).toBe('direct');
+    expect(f.networks).toEqual(['elysium']);
+    expect(f.deposits).toBe(true);
+    expect(f.withdrawals).toBe(false);
+    expect(computeFeatures({ ...base, COMPANY_WALLET_ELYSIUM: '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc', HOT_WALLET_PRIVATE_KEY: '0x' + '11'.repeat(32) }, false).withdrawals).toBe(true);
+  });
+
   it('needs RPC and token contracts before a network goes live', () => {
     expect(computeFeatures({ HD_MASTER_SEED: DEV }, false).networks).toEqual([]);
     const f = computeFeatures({ HD_MASTER_SEED: DEV, RPC_ELYSIUM: 'https://rpc.example', TOKEN_ADDRESS_ELYSIUM_USDC: '0x0000000000000000000000000000000000000001' }, false);
     expect(f.networks).toEqual(['elysium']);
+    expect(f.depositMode).toBe('hd');
     expect(f.tokens.elysium).toEqual(['USDC']);
     expect(f.deposits).toBe(true);
     expect(f.withdrawals).toBe(true);
+  });
+});
+
+describe('mock watcher direct deposits', () => {
+  it('finds transfers to the company wallet in one transaction, with the sender', async () => {
+    const { MockChainWatcher } = await import('./chains/mock');
+    const w = new MockChainWatcher('elysium');
+    const d = w.injectDeposit({ address: '0xCompany', amount: 5_000_000n, from: '0xSender' });
+    const found = await w.transfersInTx(d.txHash, '0xcompany');
+    expect(found).toHaveLength(1);
+    expect(found[0]!.from).toBe('0xSender');
+    expect(await w.transfersInTx(d.txHash, '0xother')).toHaveLength(0);
   });
 });

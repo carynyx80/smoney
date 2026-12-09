@@ -24,7 +24,7 @@ export const DEPOSIT_PATH = (index: number): EvmPath => `m/44'/60'/0'/0/${index}
 export const HOT_WALLET_PATH: EvmPath = `m/44'/60'/1'/0/0`;
 
 const NATIVE: Partial<Record<NetworkId, { name: string; symbol: string }>> = {
-  elysium: { name: 'Lava', symbol: 'LAVA' },
+  elysium: { name: 'HYPE', symbol: 'HYPE' },
   hyperliquid: { name: 'HYPE', symbol: 'HYPE' },
   ethereum: { name: 'Ether', symbol: 'ETH' },
   base: { name: 'Ether', symbol: 'ETH' },
@@ -81,8 +81,8 @@ export function hotWallet(env: EnvBag): LocalAccount {
 export function sweepDestination(env: EnvBag, network: NetworkId): Address {
   const cold = envStr(env, `COMPANY_WALLET_${network.toUpperCase()}`);
   if (cold) {
-    if (!isAddress(cold)) throw new Error(`COMPANY_WALLET_${network.toUpperCase()} is not a valid address`);
-    return getAddress(cold);
+    if (!isAddress(cold, { strict: false })) throw new Error(`COMPANY_WALLET_${network.toUpperCase()} is not a valid address`);
+    return getAddress(cold.toLowerCase());
   }
   return hotWallet(env).address;
 }
@@ -236,4 +236,4 @@ export function isEvmAddress(s: string): boolean {
 }
 
 export type { TokenId };
-export { formatUnits } from 'viem';
+export { formatUnits, recoverMessageAddress } from 'viem';

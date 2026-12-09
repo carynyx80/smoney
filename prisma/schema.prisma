@@ -432,6 +432,10 @@ model Deposit {
   token         String
   address       String
   txHash        String
+  /// position of the Transfer log (one transaction can carry several transfers); -1 = unknown
+  logIndex      Int           @default(-1)
+  /// sender of the transfer (direct deposits are matched to a user by this)
+  fromAddress   String?
   amount        BigInt
   creditedUsdc  BigInt?
   confirmations Int           @default(0)
@@ -440,8 +444,20 @@ model Deposit {
   ledgerTxId    String?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
-  @@unique([network, txHash, address])
+  @@unique([network, txHash, address, logIndex])
   @@index([status])
+}
+
+/// A wallet a user proved they own (signed a message). Direct deposits from it are credited to them.
+model LinkedWallet {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  /// lowercase 0x address, same on every EVM network
+  address   String   @unique
+  label     String?
+  createdAt DateTime @default(now())
+  @@index([userId])
 }
 
 /// Send USDC/USDT from a Smoney balance to an outside wallet (mainnet). Paid from the hot wallet by the worker.

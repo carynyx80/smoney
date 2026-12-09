@@ -8,6 +8,7 @@ import { Sheet } from '@/components/app/Sheet';
 import { COUNTRIES } from '@/components/app/countries';
 import { Avatar, Card, CopyRow, InlineError, MobileSubtitle, Notice, PageHeader, SectionTitle, SelectField, SkeletonRows, StatusChip, TextField, Toggle, useToast, ErrorState } from '@/components/app/primitives';
 import { api } from '@/lib/api';
+import { LinkedWallets } from '@/components/app/LinkedWallets';
 import { kycLevel, mutate, refreshSession, useApi } from '@/lib/hooks';
 import { asList, compact, relTime } from '@/lib/format';
 import { resetRealtimeToken } from '@/lib/realtime';
@@ -22,6 +23,7 @@ export default function SettingsPage() {
       <PaymentAddress />
       <LinkedAccounts />
       {(!me.features || me.features.phone) && <WhatsApp />}
+      {me.features?.depositMode === 'direct' && me.features.deposits && <LinkedWallets />}
       <Preferences />
       <Kyc />
       <Sessions />

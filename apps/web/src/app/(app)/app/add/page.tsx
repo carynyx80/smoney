@@ -5,6 +5,7 @@ import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';
 import { Qr } from '@/components/app/Qr';
+import { LinkedWallets } from '@/components/app/LinkedWallets';
 import { Card, CopyRow, EmptyState, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, SelectField, Skeleton, SkeletonRows, StatusChip, Tabs, TextField, useToast, cx } from '@/components/app/primitives';
 import { IconAlert, IconBank, IconCard, IconCheck } from '@/components/app/icons';
 import { api } from '@/lib/api';
@@ -167,20 +168,57 @@ function FromCrypto() {
               })}
             </div>
           </div>
+          {sel.direct && <LinkedWallets compact />}
           <Card className="flex flex-col items-center gap-4 text-center">
-            <p className="text-sm text-[var(--muted)]">Your {sel.name ?? chain?.name} deposit address</p>
+            <p className="text-sm text-[var(--muted)]">{sel.direct ? `Smoney deposit address on ${sel.name ?? chain?.name}` : `Your ${sel.name ?? chain?.name} deposit address`}</p>
             <Qr value={sel.address} size={176} />
             <div className="w-full text-left"><CopyRow value={sel.address} /></div>
             <p className="text-sm">Supported: <span className="mono">{tokens.join(', ')}</span></p>
             <Notice tone="warn" className="flex w-full items-start gap-2 text-left"><IconAlert size={18} className="mt-0.5 shrink-0" /> <span>Only send on the network shown. Only {tokens.join(' or ')} on {sel.name ?? chain?.name}. Anything else may be lost.</span></Notice>
-            <p className="text-[13px] text-[var(--muted-2)]">USDT is changed to USDC automatically (0.1%). Credited after {chain?.confirmations ?? 'a few'} confirmations.</p>
+            {sel.direct
+              ? <p className="text-[13px] text-[var(--muted-2)]">Send only from a wallet you linked above. It is added to your balance after {chain?.confirmations ?? 'a few'} confirmations.</p>
+              : <p className="text-[13px] text-[var(--muted-2)]">USDT is changed to USDC automatically (0.1%). Credited after {chain?.confirmations ?? 'a few'} confirmations.</p>}
           </Card>
+          {sel.direct && <ClaimForm network={sel.network} networkName={sel.name ?? chain?.name ?? sel.network} />}
           {me.paperMode && <SimulateDeposit network={sel.network} tokens={tokens} />}
         </>
       )}
       <RecentDeposits />
       <RecoverForm />
     </div>
+  );
+}
+
+function ClaimForm({ network, networkName }: { network: string; networkName: string }) {
+  const toast = useToast();
+  const [tx, setTx] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await api<{ items: { status: string; amount: string }[] }>('/v1/deposits/claim', { method: 'POST', body: { network, tx: tx.trim() } });
+      const credited = r.items.filter((d) => d.status === 'credited');
+      toast(credited.length ? `${usd(credited.reduce((a, d) => a + Number(d.amount), 0))} added` : 'Found it. It is added once it has enough confirmations.', 'success');
+      setTx('');
+      mutate('/v1/deposits');
+      mutate('/v1/me');
+      mutate('/v1/activity');
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Could not find that payment');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card as="form" onSubmit={submit} className="flex flex-col gap-3">
+      <div><h2 className="text-lg font-semibold">Already sent it?</h2><p className="text-sm text-[var(--muted)]">Not showing up? Paste the transaction link or hash from {networkName}. It must come from a wallet you linked.</p></div>
+      <TextField label="Transaction link or hash" className="mono" placeholder="0x…" value={tx} onChange={(e) => setTx(e.target.value)} autoComplete="off" spellCheck={false} />
+      <InlineError>{err}</InlineError>
+      <button type="submit" className="btn btn-primary self-start" disabled={busy || tx.trim().length < 20}>{busy ? 'Checking…' : 'Find my payment'}</button>
+    </Card>
   );
 }
 

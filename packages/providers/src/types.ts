@@ -57,7 +57,7 @@ export interface OffRampProvider extends BaseProvider {
 
 // ---------- Chains ----------
 export interface DepositAddressProvider extends BaseProvider { getAddress(userIndex: number, network: NetworkId): Promise<string> }
-export interface ObservedDeposit { network: NetworkId; token: TokenId; address: string; txHash: string; amount: bigint; confirmations: number; blockNumber: number }
+export interface ObservedDeposit { network: NetworkId; token: TokenId; address: string; txHash: string; amount: bigint; confirmations: number; blockNumber: number; /** sender of the token transfer */ from?: string; /** position of the Transfer log in its block (one tx can hold several) */ logIndex?: number }
 export interface ChainWatcher extends BaseProvider {
   network: NetworkId;
   /** poll for deposits to the given addresses since a cursor */
@@ -66,6 +66,8 @@ export interface ChainWatcher extends BaseProvider {
   /** sweep balance from a user deposit address to the company wallet */
   sweep(fromAddress: string, token: TokenId, amount: bigint, opts?: { derivationIndex?: number }): Promise<{ txHash: string }>;
   getCompanyBalance(token: TokenId): Promise<bigint>;
+  /** Supported-token transfers to `to` inside one transaction (for "paste your transaction" claims). */
+  transfersInTx?(txHash: string, to: string): Promise<ObservedDeposit[]>;
 }
 export interface SwapProvider extends BaseProvider { swapUsdtToUsdc(amount: bigint, network: NetworkId): Promise<{ usdcOut: bigint; txHash: string }> }
 export interface GasStation extends BaseProvider {
