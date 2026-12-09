@@ -25,16 +25,47 @@ function setStatus(s: RtStatus) {
   statusSubs.forEach((fn) => fn(s));
 }
 
+/**
+ * WebSocket auth. The API accepts `?token=<access token>` (or the sm_at cookie, which a cross-origin
+ * socket never carries). Order:
+ *  1. the access token handed out at sign-in (localStorage sm_access), unless the server just rejected it;
+ *  2. an in-memory token from this tab;
+ *  3. GET /v1/auth/ws-token — a non-rotating token for the current session (if the API exposes it);
+ *  4. POST /v1/auth/refresh — rotates the refresh cookie, so only one tab at a time may call it (Web Locks).
+ */
+let lsRejected = false;
+let refreshing: Promise<string | null> | null = null;
+
+async function fetchToken(): Promise<string | null> {
+  try {
+    const r = await api<{ token?: string; accessToken?: string }>('/v1/auth/ws-token');
+    const t = r?.token ?? r?.accessToken ?? null;
+    if (t) return t;
+  } catch {
+    /* endpoint missing or session expired: fall back to refresh */
+  }
+  const doRefresh = async () => {
+    try {
+      const r = await api<{ accessToken?: string }>('/v1/auth/refresh', { method: 'POST', body: {} });
+      const t = r?.accessToken ?? null;
+      // Keep the bearer copy in step: the old one stops matching after rotation-time expiry.
+      if (t && localStorage.getItem('sm_access')) localStorage.setItem('sm_access', t);
+      return t;
+    } catch {
+      return null;
+    }
+  };
+  const locks = (navigator as Navigator & { locks?: { request: (name: string, cb: () => Promise<string | null>) => Promise<string | null> } }).locks;
+  return locks ? locks.request('sm-refresh', doRefresh) : doRefresh();
+}
+
 async function token(): Promise<string | null> {
   const ls = localStorage.getItem('sm_access');
-  if (ls) return ls;
+  if (ls && !lsRejected) return ls;
   if (memToken) return memToken;
-  try {
-    const r = await api<{ accessToken?: string }>('/v1/auth/refresh', { method: 'POST', body: {} });
-    memToken = r?.accessToken ?? null;
-  } catch {
-    memToken = null;
-  }
+  refreshing ??= fetchToken().finally(() => { refreshing = null; });
+  memToken = await refreshing;
+  if (memToken) lsRejected = false;
   return memToken;
 }
 
@@ -43,14 +74,21 @@ function applyToCache(msg: RealtimeMessage) {
     patchCache<any>('/v1/me', (prev) => (prev ? { ...prev, balance: msg.balance } : prev));
     patchCache<any>('/v1/balance', (prev) => ({ ...(prev ?? {}), balance: msg.balance, currency: 'USDC' }));
   } else if (msg.type === 'activity') {
-    mutate((k) => k.startsWith('/v1/activity') || k.startsWith('/v1/card/transactions') || k.startsWith('/v1/requests') || k.startsWith('/v1/approvals'));
+    mutate((k) => k.startsWith('/v1/activity') || k.startsWith('/v1/card') || k.startsWith('/v1/requests') || k.startsWith('/v1/approvals'));
   } else if (msg.type === 'notification') {
-    patchCache<any>('/v1/notifications', (prev) => {
-      const items = Array.isArray(prev) ? prev : prev?.items ?? [];
-      const next = [msg.notification, ...items];
-      return Array.isArray(prev) ? next : { ...(prev ?? {}), items: next, unread: (prev?.unread ?? 0) + 1 };
-    });
-    mutate((k) => k.startsWith('/v1/card/3ds') || k.startsWith('/v1/approvals'));
+    const n = msg.notification as { id?: string; type?: string } | null;
+    // Ephemeral pushes (e.g. 3-D Secure codes) carry no id and are not stored as notifications.
+    if (n?.id) {
+      patchCache<any>('/v1/notifications', (prev) => {
+        const items: any[] = Array.isArray(prev) ? prev : prev?.items ?? [];
+        if (items.some((i) => i?.id === n.id)) return prev;
+        const next = [n, ...items];
+        return Array.isArray(prev) ? next : { ...(prev ?? {}), items: next, unreadCount: (prev?.unreadCount ?? 0) + 1 };
+      });
+    }
+    mutate((k) => k.startsWith('/v1/card/3ds') || k.startsWith('/v1/approvals') || k.startsWith('/v1/requests'));
+  } else if (msg.type === 'checkout') {
+    mutate((k) => k.startsWith('/v1/approvals') || k === `/v1/checkouts/${encodeURIComponent(msg.checkoutId)}` || k === `/v1/checkouts/${msg.checkoutId}`);
   }
 }
 
@@ -86,7 +124,11 @@ async function connect() {
   sock.onclose = (ev) => {
     ws = null;
     setStatus('closed');
-    if (ev.code === 4001 || ev.code === 1008) memToken = null; // auth problem -> refetch token
+    // API closes with 4401 when the token is missing/expired (access tokens live 15 min) -> get a fresh one.
+    if (ev.code === 4401 || ev.code === 4001 || ev.code === 1008) {
+      if (memToken) memToken = null;
+      else lsRejected = true;
+    }
     schedule();
   };
   sock.onerror = () => {
@@ -145,4 +187,5 @@ export function useRealtimeStatus(): RtStatus {
 
 export function resetRealtimeToken() {
   memToken = null;
+  lsRejected = false;
 }

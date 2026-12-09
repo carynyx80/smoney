@@ -7,28 +7,146 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role { USER SUPPORT ADMIN }
-enum UserStatus { ACTIVE LIMITED FROZEN DELETED }
-enum KycLevel { NONE BASIC FULL }
-enum Platform { x instagram tiktok facebook telegram youtube github whatsapp smoney }
-enum LedgerAccountType { USER ESCROW COMPANY_FLOAT FEES BURN_RESERVE HOLDER_REWARDS OPS ONRAMP_CLEARING OFFRAMP_CLEARING CARD_FUNDING CHAIN_DEPOSITS }
-enum LedgerMode { LIVE SANDBOX }
-enum EntryDirection { DEBIT CREDIT }
-enum PaymentType { INTERNAL ESCROW REQUEST CHECKOUT API }
-enum PaymentStatus { COMPLETED PENDING_CLAIM CLAIMED REFUNDED CANCELLED FAILED }
-enum EscrowStatus { PENDING CLAIMED REFUNDED CANCELLED }
-enum RequestStatus { PENDING PAID DECLINED CANCELLED }
-enum DepositStatus { DETECTED CONFIRMING CREDITED SWEPT FAILED }
-enum RecoveryStatus { OPEN INVESTIGATING RECOVERED REJECTED }
-enum OnRampStatus { QUOTED PENDING COMPLETED FAILED }
-enum PayoutStatus { PROCESSING SENT FAILED REFUNDED }
-enum KycStatus { PENDING APPROVED REJECTED }
-enum CardStatus { ACTIVE FROZEN CANCELLED }
-enum CardTxStatus { AUTHORIZED DECLINED SETTLED REVERSED }
-enum LinkType { FIXED OPEN TIP }
-enum CheckoutStatus { OPEN AWAITING_APPROVAL PAID EXPIRED CANCELLED }
-enum WebhookDeliveryStatus { PENDING SUCCEEDED FAILED }
-enum RiskStatus { OPEN WARNED LIMITED FROZEN CLEARED }
+enum Role {
+  USER
+  SUPPORT
+  ADMIN
+}
+enum UserStatus {
+  ACTIVE
+  LIMITED
+  FROZEN
+  DELETED
+}
+enum KycLevel {
+  NONE
+  BASIC
+  FULL
+}
+enum Platform {
+  x
+  instagram
+  tiktok
+  facebook
+  telegram
+  youtube
+  github
+  whatsapp
+  smoney
+}
+enum LedgerAccountType {
+  USER
+  ESCROW
+  COMPANY_FLOAT
+  FEES
+  BURN_RESERVE
+  HOLDER_REWARDS
+  OPS
+  ONRAMP_CLEARING
+  OFFRAMP_CLEARING
+  CARD_FUNDING
+  CHAIN_DEPOSITS
+}
+enum LedgerMode {
+  LIVE
+  SANDBOX
+}
+enum EntryDirection {
+  DEBIT
+  CREDIT
+}
+enum PaymentType {
+  INTERNAL
+  ESCROW
+  REQUEST
+  CHECKOUT
+  API
+}
+enum PaymentStatus {
+  COMPLETED
+  PENDING_CLAIM
+  CLAIMED
+  REFUNDED
+  CANCELLED
+  FAILED
+}
+enum EscrowStatus {
+  PENDING
+  CLAIMED
+  REFUNDED
+  CANCELLED
+}
+enum RequestStatus {
+  PENDING
+  PAID
+  DECLINED
+  CANCELLED
+}
+enum DepositStatus {
+  DETECTED
+  CONFIRMING
+  CREDITED
+  SWEPT
+  FAILED
+}
+enum RecoveryStatus {
+  OPEN
+  INVESTIGATING
+  RECOVERED
+  REJECTED
+}
+enum OnRampStatus {
+  QUOTED
+  PENDING
+  COMPLETED
+  FAILED
+}
+enum PayoutStatus {
+  PROCESSING
+  SENT
+  FAILED
+  REFUNDED
+}
+enum KycStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+enum CardStatus {
+  ACTIVE
+  FROZEN
+  CANCELLED
+}
+enum CardTxStatus {
+  AUTHORIZED
+  DECLINED
+  SETTLED
+  REVERSED
+}
+enum LinkType {
+  FIXED
+  OPEN
+  TIP
+}
+enum CheckoutStatus {
+  OPEN
+  AWAITING_APPROVAL
+  PAID
+  EXPIRED
+  CANCELLED
+}
+enum WebhookDeliveryStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+enum RiskStatus {
+  OPEN
+  WARNED
+  LIMITED
+  FROZEN
+  CLEARED
+}
 
 model User {
   id               String     @id @default(cuid())

@@ -7,7 +7,7 @@ export * from './mock';
 export * from './real';
 
 export function createOAuth(env: EnvBag, paper: boolean): Record<OAuthPlatform, OAuthProvider> {
-  if (paper) return Object.fromEntries(OAUTH_PLATFORMS.map((p) => [p, new MockOAuthProvider(p)])) as Record<OAuthPlatform, OAuthProvider>;
+  if (paper) return Object.fromEntries(OAUTH_PLATFORMS.map((p) => [p, new MockOAuthProvider(p)])) as unknown as Record<OAuthPlatform, OAuthProvider>;
   return {
     x: new XOAuth(env),
     instagram: new InstagramOAuth(env),
