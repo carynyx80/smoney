@@ -170,6 +170,8 @@ export async function runBuyback(force = false, log?: Log) {
     prisma.burnRecord.findFirst({ orderBy: { createdAt: 'desc' } }),
   ]);
   const reserve = acct?.balance ?? 0n;
+  // Mainnet: off until BUYBACK_ENABLED=true and the token is live; the reserve keeps accumulating meanwhile.
+  if (!providers.features.buyback) return { ran: false, reason: 'disabled', reserve: usd(reserve) };
   const check = shouldRunBuyback({ reserve, threshold: threshold(), lastBurnAt: lastBurn?.createdAt ?? null, force });
   if (!check.run) return { ran: false, reason: check.reason, reserve: usd(reserve) };
 
@@ -180,13 +182,9 @@ export async function runBuyback(force = false, log?: Log) {
     await transfer(tx, { fromAccountId: src.id, toAccountId: dst.id, amount: reserve, type: 'BUYBACK', idempotencyKey: moveKey, metadata: { purpose: 'buyback_and_burn', venue: 'hyperliquid', burnChain: 'elysium', reason: check.reason } });
   });
 
+  let buy: Awaited<ReturnType<typeof providers.buyback.buy>>;
   try {
-    const buy = await providers.buyback.buy(reserve);
-    const burn = await providers.buyback.burn(buy.tokensBought);
-    const rec = await prisma.burnRecord.create({ data: { usdSpent: reserve, tokensBurned: buy.tokensBought, price: buy.price, buyTxHash: buy.txHash, burnTxHash: burn.txHash, chain: 'elysium' } });
-    await audit({ action: 'token.buyback', target: rec.id, after: { usdSpent: usd(reserve), tokensBurned: buy.tokensBought.toString(), price: buy.price, reason: check.reason } });
-    log?.info?.({ usd: usd(reserve), tokens: buy.tokensBought.toString() }, 'buyback + burn done');
-    return { ran: true, reason: check.reason, burn: serializeBurn(rec) };
+    buy = await providers.buyback.buy(reserve);
   } catch (err) {
     log?.warn({ err }, 'buyback failed; reversing reserve move');
     await prisma.$transaction(async (tx) => {
@@ -195,6 +193,20 @@ export async function runBuyback(force = false, log?: Log) {
       await transfer(tx, { fromAccountId: src.id, toAccountId: dst.id, amount: reserve, type: 'BUYBACK_REVERSAL', idempotencyKey: `${moveKey}:reversal`, metadata: { reason: err instanceof Error ? err.message.slice(0, 200) : 'buy failed' } });
     });
     throw err;
+  }
+  // The USDC is spent from here on: never reverse. A failed burn is recorded and retried by ops.
+  let burn: { txHash: string };
+  try {
+    burn = await providers.buyback.burn(buy.tokensBought);
+  } catch (err) {
+    log?.warn({ err, tokens: buy.tokensBought.toString() }, 'BURN FAILED after a successful buy; tokens are held for a manual burn');
+    burn = { txHash: 'burn-pending' };
+  }
+  {
+    const rec = await prisma.burnRecord.create({ data: { usdSpent: reserve, tokensBurned: buy.tokensBought, price: buy.price, buyTxHash: buy.txHash, burnTxHash: burn.txHash, chain: 'elysium' } });
+    await audit({ action: 'token.buyback', target: rec.id, after: { usdSpent: usd(reserve), tokensBurned: buy.tokensBought.toString(), price: buy.price, reason: check.reason } });
+    log?.info?.({ usd: usd(reserve), tokens: buy.tokensBought.toString() }, 'buyback + burn done');
+    return { ran: true, reason: check.reason, burn: serializeBurn(rec) };
   }
 }
 

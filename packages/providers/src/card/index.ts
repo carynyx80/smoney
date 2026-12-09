@@ -1,3 +1,4 @@
+import { DisabledCardIssuer } from '../disabled';
 import type { AuthorizationRequest, CardDetails, CardIssuer, CardLimits, IssuerCardTx, KycPayload } from '../types';
 import { headerValue, hashInt, hmacHex, httpJson, luhnCheckDigit, makeId, requireEnv, safeEqualStr, sha256Hex, type EnvBag } from '../util';
 
@@ -152,6 +153,7 @@ export class StablecoinCardIssuer implements CardIssuer {
 }
 
 export function createCardIssuer(env: EnvBag, paper: boolean, issuer: string): CardIssuer {
-  if (!paper && issuer === 'stablecard') return new StablecoinCardIssuer(env);
-  return new MockCardIssuer();
+  if (paper) return new MockCardIssuer();
+  if (issuer === 'stablecard') return new StablecoinCardIssuer(env);
+  return new DisabledCardIssuer();
 }

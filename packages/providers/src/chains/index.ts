@@ -11,6 +11,7 @@ export * from './evm';
 export * from './mock';
 export * from './solana';
 export * from './tron';
+export * from './wallet';
 
 /** One watcher per network in CHAINS. Paper mode: in-memory MockChainWatcher everywhere. */
 export function createChainWatchers(env: EnvBag, paper: boolean): Record<NetworkId, ChainWatcher> {

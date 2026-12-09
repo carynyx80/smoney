@@ -18,7 +18,8 @@
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "sh -c 'if [ -d ../../prisma/migrations ]; then prisma migrate deploy; else prisma db push --skip-generate; fi'",
     "seed": "tsx ../../prisma/seed.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "mode-guard": "tsx ../../prisma/mode-guard.ts"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",

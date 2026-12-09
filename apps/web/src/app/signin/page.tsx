@@ -6,7 +6,7 @@ import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
 import { InlineError } from '@/components/app/primitives';
 import { demoLogin, safeNext } from '@/components/app/session';
-import { isPaperBuild } from '@/lib/hooks';
+import { isPaperBuild, useConfig } from '@/lib/hooks';
 
 export default function SignInPage() {
   const router = useRouter();
@@ -15,12 +15,17 @@ export default function SignInPage() {
   const [showHandle, setShowHandle] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const paper = isPaperBuild();
+  const cfg = useConfig();
+  const features = cfg.data?.features;
+  // Until /v1/config answers, fall back to the build flag; after that the API decides.
+  const paper = features ? features.demoLogin : isPaperBuild();
+  const platforms = features ? LOGIN_PLATFORMS.filter((p) => features.signIn.includes(p)) : isPaperBuild() ? LOGIN_PLATFORMS : [];
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     setNext(safeNext(p.get('next') ?? p.get('redirect')));
-    if (p.get('error')) setErr(p.get('error') === 'access_denied' ? 'Sign-in was cancelled.' : "We couldn't sign you in. Please try again.");
+    const e = p.get('error');
+    if (e) setErr(e === 'access_denied' ? 'Sign-in was cancelled.' : e.endsWith('_unavailable') ? `Sign-in with ${PLATFORM_LABEL[e.replace(/_unavailable$/, '') as keyof typeof PLATFORM_LABEL] ?? 'that platform'} is not available yet.` : "We couldn't sign you in. Please try again.");
   }, []);
 
   const demo = async (e?: React.FormEvent) => {
@@ -42,7 +47,11 @@ export default function SignInPage() {
         <h1 className="text-[32px] font-semibold tracking-tight">Sign in to Smoney</h1>
         <p className="mt-2 text-[var(--muted)]">Use the account people already know you by. No passwords.</p>
         <div className="mt-8 flex flex-col gap-3">
-          {LOGIN_PLATFORMS.map((p) => (
+          {cfg.loading && !features && !isPaperBuild() && <div className="h-14 animate-pulse rounded-2xl bg-[var(--surface-2)]" />}
+          {features && platforms.length === 0 && !paper && (
+            <p className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-5 text-[15px] text-[var(--muted)]">Sign-in opens very soon. Check back shortly.</p>
+          )}
+          {platforms.map((p) => (
             <a key={p} href={oauthStartUrl(p, next)} className="btn btn-ghost btn-lg !h-14 !justify-start !gap-4 !rounded-2xl !px-5 text-[16px]">
               <PlatformIcon platform={p} size={22} />
               <span className="flex-1 text-left">Continue with {PLATFORM_LABEL[p]}</span>

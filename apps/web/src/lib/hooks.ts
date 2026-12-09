@@ -191,7 +191,33 @@ export interface Me {
   kyc?: { level?: string; status?: string | null } | string | null;
   tier?: any;
   paperMode: boolean;
+  features?: Features;
   devOtp?: string | null;
+}
+
+/** What the API has switched on (paper mode: everything; mainnet: only configured providers). */
+export interface Features {
+  networks: string[];
+  tokens: Record<string, string[]>;
+  deposits: boolean;
+  withdrawals: boolean;
+  onramp: boolean;
+  cashout: boolean;
+  card: boolean;
+  kyc: boolean;
+  phone: boolean;
+  buyback: boolean;
+  signIn: string[];
+  demoLogin: boolean;
+}
+export interface AppConfig {
+  mode: 'paper' | 'mainnet';
+  paperMode: boolean;
+  features: Features & { withdrawal?: { available: boolean; fee: string; min: string; dailyLimit: string; fullKycAbove: string; networks: { network: string; name: string; tokens: string[] }[] } };
+}
+/** Public config (no sign-in needed). */
+export function useConfig() {
+  return useApi<AppConfig>('/v1/config', { dedupeMs: 60_000, revalidateOnFocus: false });
 }
 
 export function useMe() {

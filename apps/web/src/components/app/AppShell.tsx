@@ -30,7 +30,8 @@ export const NAV: NavItem[] = [
   { href: '/app/settings', label: 'Settings', icon: IconSettings },
   { href: '/admin', label: 'Admin', icon: IconShield, admin: true },
 ];
-const BOTTOM = ['/app', '/app/send', '/app/card', '/app/activity'];
+const BOTTOM_ALL = ['/app', '/app/send', '/app/card', '/app/activity'];
+const BOTTOM_NO_CARD = ['/app', '/app/send', '/app/add', '/app/activity'];
 
 function isActive(path: string, href: string) {
   if (href === '/app') return path === '/app';
@@ -100,7 +101,9 @@ function ShellInner({ children }: { children: ReactNode }) {
     });
   };
 
-  const nav = NAV.filter((n) => !n.admin || isStaff(me));
+  const cardOn = me.features ? me.features.card : true;
+  const nav = NAV.filter((n) => (!n.admin || isStaff(me)) && (n.href !== '/app/card' || cardOn));
+  const BOTTOM = cardOn ? BOTTOM_ALL : BOTTOM_NO_CARD;
   const current = nav.slice().sort((a, b) => b.href.length - a.href.length).find((n) => isActive(path, n.href));
   const title = current?.label ?? 'Smoney';
   const isRoot = path === '/app';

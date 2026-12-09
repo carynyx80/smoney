@@ -91,6 +91,8 @@ export async function getActivity(userId: string, opts: { filter?: ActivityFilte
   if (want('cash_out')) {
     const payouts = await prisma.offRampPayout.findMany({ where: { userId, createdAt }, orderBy: { createdAt: 'desc' }, take, include: { beneficiary: { select: { bankName: true, last4: true } } } });
     for (const p of payouts) items.push({ _t: p.createdAt, id: p.id, kind: 'cash_out', title: `Cash out to ${p.beneficiary?.bankName ?? 'bank'}`, subtitle: `${p.receiveAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${p.receiveCurrency}${p.beneficiary ? ` · ••${p.beneficiary.last4}` : ''}`, amount: signed(p.amountUsdc, '-'), status: PAYOUT_STATUS[p.status] ?? 'pending', createdAt: p.createdAt.toISOString(), receiptUrl: receipt(p.id) });
+    const wds = await prisma.chainWithdrawal.findMany({ where: { userId, createdAt }, orderBy: { createdAt: 'desc' }, take });
+    for (const w of wds) items.push({ _t: w.createdAt, id: w.id, kind: 'cash_out', title: `Sent to wallet ${w.toAddress.slice(0, 6)}…${w.toAddress.slice(-4)}`, subtitle: `${w.token} on ${w.network.charAt(0).toUpperCase()}${w.network.slice(1)}`, amount: signed(w.amount, '-'), status: w.status === 'SENT' ? 'completed' : w.status === 'FAILED' ? 'refunded' : 'pending', createdAt: w.createdAt.toISOString() });
   }
 
   const q = opts.q?.trim().toLowerCase();

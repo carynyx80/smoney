@@ -1,6 +1,7 @@
 import { getChain, type NetworkId } from '@smoney/shared';
 import type { DepositAddressProvider } from '../types';
 import { base58CheckEncode, base58Encode, envStr, requireEnv, sha256Bytes, type EnvBag } from '../util';
+import { depositAccount } from './wallet';
 
 /**
  * Paper-mode deposit addresses: deterministic per (userIndex, network), derived with sha256.
@@ -27,19 +28,10 @@ export class MockDepositAddressProvider implements DepositAddressProvider {
 }
 
 /**
- * Production deposit addresses from an HD master seed (BIP-32/44) or a KMS-held key.
- *
- * Derivation paths (one address per user per network, userIndex = User.depositIndex):
- *   EVM (elysium, hyperliquid, ethereum, base, bnb): m/44'/60'/0'/0/{userIndex}   -> same address on every EVM chain
- *   Tron:                                            m/44'/195'/0'/0/{userIndex}  -> base58check(0x41 || keccak(pubkey)[12:])
- *   Solana:                                          m/44'/501'/{userIndex}'/0'   (SLIP-0010 ed25519)
- *
- * Rules: HD_MASTER_SEED (hex/BIP-39 seed) lives only in the environment or, preferably, KMS_KEY_REF
- * points at a KMS/HSM that derives and signs remotely. The seed and private keys are never logged,
- * never returned from any API and never stored in the database; only the public address is stored
- * (DepositAddress table). Derivation needs a secp256k1/ed25519 library (e.g. @scure/bip32 +
- * @noble/curves + @noble/hashes), which is not bundled in this build, so `getAddress` throws a
- * clear error instead of producing an address it cannot spend from.
+ * Production deposit addresses from HD_MASTER_SEED (BIP-32/44), EVM networks only.
+ *   EVM (elysium, hyperliquid, ethereum, base, bnb): m/44'/60'/0'/0/{userIndex} -> same address on every EVM chain
+ * Only the public address is returned and stored (DepositAddress table). Solana and Tron are not
+ * offered on mainnet in this build (see liveNetworks()).
  */
 export class HdDepositAddressProvider implements DepositAddressProvider {
   readonly name = 'hd-deposit-addresses';
@@ -54,11 +46,10 @@ export class HdDepositAddressProvider implements DepositAddressProvider {
   }
 
   async getAddress(userIndex: number, network: NetworkId): Promise<string> {
-    if (!envStr(this.env, 'HD_MASTER_SEED') && !envStr(this.env, 'KMS_KEY_REF')) {
-      requireEnv(this.env, 'HD deposit addresses', ['HD_MASTER_SEED or KMS_KEY_REF']);
-    }
-    throw new Error(
-      `HD derivation for ${network} (${HdDepositAddressProvider.path(userIndex, network)}) needs a key-derivation library or KMS adapter; none is wired in this build.`,
-    );
+    const chain = getChain(network);
+    if (!chain) throw new Error(`Unknown network ${network}`);
+    if (chain.kind !== 'evm') throw new Error(`${chain.name} deposits are not available on mainnet yet.`);
+    if (!envStr(this.env, 'HD_MASTER_SEED')) requireEnv(this.env, 'HD deposit addresses', ['HD_MASTER_SEED']);
+    return depositAccount(this.env, userIndex).address;
   }
 }

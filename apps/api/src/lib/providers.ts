@@ -2,4 +2,6 @@ import { createProviders } from '@smoney/providers';
 import { env } from '../env';
 
 /** Single provider registry for the API process. PAPER_MODE forces every adapter to its mock. */
-export const providers = createProviders({ ...process.env, ...env });
+/** The env bag adapters read (process env + parsed API env). */
+export const providerEnv: Record<string, unknown> = { ...process.env, ...env };
+export const providers = createProviders(providerEnv as Parameters<typeof createProviders>[0]);

@@ -1,3 +1,4 @@
+import { DisabledKyc } from '../disabled';
 import type { KycLevel, KycPayload, KycProvider } from '../types';
 import { envStr, headerValue, hmacHex, httpJson, makeId, requireEnv, safeEqualStr, sha256Hex, verifyTimestampedHmac, type EnvBag } from '../util';
 
@@ -115,5 +116,5 @@ export function createKyc(env: EnvBag, paper: boolean, provider: string): KycPro
   if (paper) return new MockKyc();
   if (provider === 'sumsub') return new SumsubKyc(env);
   if (provider === 'persona') return new PersonaKyc(env);
-  return new MockKyc();
+  return new DisabledKyc();
 }

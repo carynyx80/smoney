@@ -26,6 +26,19 @@ function deviceWallet(): 'apple' | 'google' | null {
 
 export default function CardPage() {
   const { me } = useShell();
+  if (me.features && !me.features.card) {
+    return (
+      <div className="mx-auto max-w-[640px]">
+        <PageHeader title="Card" subtitle="Spend your balance anywhere cards are accepted." />
+        <Card><EmptyState title="Smoney Card is coming soon" body="Cards are not available yet. We will let you know when you can get one." /></Card>
+      </div>
+    );
+  }
+  return <CardPageInner />;
+}
+
+function CardPageInner() {
+  const { me } = useShell();
   const q = useApi<any>('/v1/card');
   const [kycOpen, setKycOpen] = useState(false);
   const [issuing, setIssuing] = useState(false);

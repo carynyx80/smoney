@@ -12,14 +12,17 @@ import { mutate, useApi, useDebounced } from '@/lib/hooks';
 import { asList, parseAmount, relTime, shortAddr, toAmountString, usd } from '@/lib/format';
 
 export default function AddMoneyPage() {
-  const [tab, setTab] = useState<'fiat' | 'crypto'>('fiat');
-  useEffect(() => { if (new URLSearchParams(window.location.search).get('tab') === 'crypto') setTab('crypto'); }, []);
+  const { me } = useShell();
+  const fiatOn = me.features ? me.features.onramp : true;
+  const [tab, setTab] = useState<'fiat' | 'crypto'>(fiatOn ? 'fiat' : 'crypto');
+  useEffect(() => { if (!fiatOn || new URLSearchParams(window.location.search).get('tab') === 'crypto') setTab('crypto'); }, [fiatOn]);
+  const subtitle = fiatOn ? 'Top up from a bank, a card, or USDC / USDT.' : 'Send USDC to your own Smoney address. It shows up in your balance after a few confirmations.';
   return (
     <div className="mx-auto max-w-[720px]">
-      <PageHeader title="Add money" subtitle="Top up from a bank, a card, or USDC / USDT." />
-      <MobileSubtitle>Top up from a bank, a card, or USDC / USDT.</MobileSubtitle>
-      <Tabs value={tab} onChange={setTab} className="mb-6" items={[{ value: 'fiat', label: 'From a bank or card' }, { value: 'crypto', label: 'From crypto' }]} />
-      {tab === 'fiat' ? <FromFiat /> : <FromCrypto />}
+      <PageHeader title="Add money" subtitle={subtitle} />
+      <MobileSubtitle>{subtitle}</MobileSubtitle>
+      {fiatOn && <Tabs value={tab} onChange={setTab} className="mb-6" items={[{ value: 'fiat', label: 'From a bank or card' }, { value: 'crypto', label: 'From crypto' }]} />}
+      {tab === 'fiat' && fiatOn ? <FromFiat /> : <FromCrypto />}
     </div>
   );
 }
@@ -145,7 +148,9 @@ function FromCrypto() {
     <div className="flex flex-col gap-6">
       {q.loading && <Card><Skeleton className="mb-4 h-10" /><Skeleton className="mx-auto h-48 w-48" /></Card>}
       {q.error && !q.loading && <Card><ErrorState error={q.error} onRetry={q.reload} /></Card>}
-      {!q.loading && !q.error && addresses.length === 0 && <Card><EmptyState title="No deposit addresses yet" body="Try again in a moment." action={<button className="btn btn-ghost" onClick={q.reload}>Retry</button>} /></Card>}
+      {!q.loading && !q.error && addresses.length === 0 && (me.features && !me.features.deposits
+        ? <Card><EmptyState title="Deposits open soon" body="Crypto deposits are not switched on yet. Check back shortly." /></Card>
+        : <Card><EmptyState title="No deposit addresses yet" body="Try again in a moment." action={<button className="btn btn-ghost" onClick={q.reload}>Retry</button>} /></Card>)}
       {sel && (
         <>
           <div>

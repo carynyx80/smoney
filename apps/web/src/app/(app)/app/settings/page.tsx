@@ -13,6 +13,7 @@ import { asList, compact, relTime } from '@/lib/format';
 import { resetRealtimeToken } from '@/lib/realtime';
 
 export default function SettingsPage() {
+  const { me } = useShell();
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-6">
       <PageHeader title="Settings" />
@@ -20,7 +21,7 @@ export default function SettingsPage() {
       <Profile />
       <PaymentAddress />
       <LinkedAccounts />
-      <WhatsApp />
+      {(!me.features || me.features.phone) && <WhatsApp />}
       <Preferences />
       <Kyc />
       <Sessions />
@@ -141,7 +142,7 @@ function LinkedAccounts() {
         ))}
       </ul>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {LINKABLE_PLATFORMS.filter((p) => !linked.has(p)).map((p) => (
+        {LINKABLE_PLATFORMS.filter((p) => !linked.has(p) && (!me.features || me.features.signIn.includes(p))).map((p) => (
           <button key={p} type="button" className="btn btn-ghost !h-11 !gap-2 !px-3 text-[13px]" disabled={busy === p} onClick={() => link(p)}>
             <PlatformIcon platform={p} size={16} /> Link {PLATFORM_LABEL[p]}
           </button>

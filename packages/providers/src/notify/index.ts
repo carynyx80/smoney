@@ -1,3 +1,4 @@
+import { DisabledOtpSender } from '../disabled';
 import type { Platform } from '@smoney/shared';
 import type { EmailSender, OtpSender, PushSender, SocialNotifier } from '../types';
 import { httpJson, maskPhone, requireEnv, sha256Hex, type EnvBag } from '../util';
@@ -76,6 +77,7 @@ export class MockSocialNotifier implements SocialNotifier {
 }
 
 export function createOtp(env: EnvBag, paper: boolean, provider: string): OtpSender {
-  if (!paper && provider === 'twilio') return new TwilioOtpSender(env);
-  return new MockOtpSender(defaultLog, paper);
+  if (paper) return new MockOtpSender(defaultLog, paper);
+  if (provider === 'twilio') return new TwilioOtpSender(env);
+  return new DisabledOtpSender();
 }

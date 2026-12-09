@@ -2,7 +2,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AmountString, NetworkSchema, TokenSchema } from '@smoney/shared';
-import { requireUser } from '../../lib/auth';
+import { requireSession, requireUser } from '../../lib/auth';
 import { RATE_LIMITS } from '../../lib/http';
 import { withIdempotency } from '../../lib/idempotency';
 import { amountToMicro, headersOf, modeOf, parse, rawBodyOf, requirePaper, userOf } from '../../services/rails/common';
@@ -12,6 +12,7 @@ import {
   createBeneficiary, createCashoutQuote, createPayout, deleteBeneficiary, listBanks, listBeneficiaries, listCashoutCountries, listPayouts, requiredFields,
 } from '../../services/rails/offramp';
 import { providers } from '../../lib/providers';
+import { createWithdrawal, listWithdrawals, withdrawalConfig } from '../../services/rails/withdrawals';
 import { AppError } from '../../lib/errors';
 
 const Country = z.string().trim().length(2).transform((s) => s.toUpperCase());
@@ -119,4 +120,13 @@ export async function registerMoneyRoutes(app: FastifyInstance) {
   });
 
   app.get('/v1/cashout/payouts', { preHandler: requireUser }, async (req) => ({ items: await listPayouts(userOf(req).id) }));
+
+  // ---------------- withdrawals to an outside wallet (signed-in users only, never API keys)
+  app.get('/v1/withdrawals/config', { preHandler: requireUser }, async () => withdrawalConfig());
+  app.get('/v1/withdrawals', { preHandler: requireUser }, async (req) => ({ items: await listWithdrawals(userOf(req).id) }));
+  app.post('/v1/withdrawals', { preHandler: requireSession, config: { rateLimit: RATE_LIMITS.cashout } }, async (req, reply) => {
+    const b = parse(z.object({ network: NetworkSchema, token: TokenSchema.default('USDC'), address: z.string().trim().min(10).max(100), amount: AmountString }), req.body);
+    const u = userOf(req);
+    return withIdempotency(req, reply, 'withdrawal.create', () => createWithdrawal(u.id, { network: b.network, token: b.token, address: b.address, amount: amountToMicro(b.amount) }, req.log), 201);
+  });
 }

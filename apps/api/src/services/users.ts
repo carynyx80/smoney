@@ -216,5 +216,6 @@ export async function getMe(userId: string) {
     kyc: { level: user.kycLevel, status: kycCase?.status ?? null, updatedAt: kycCase?.updatedAt.toISOString() ?? null },
     tier: tierInfo(user.tier, user.kycLevel),
     paperMode: env.PAPER_MODE,
+    features: (await import('../lib/providers')).providers.features,
   };
 }

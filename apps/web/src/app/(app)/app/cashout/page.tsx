@@ -6,9 +6,10 @@ import { SlideToSend } from '@/components/ui/SlideToSend';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';
 import { KycForm } from '@/components/app/KycForm';
+import { WalletWithdraw } from '@/components/app/WalletWithdraw';
 import { ConfirmSheet } from '@/components/app/Sheet';
 import { flag, countryName } from '@/components/app/countries';
-import { Card, EmptyState, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, SkeletonRows, StatusChip, TextField, useToast, cx } from '@/components/app/primitives';
+import { Card, EmptyState, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, SkeletonRows, StatusChip, Tabs, TextField, useToast, cx } from '@/components/app/primitives';
 import { IconBack, IconBank, IconCheck, IconChevron, IconPlus, IconRefresh, IconSearch, IconTrash } from '@/components/app/icons';
 import { api, ApiError } from '@/lib/api';
 import { kycLevel, mutate, useApi, useCountdown } from '@/lib/hooks';
@@ -23,6 +24,26 @@ function beneLine(b: Bene) {
 }
 
 export default function CashOutPage() {
+  const { me } = useShell();
+  const bankOn = me.features ? me.features.cashout : true;
+  const walletOn = me.features ? me.features.withdrawals : true;
+  const [tab, setTab] = useState<'bank' | 'wallet'>(bankOn ? 'bank' : 'wallet');
+  const showTabs = bankOn && walletOn;
+  if (!bankOn || tab === 'wallet') {
+    const sub = 'Send USDC to your own wallet on Elysium or Hyperliquid.';
+    return (
+      <div className="mx-auto max-w-[640px]">
+        <PageHeader title="Cash out" subtitle={sub} />
+        <MobileSubtitle>{sub}</MobileSubtitle>
+        {showTabs && <Tabs value={tab} onChange={setTab} className="mb-6" items={[{ value: 'bank', label: 'To a bank' }, { value: 'wallet', label: 'To a wallet' }]} />}
+        <WalletWithdraw />
+      </div>
+    );
+  }
+  return <BankCashOut tabs={showTabs ? <Tabs value={tab} onChange={setTab} className="mb-6" items={[{ value: 'bank', label: 'To a bank' }, { value: 'wallet', label: 'To a wallet' }]} /> : null} />;
+}
+
+function BankCashOut({ tabs }: { tabs: React.ReactNode }) {
   const { me } = useShell();
   const toast = useToast();
   const [step, setStep] = useState<Step>('start');
@@ -91,6 +112,7 @@ export default function CashOutPage() {
     <div className="mx-auto max-w-[640px]">
       <PageHeader title="Cash out" subtitle="Send your balance to a bank or mobile money account." />
       <MobileSubtitle>Send your balance to a bank or mobile money account.</MobileSubtitle>
+      {tabs}
       {step !== 'start' && step !== 'done' && <button type="button" onClick={back} className="mb-4 flex items-center gap-1 text-sm text-[var(--muted)] hover:text-white"><IconBack size={16} /> Back</button>}
 
       {step === 'start' && <StartStep onPick={(b) => { setBene(b); setBank(null); setStep('amount'); }} onNew={() => setStep('country')} />}

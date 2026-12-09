@@ -133,13 +133,23 @@ describe('createProviders', () => {
     await expect(p.kyc.startCase('u1')).rejects.toBeInstanceOf(ProviderDisabledError);
   });
 
-  it('selects real adapters outside paper mode and fails clearly when keys are missing', async () => {
-    const p = createProviders({ PAPER_MODE: false, ONRAMP_PROVIDER: 'stripe', OFFRAMP_PROVIDER: 'yellowcard', CARD_ISSUER: 'stablecard', KYC_PROVIDER: 'persona', OTP_PROVIDER: 'twilio', STRIPE_SECRET_KEY: '' });
+  it('selects real adapters outside paper mode and never falls back to a mock', async () => {
+    const p = createProviders({ PAPER_MODE: false, ONRAMP_PROVIDER: 'stripe', OFFRAMP_PROVIDER: 'yellowcard', CARD_ISSUER: 'stablecard', KYC_PROVIDER: 'persona', OTP_PROVIDER: 'twilio', STRIPE_SECRET_KEY: 'sk_x', YELLOWCARD_API_KEY: 'yc_x' });
     expect(p.onramp.list()[0]!.name).toBe('stripe');
     expect(p.offramp.list()[0]!.name).toBe('yellowcard');
     expect(p.card.name).toBe('stablecard');
     expect(p.card.network).toBe('mastercard');
     await expect(p.kyc.startCase('u1')).rejects.toThrow(/not configured/);
-    await expect(p.onramp.getQuote(1_000_000n, 'USD', 'card', 'US')).rejects.toThrow(/STRIPE_SECRET_KEY/);
+  });
+
+  it('mainnet with no keys: nothing is mocked, everything is off', async () => {
+    const p = createProviders({ PAPER_MODE: false });
+    expect(p.onramp.list()).toHaveLength(0);
+    expect(p.offramp.list()).toHaveLength(0);
+    for (const h of p.health()) expect(h.name).not.toMatch(/mock/);
+    expect(p.card.name).toBe('card-disabled');
+    await expect(p.card.createCardholder({} as never)).rejects.toMatchObject({ code: 'feature_unavailable' });
+    await expect(p.kyc.startCase('u1')).rejects.toMatchObject({ code: 'feature_unavailable' });
+    expect(p.features).toMatchObject({ deposits: false, withdrawals: false, onramp: false, cashout: false, card: false, kyc: false, phone: false, buyback: false, signIn: [], demoLogin: false });
   });
 });

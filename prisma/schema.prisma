@@ -46,6 +46,7 @@ enum LedgerAccountType {
   OFFRAMP_CLEARING
   CARD_FUNDING
   CHAIN_DEPOSITS
+  CHAIN_WITHDRAWALS
 }
 enum LedgerMode {
   LIVE
@@ -89,6 +90,13 @@ enum DepositStatus {
   SWEPT
   FAILED
 }
+enum WithdrawalStatus {
+  PENDING
+  BROADCAST
+  SENT
+  FAILED
+}
+
 enum RecoveryStatus {
   OPEN
   INVESTIGATING
@@ -175,6 +183,7 @@ model User {
   escrowsClaimed   Escrow[]   @relation("escrowClaimer")
   depositAddresses DepositAddress[]
   deposits         Deposit[]
+  withdrawals      ChainWithdrawal[]
   recoveries       DepositRecovery[]
   onRampOrders     OnRampOrder[]
   payouts          OffRampPayout[]
@@ -433,6 +442,37 @@ model Deposit {
   updatedAt     DateTime      @updatedAt
   @@unique([network, txHash, address])
   @@index([status])
+}
+
+/// Send USDC/USDT from a Smoney balance to an outside wallet (mainnet). Paid from the hot wallet by the worker.
+model ChainWithdrawal {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  network     String
+  token       String
+  toAddress   String
+  /// micro units debited from the balance, fee included
+  amount      BigInt
+  fee         BigInt           @default(0)
+  status      WithdrawalStatus @default(PENDING)
+  txHash      String?
+  /// signed raw transaction, stored before broadcast so a crash can rebroadcast the same tx instead of paying twice
+  signedTx    String?
+  failureReason String?
+  ledgerTxId  String?
+  attempts    Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  @@index([status])
+  @@index([userId, createdAt])
+}
+
+/// Small key/value store for system state (e.g. which mode the database was initialised in).
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 model DepositRecovery {

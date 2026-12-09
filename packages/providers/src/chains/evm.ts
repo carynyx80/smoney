@@ -1,6 +1,9 @@
-import { getChain, type NetworkId, type TokenId } from '@smoney/shared';
-import type { ChainWatcher, ObservedDeposit } from '../types';
+import { CHAINS, getChain, usdtToUsdc, type NetworkId, type TokenId } from '@smoney/shared';
+import type { ChainWatcher, GasStation, ObservedDeposit, SwapProvider } from '../types';
 import { envStr, httpJson, requireEnv, scaleDecimals, type EnvBag } from '../util';
+import {
+  depositAccount, erc20Balance, erc20TransferGasCost, hasMasterSeed, hotWallet, publicClient, sendErc20, sendNative, sweepDestination, toRawUnits,
+} from './wallet';
 
 /** keccak256("Transfer(address,address,uint256)") */
 export const ERC20_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
@@ -45,8 +48,8 @@ export class JsonRpc {
 /**
  * ERC-20 deposit watcher over JSON-RPC (`eth_getLogs` for Transfer events to watched addresses).
  * Shared by elysium, hyperliquid (HyperEVM), ethereum, base and bnb. Cursor = last scanned block.
- * Amounts are normalised to 6-decimal micro units. Sweeps need a signer (HD/KMS) and are not
- * implemented here: `sweep()` throws until a signer is wired in (see DepositAddressProvider docs).
+ * Amounts are normalised to 6-decimal micro units. Sweeps are signed with the deposit address key
+ * derived from HD_MASTER_SEED (see wallet.ts).
  */
 export class EvmChainWatcher implements ChainWatcher {
   readonly mode = 'live' as const;
@@ -106,19 +109,83 @@ export class EvmChainWatcher implements ChainWatcher {
     return Number(BigInt(head)) - Number(BigInt(receipt.blockNumber)) + 1;
   }
 
-  async sweep(_fromAddress: string, _token: TokenId, _amount: bigint): Promise<{ txHash: string }> {
-    requireEnv(this.env, `${this.network} sweeper`, [`COMPANY_WALLET_${this.network.toUpperCase()}`]);
-    throw new Error(`${this.network} sweep needs a transaction signer (HD_MASTER_SEED/KMS_KEY_REF + an EVM signing library). Not wired in this build.`);
+  /**
+   * Move `amount` (micro units) of `token` from a user deposit address to the sweep destination.
+   * The deposit key is re-derived from its index and checked against the stored address first.
+   * If the address already holds less (an earlier attempt went through), whatever is left is sent;
+   * if it holds nothing the sweep is reported done.
+   */
+  async sweep(fromAddress: string, token: TokenId, amount: bigint, opts: { derivationIndex?: number } = {}): Promise<{ txHash: string }> {
+    const c = tokenContract(this.env, this.network, token);
+    if (!c) throw new Error(`${token} is not configured on ${this.network}`);
+    if (opts.derivationIndex == null) throw new Error('sweep needs the deposit address derivation index');
+    const acct = depositAccount(this.env, opts.derivationIndex);
+    if (acct.address.toLowerCase() !== fromAddress.toLowerCase()) throw new Error(`deposit address ${fromAddress} does not match derivation index ${opts.derivationIndex}`);
+    const dest = sweepDestination(this.env, this.network);
+    const want = toRawUnits(amount, c.decimals);
+    const have = await erc20Balance(this.env, this.network, c, acct.address);
+    const send = have < want ? have : want;
+    if (send === 0n) return { txHash: 'empty' };
+    return sendErc20(this.env, this.network, acct, c, dest, send);
   }
 
-  /** eth_call balanceOf(COMPANY_WALLET_<NETWORK>) on the token contract. */
+  /** Company stablecoin holdings on this network: hot wallet + COMPANY_WALLET_<NETWORK> (if different). Micro units. */
   async getCompanyBalance(token: TokenId): Promise<bigint> {
-    const walletKey = `COMPANY_WALLET_${this.network.toUpperCase()}`;
-    const wallet = requireEnv(this.env, `${this.network} company balance`, [walletKey])[walletKey];
     const c = tokenContract(this.env, this.network, token);
     if (!c) return 0n;
-    return scaleDecimals(await erc20BalanceOf(this.rpc(), c.address, wallet), c.decimals, 6);
+    const owners = new Set<string>();
+    if (hasMasterSeed(this.env) || envStr(this.env, 'HOT_WALLET_PRIVATE_KEY')) owners.add(hotWallet(this.env).address.toLowerCase());
+    const cold = envStr(this.env, `COMPANY_WALLET_${this.network.toUpperCase()}`);
+    if (cold) owners.add(cold.toLowerCase());
+    if (!owners.size) requireEnv(this.env, `${this.network} company balance`, ['HD_MASTER_SEED or COMPANY_WALLET_' + this.network.toUpperCase()]);
+    let sum = 0n;
+    for (const o of owners) sum += await erc20Balance(this.env, this.network, c, o);
+    return scaleDecimals(sum, c.decimals, 6);
   }
+}
+
+/** Live gas station: tops a deposit address up with native coin from the hot wallet before a sweep. */
+export class EvmGasStation implements GasStation {
+  readonly name = 'evm-gas';
+  readonly mode = 'live' as const;
+  constructor(private readonly env: EnvBag) {}
+  async topUp(network: NetworkId, address: string, token: TokenId = 'USDC', amount = 1n): Promise<{ txHash: string | null }> {
+    const c = tokenContract(this.env, network, token);
+    if (!c) throw new Error(`${token} is not configured on ${network}`);
+    const need = await erc20TransferGasCost(this.env, network, c, address, sweepDestination(this.env, network), toRawUnits(amount, c.decimals));
+    const pc = await publicClient(this.env, network);
+    const have = await pc.getBalance({ address: address as `0x${string}` });
+    if (have >= need) return { txHash: null };
+    return sendNative(this.env, network, hotWallet(this.env), address, need * 2n - have);
+  }
+}
+
+/**
+ * Live USDT handling: USDT is kept as USDT in the treasury and the user is credited USDC 1:1 minus the
+ * 0.1% spread (fees.ts). No on-chain swap happens, so there is no tx hash.
+ */
+export class TreasurySwapProvider implements SwapProvider {
+  readonly name = 'treasury-swap';
+  readonly mode = 'live' as const;
+  async swapUsdtToUsdc(amount: bigint, _network: NetworkId): Promise<{ usdcOut: bigint; txHash: string }> {
+    return { usdcOut: usdtToUsdc(amount), txHash: 'treasury' };
+  }
+}
+
+/** Tokens with a configured contract on `network` (mainnet). */
+export function liveTokens(env: EnvBag, network: NetworkId): TokenId[] {
+  const chain = getChain(network);
+  if (!chain) return [];
+  return chain.tokens.filter((t) => tokenContract(env, network, t));
+}
+
+/**
+ * Networks offered on mainnet: EVM networks with an RPC URL and at least one stablecoin contract.
+ * LIVE_NETWORKS (comma list, e.g. "elysium,hyperliquid") narrows it further.
+ */
+export function liveNetworks(env: EnvBag): NetworkId[] {
+  const only = envStr(env, 'LIVE_NETWORKS')?.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return CHAINS.filter((c) => c.kind === 'evm' && envStr(env, c.rpcEnv) && liveTokens(env, c.id).length > 0 && (!only || only.includes(c.id))).map((c) => c.id);
 }
 
 /** balanceOf(address) selector 0x70a08231 */

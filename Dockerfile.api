@@ -20,6 +20,6 @@ ENV NODE_ENV=production
 ENV PORT=4000
 EXPOSE 4000
 
-# On every start: apply pending migrations, optionally seed the paper-mode demo, then serve.
-# Set SEED_ON_START=true for the public paper-mode demo (seed must be safe to re-run).
-CMD ["sh", "-c", "pnpm --filter @smoney/db migrate:deploy && if [ \"$SEED_ON_START\" = \"true\" ]; then pnpm --filter @smoney/db seed || echo 'seed skipped'; fi && cd apps/api && exec node --import tsx src/index.ts"]
+# On every start: apply pending migrations, check the database belongs to this mode (prisma/mode-guard.ts),
+# optionally seed the paper-mode demo, then serve. SEED_ON_START only works in paper mode.
+CMD ["sh", "-c", "pnpm --filter @smoney/db migrate:deploy && pnpm --filter @smoney/db mode-guard && if [ \"$SEED_ON_START\" = \"true\" ] && [ \"$PAPER_MODE\" != \"false\" ]; then pnpm --filter @smoney/db seed || echo 'seed skipped'; fi && cd apps/api && exec node --import tsx src/index.ts"]

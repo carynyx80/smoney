@@ -42,6 +42,9 @@ export async function authRoutes(app: FastifyInstance) {
     const q = parse(z.object({ redirect: z.string().max(500).optional(), link: z.string().optional() }), request.query);
     const linking = q.link === '1' || q.link === 'true';
     if (linking && !request.user) throw new AppError(401, 'unauthorized', 'Sign in before linking another account.');
+    if (!(providers.features.signIn as string[]).includes(platform)) {
+      return reply.redirect(webUrl(`${linking ? '/app/settings' : '/signin'}?error=${encodeURIComponent(`${platform}_unavailable`)}`), 302);
+    }
     const state = randomToken(24);
     const codeVerifier = randomToken(48);
     await prisma.oAuthState.create({

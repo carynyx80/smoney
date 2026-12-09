@@ -21,7 +21,7 @@ const loadServices = (() => {
 })();
 
 async function importAll() {
-  const [escrow, webhooks, ledger, deposits, offramp, token, commerce, admin, audit] = await Promise.all([
+  const [escrow, webhooks, ledger, deposits, offramp, token, commerce, admin, audit, withdrawals] = await Promise.all([
     import('@smoney/api/services/escrow.ts'),
     import('@smoney/api/services/webhooks.ts'),
     import('@smoney/api/services/ledger.ts'),
@@ -31,6 +31,7 @@ async function importAll() {
     import('@smoney/api/services/rails/commerce.ts'),
     import('@smoney/api/services/rails/admin.ts'),
     import('@smoney/api/lib/audit.ts'),
+    import('@smoney/api/services/rails/withdrawals.ts'),
   ]);
   return {
     refundExpiredEscrows: (now?: Date) => escrow.refundExpiredEscrows(now),
@@ -40,6 +41,7 @@ async function importAll() {
     pollDeposits: deposits.pollDeposits,
     creditConfirmedDeposits: deposits.creditConfirmedDeposits,
     sweepDeposits: deposits.sweepDeposits,
+    processWithdrawals: withdrawals.processWithdrawals,
     syncPayouts: offramp.syncPayouts,
     runBuyback: token.runBuyback,
     distributeHolderRewards: token.distributeHolderRewards,
@@ -158,8 +160,25 @@ async function shutdown(signal: string, server: Server) {
   process.exit(0);
 }
 
+/** Wait until the API's mode guard has confirmed (or wiped) the database for this mode. Never run jobs on the wrong data. */
+async function waitForDbMode(): Promise<void> {
+  const { prisma, readDbMode, wantedMode } = await import('@smoney/db');
+  const want = wantedMode();
+  for (;;) {
+    try {
+      const have = await readDbMode(prisma);
+      if (have === want) return;
+      log.warn({ want, have }, 'database mode does not match PAPER_MODE yet; waiting for the API mode guard');
+    } catch (err) {
+      log.warn({ err }, 'could not read database mode; retrying');
+    }
+    await new Promise((r) => setTimeout(r, 15_000));
+  }
+}
+
 async function main() {
   const server = startHealth();
+  await waitForDbMode();
   process.on('SIGTERM', () => void shutdown('SIGTERM', server));
   process.on('SIGINT', () => void shutdown('SIGINT', server));
   process.on('unhandledRejection', (err) => log.error({ err }, 'unhandled rejection'));

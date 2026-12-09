@@ -20,7 +20,7 @@ export type Direction = 'DEBIT' | 'CREDIT';
 export interface EntryInput { accountId: string; amount: bigint; direction: Direction }
 export interface PostInput { type: string; mode?: LedgerMode; idempotencyKey?: string; metadata?: object; entries: EntryInput[] }
 
-export const NEGATIVE_ALLOWED: readonly LedgerAccountType[] = ['COMPANY_FLOAT', 'ONRAMP_CLEARING', 'OFFRAMP_CLEARING', 'CARD_FUNDING', 'CHAIN_DEPOSITS'];
+export const NEGATIVE_ALLOWED: readonly LedgerAccountType[] = ['COMPANY_FLOAT', 'ONRAMP_CLEARING', 'OFFRAMP_CLEARING', 'CARD_FUNDING', 'CHAIN_DEPOSITS', 'CHAIN_WITHDRAWALS'];
 
 /** Transaction-scoped Postgres advisory lock (released on commit/rollback). */
 export async function advisoryLock(tx: Tx, key: string): Promise<void> {

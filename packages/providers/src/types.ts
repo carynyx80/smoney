@@ -64,11 +64,14 @@ export interface ChainWatcher extends BaseProvider {
   poll(addresses: string[], cursor: string | null): Promise<{ deposits: ObservedDeposit[]; cursor: string }>;
   getConfirmations(txHash: string): Promise<number>;
   /** sweep balance from a user deposit address to the company wallet */
-  sweep(fromAddress: string, token: TokenId, amount: bigint): Promise<{ txHash: string }>;
+  sweep(fromAddress: string, token: TokenId, amount: bigint, opts?: { derivationIndex?: number }): Promise<{ txHash: string }>;
   getCompanyBalance(token: TokenId): Promise<bigint>;
 }
 export interface SwapProvider extends BaseProvider { swapUsdtToUsdc(amount: bigint, network: NetworkId): Promise<{ usdcOut: bigint; txHash: string }> }
-export interface GasStation extends BaseProvider { topUp(network: NetworkId, address: string): Promise<{ txHash: string }> }
+export interface GasStation extends BaseProvider {
+  /** Make sure `address` holds enough native coin to send one `token` transfer. txHash is null when no top-up was needed. */
+  topUp(network: NetworkId, address: string, token?: TokenId, amount?: bigint): Promise<{ txHash: string | null }>;
+}
 
 // ---------- KYC / Card ----------
 export type KycLevel = 'NONE' | 'BASIC' | 'FULL';

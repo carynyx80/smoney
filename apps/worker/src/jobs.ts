@@ -29,6 +29,7 @@ type Loader = () => Promise<{
   pollDeposits: (log?: Logger) => Promise<unknown>;
   creditConfirmedDeposits: (log?: Logger) => Promise<unknown>;
   sweepDeposits: (log?: Logger) => Promise<unknown>;
+  processWithdrawals: (log?: Logger) => Promise<unknown>;
   syncPayouts: (log?: Logger) => Promise<unknown>;
   runBuyback: (force?: boolean, log?: Logger) => Promise<unknown>;
   distributeHolderRewards: (opts?: { force?: boolean; log?: Logger }) => Promise<unknown>;
@@ -61,6 +62,11 @@ export function buildJobs(load: Loader): JobDef[] {
         const swept = await m.sweepDeposits(log);
         return { polled, credited, swept };
       },
+    },
+    {
+      // Sign, broadcast and confirm wallet withdrawals from the hot wallet.
+      name: 'withdrawals', everyMs: 20 * SECOND, runOnBoot: true,
+      run: async (log) => (await load()).processWithdrawals(log),
     },
     {
       name: 'payouts', everyMs: 30 * SECOND, runOnBoot: true,

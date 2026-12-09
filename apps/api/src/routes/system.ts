@@ -9,9 +9,21 @@ import { hasRedis, ioredis } from '../lib/redis';
 import { COOKIE } from '../lib/session';
 import { getUserBalance } from '../services/ledger';
 import { buildOpenApi } from './openapi';
+import { providers } from '../lib/providers';
+import { withdrawalConfig } from '../services/rails/withdrawals';
 
 export async function systemRoutes(app: FastifyInstance) {
-  app.get('/health', { config: { rateLimit: false } }, async () => ({ ok: true, service: 'smoney-api', paperMode: env.PAPER_MODE, time: new Date().toISOString() }));
+  app.get('/health', { config: { rateLimit: false } }, async () => ({ ok: true, service: 'smoney-api', paperMode: env.PAPER_MODE, mode: env.PAPER_MODE ? 'paper' : 'mainnet', time: new Date().toISOString() }));
+
+  /** Public: what is switched on, so the web app only shows what works. No secrets. */
+  app.get('/v1/config', async () => {
+    const f = providers.features;
+    return {
+      mode: env.PAPER_MODE ? 'paper' : 'mainnet',
+      paperMode: env.PAPER_MODE,
+      features: { ...f, withdrawal: withdrawalConfig() },
+    };
+  });
 
   app.get('/ready', { config: { rateLimit: false } }, async (_request, reply) => {
     const checks: Record<string, boolean> = {};

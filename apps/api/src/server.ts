@@ -122,6 +122,12 @@ export async function buildServer(opts: { logger?: FastifyServerOptions['logger'
       return reply.code(400).send(errorBody('validation_error', `${where}${first?.message ?? 'Invalid request'}`));
     }
     if (err instanceof AppError) return reply.code(err.status).send(errorBody(err.code, err.message));
+    const providerCode = (err as { code?: unknown }).code;
+    if (providerCode === 'feature_unavailable' || providerCode === 'no_provider_available' || providerCode === 'provider_not_configured' || providerCode === 'provider_disabled') {
+      request.log.warn({ code: providerCode, msg: err.message }, 'feature unavailable');
+      const message = providerCode === 'feature_unavailable' ? err.message : 'This is not available yet.';
+      return reply.code(503).send(errorBody('feature_unavailable', message));
+    }
     const anyErr = err as FastifyError & { statusCode?: number; code?: string };
     if (anyErr.statusCode === 429) return reply.code(429).send(errorBody('rate_limited', anyErr.message || 'Too many requests.'));
     if ((anyErr as FastifyError).validation) return reply.code(400).send(errorBody('validation_error', anyErr.message));

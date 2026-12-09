@@ -15,7 +15,8 @@
     "db:migrate": "pnpm --filter @smoney/db migrate:dev",
     "db:deploy": "pnpm --filter @smoney/db migrate:deploy",
     "db:seed": "pnpm --filter @smoney/db seed",
-    "secrets:scan": "node scripts/secret-scan.mjs"
+    "secrets:scan": "node scripts/secret-scan.mjs",
+    "wallet:new": "tsx packages/providers/scripts/wallet-new.ts"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

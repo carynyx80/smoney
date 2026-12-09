@@ -51,13 +51,20 @@ jobs:
           cache: pnpm
 
       - name: Install
-        run: pnpm install --frozen-lockfile
+        # The lockfile-update branch regenerates pnpm-lock.yaml (uploaded as an artifact); every other ref must match it.
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/lockfile-update" ]; then pnpm install --no-frozen-lockfile; else pnpm install --frozen-lockfile; fi
 
       - name: Prisma generate
         run: pnpm --filter @smoney/db generate
 
       - name: Migrate test database
         run: pnpm --filter @smoney/db migrate:deploy
+
+      - name: Migrations match schema
+        run: |
+          PGPASSWORD=smoney psql -h localhost -U smoney -d smoney -c 'CREATE DATABASE shadow'
+          cd packages/db && npx prisma migrate diff --from-migrations ../../prisma/migrations --to-schema-datamodel ../../prisma/schema.prisma --shadow-database-url postgresql://smoney:smoney@localhost:5432/shadow --exit-code
 
       - name: Secret scan (repo script)
         run: node scripts/secret-scan.mjs

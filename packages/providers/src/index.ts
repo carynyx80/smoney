@@ -2,7 +2,7 @@
  * @smoney/providers: every external dependency behind an interface, with a deterministic mock
  * (forced when PAPER_MODE=true) and real/sandbox adapters selected by env.
  */
-import type { NetworkId } from '@smoney/shared';
+import { CHAINS, type NetworkId, type TokenId } from '@smoney/shared';
 import { HealthTracker, instrument } from './health';
 import type {
   BuybackProvider, CardIssuer, ChainWatcher, DepositAddressProvider, EmailSender, GasStation, KycProvider, OAuthProvider,
@@ -21,7 +21,10 @@ import { MockOffRamp } from './offramp/mock';
 import { YellowCardOffRamp } from './offramp/yellowcard';
 import { BridgeOffRamp } from './offramp/bridge';
 import { OffRampRouter, type OffRampWithCoverage } from './offramp/router';
-import { createChainWatchers, HdDepositAddressProvider, MockDepositAddressProvider, MockGasStation, MockSwapProvider } from './chains';
+import {
+  createChainWatchers, EvmGasStation, HdDepositAddressProvider, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
+} from './chains';
+import { OAUTH_PLATFORMS } from './oauth';
 import { createKyc } from './kyc';
 import { createCardIssuer } from './card';
 import { createOtp, MockEmailSender, MockPushSender, MockSocialNotifier } from './notify';
@@ -48,6 +51,7 @@ export * from './kyc';
 export * from './card';
 export * from './notify';
 export * from './token';
+export * from './disabled';
 
 export interface ProvidersEnv {
   PAPER_MODE: boolean;
@@ -83,6 +87,66 @@ export interface Providers {
   setDisabled(name: string, disabled: boolean): void;
   /** True when every adapter is a mock. */
   readonly paperMode: boolean;
+  /** What is switched on. Paper mode: everything. Mainnet: only what has a configured provider. */
+  readonly features: Features;
+}
+
+export interface Features {
+  /** deposit networks offered to users, home chain first */
+  networks: NetworkId[];
+  tokens: Partial<Record<NetworkId, TokenId[]>>;
+  deposits: boolean;
+  /** send USDC/USDT from the balance to an outside wallet */
+  withdrawals: boolean;
+  onramp: boolean;
+  /** bank / mobile-money cash-out */
+  cashout: boolean;
+  card: boolean;
+  kyc: boolean;
+  phone: boolean;
+  buyback: boolean;
+  /** platforms people can sign in / link with */
+  signIn: OAuthPlatform[];
+  demoLogin: boolean;
+}
+
+/** Keys each OAuth platform needs on mainnet. */
+export const OAUTH_KEYS: Record<OAuthPlatform, string[]> = {
+  x: ['X_CLIENT_ID', 'X_CLIENT_SECRET'],
+  instagram: ['INSTAGRAM_CLIENT_ID', 'INSTAGRAM_CLIENT_SECRET'],
+  tiktok: ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET'],
+  facebook: ['FACEBOOK_APP_ID', 'FACEBOOK_APP_SECRET'],
+  telegram: ['TELEGRAM_BOT_TOKEN'],
+  youtube: ['YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET'],
+  github: ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET'],
+};
+
+export function computeFeatures(env: EnvBag, paper: boolean): Features {
+  if (paper) {
+    return {
+      networks: CHAINS.map((c) => c.id), tokens: Object.fromEntries(CHAINS.map((c) => [c.id, c.tokens])),
+      deposits: true, withdrawals: true, onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
+      signIn: [...OAUTH_PLATFORMS] as OAuthPlatform[], demoLogin: true,
+    };
+  }
+  const networks = envStr(env, 'HD_MASTER_SEED') ? liveNetworks(env) : [];
+  const hot = Boolean(envStr(env, 'HD_MASTER_SEED') || envStr(env, 'HOT_WALLET_PRIVATE_KEY'));
+  const has = (k: string) => Boolean(envStr(env, k));
+  const kycProvider = String(env.KYC_PROVIDER ?? '').toLowerCase();
+  return {
+    networks,
+    tokens: Object.fromEntries(networks.map((n) => [n, liveTokens(env, n)])),
+    deposits: networks.length > 0,
+    withdrawals: networks.length > 0 && hot && String(env.WITHDRAWALS_ENABLED ?? 'true').toLowerCase() !== 'false',
+    onramp: Object.values(ONRAMP_KEYS).some(has),
+    cashout: Object.values(OFFRAMP_KEYS).some(has),
+    card: String(env.CARD_ISSUER ?? '').toLowerCase() === 'stablecard' && has('CARD_ISSUER_API_KEY'),
+    kyc: (kycProvider === 'sumsub' && has('SUMSUB_APP_TOKEN')) || (kycProvider === 'persona' && has('PERSONA_API_KEY')),
+    phone: String(env.OTP_PROVIDER ?? '').toLowerCase() === 'twilio' && has('TWILIO_ACCOUNT_SID'),
+    buyback: String(env.BUYBACK_ENABLED ?? '').toLowerCase() === 'true' && has('SMONEY_TOKEN_ADDRESS') && has('RPC_ELYSIUM') && hot,
+    signIn: (OAUTH_PLATFORMS as readonly OAuthPlatform[]).filter((p) => OAUTH_KEYS[p].every(has)),
+    demoLogin: false,
+  };
 }
 
 const ONRAMP_FACTORIES: Record<string, (env: EnvBag) => OnRampProvider> = {
@@ -103,11 +167,11 @@ const OFFRAMP_KEYS: Record<string, string> = { yellowcard: 'YELLOWCARD_API_KEY',
  * Router order outside paper mode: the provider named in env first, then every other adapter
  * whose key is set (as fallbacks). `mock` (or an unknown name) selects the mock alone.
  */
-function routed<P>(preferred: string, factories: Record<string, (env: EnvBag) => P>, keys: Record<string, string>, env: EnvBag, mock: () => P): P[] {
+function routed<P>(preferred: string, factories: Record<string, (env: EnvBag) => P>, keys: Record<string, string>, env: EnvBag): P[] {
+  // Mainnet: only adapters whose key is set. The preferred one goes first. Never a mock.
   const pref = preferred.toLowerCase();
-  if (!factories[pref]) return [mock()];
-  const rest = Object.keys(factories).filter((n) => n !== pref && envStr(env, keys[n]!));
-  return [pref, ...rest].map((n) => factories[n]!(env));
+  const configured = Object.keys(factories).filter((n) => envStr(env, keys[n]!));
+  return [...configured.filter((n) => n === pref), ...configured.filter((n) => n !== pref)].map((n) => factories[n]!(env));
 }
 
 function toBool(v: unknown, dflt: boolean): boolean {
@@ -121,8 +185,8 @@ export function createProviders(env: ProvidersEnv): Providers {
   const tracker = new HealthTracker();
   const I = <T extends { name: string; mode: 'mock' | 'sandbox' | 'live' }>(p: T): T => instrument(p, tracker);
 
-  const onrampList: OnRampProvider[] = paper ? [new MockOnRamp()] : routed(env.ONRAMP_PROVIDER ?? 'mock', ONRAMP_FACTORIES, ONRAMP_KEYS, env, () => new MockOnRamp());
-  const offrampList: OffRampWithCoverage[] = paper ? [new MockOffRamp()] : routed(env.OFFRAMP_PROVIDER ?? 'mock', OFFRAMP_FACTORIES, OFFRAMP_KEYS, env, () => new MockOffRamp());
+  const onrampList: OnRampProvider[] = paper ? [new MockOnRamp()] : routed(env.ONRAMP_PROVIDER ?? '', ONRAMP_FACTORIES, ONRAMP_KEYS, env);
+  const offrampList: OffRampWithCoverage[] = paper ? [new MockOffRamp()] : routed(env.OFFRAMP_PROVIDER ?? '', OFFRAMP_FACTORIES, OFFRAMP_KEYS, env);
 
   const chains = createChainWatchers(env, paper);
   const instrumentedChains = Object.fromEntries(Object.entries(chains).map(([k, w]) => [k, I(w)])) as Record<NetworkId, ChainWatcher>;
@@ -136,14 +200,15 @@ export function createProviders(env: ProvidersEnv): Providers {
 
   return {
     paperMode: paper,
+    features: computeFeatures(env, paper),
     resolvers: createResolvers(env, paper).map(I),
     oauth: instrumentedOAuth,
     onramp: new OnRampRouter(onrampList.map(I), tracker),
     offramp: new OffRampRouter(offrampList.map(I), tracker),
     chains: instrumentedChains,
     depositAddresses: I(paper ? new MockDepositAddressProvider() : new HdDepositAddressProvider(env)),
-    swap: I(new MockSwapProvider()),
-    gas: I(new MockGasStation()),
+    swap: I(paper ? new MockSwapProvider() : new TreasurySwapProvider()),
+    gas: I(paper ? new MockGasStation() : new EvmGasStation(env)),
     kyc: I(createKyc(env, paper, String(env.KYC_PROVIDER ?? 'mock').toLowerCase())),
     card: I(createCardIssuer(env, paper, String(env.CARD_ISSUER ?? 'mock').toLowerCase())),
     otp: I(createOtp(env, paper, String(env.OTP_PROVIDER ?? 'mock').toLowerCase())),

@@ -5,7 +5,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@smoney/db';
-import { CHAINS, formatUsd, getChain, txUrl, usdtToUsdc, type NetworkId, type TokenId } from '@smoney/shared';
+import { formatUsd, getChain, txUrl, usdtToUsdc, type ChainConfig, type NetworkId, type TokenId } from '@smoney/shared';
 import { providers } from '../../lib/providers';
 import { redis } from '../../lib/redis';
 import { AppError } from '../../lib/errors';
@@ -17,12 +17,21 @@ import { watcher } from './providerAccess';
 
 type Log = { warn: (o: object, m: string) => void; info?: (o: object, m: string) => void };
 
+/** Networks deposits are offered on right now (paper: all; mainnet: configured EVM networks). Home chain first. */
+export function activeChains(): ChainConfig[] {
+  return providers.features.networks.map((n) => getChain(n)!).filter(Boolean);
+}
+/** Tokens accepted on a network right now. */
+export function activeTokens(chain: ChainConfig): TokenId[] {
+  return providers.features.tokens[chain.id] ?? chain.tokens;
+}
+
 /** Make sure the user has a deposit address on every supported network. */
 export async function ensureDepositAddresses(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { derivationIndex: true } });
   const existing = await prisma.depositAddress.findMany({ where: { userId } });
   const have = new Map(existing.map((a) => [a.network, a]));
-  for (const chain of CHAINS) {
+  for (const chain of activeChains()) {
     if (have.has(chain.id)) continue;
     const address = await providers.depositAddresses.getAddress(user.derivationIndex, chain.id);
     const row = await prisma.depositAddress.upsert({
@@ -37,12 +46,13 @@ export async function ensureDepositAddresses(userId: string) {
 
 /** Deposit networks with the user's address. Elysium (home) first, as in CHAINS. */
 export async function listDepositAddresses(userId: string) {
+  if (!providers.features.deposits) return [];
   const map = await ensureDepositAddresses(userId);
-  return CHAINS.map((c) => ({
+  return activeChains().map((c) => ({
     network: c.id,
     name: c.name,
     address: map.get(c.id)!.address,
-    tokens: c.tokens,
+    tokens: activeTokens(c),
     isHome: Boolean(c.isHome),
     confirmations: c.confirmations,
     kind: c.kind,
@@ -72,8 +82,8 @@ export function serializeDeposit(d: { id: string; network: string; token: string
 
 function validateNetworkToken(network: string, token: string) {
   const chain = getChain(network);
-  if (!chain) throw new AppError(400, 'unsupported_network', 'That network is not supported.');
-  if (!chain.tokens.includes(token as TokenId)) throw new AppError(400, 'unsupported_token', `${token} is not supported on ${chain.name}.`);
+  if (!chain || !providers.features.networks.includes(chain.id)) throw new AppError(400, 'unsupported_network', 'That network is not supported.');
+  if (!activeTokens(chain).includes(token as TokenId)) throw new AppError(400, 'unsupported_token', `${token} is not supported on ${chain.name}.`);
   return chain;
 }
 
@@ -101,12 +111,13 @@ export async function simulateDeposit(userId: string, network: NetworkId, token:
   return serializeDeposit(fresh);
 }
 
-const cursorKey = (n: string) => `deposits:cursor:${n}`;
+/** Per-mode cursor: a paper cursor (an array index) must never be read as a mainnet block number. */
+const cursorKey = (n: string) => `deposits:cursor:${providers.paperMode ? 'paper' : 'mainnet'}:${n}`;
 
 /** Poll every chain watcher for deposits to user addresses; upsert Deposit rows. */
 export async function pollDeposits(log?: Log): Promise<{ detected: number }> {
   let detected = 0;
-  for (const chain of CHAINS) {
+  for (const chain of activeChains()) {
     const w = watcher(chain.id);
     if (!w) continue;
     try {
@@ -117,7 +128,7 @@ export async function pollDeposits(log?: Log): Promise<{ detected: number }> {
       const res = await w.poll(addrs.map((a) => a.address), cursor);
       for (const d of res.deposits) {
         const userId = byAddr.get(d.address.toLowerCase());
-        if (!userId || !chain.tokens.includes(d.token)) continue;
+        if (!userId || !activeTokens(chain).includes(d.token)) continue;
         const existing = await prisma.deposit.findUnique({ where: { network_txHash_address: { network: chain.id, txHash: d.txHash, address: d.address } } });
         if (existing) {
           if ((existing.status === 'DETECTED' || existing.status === 'CONFIRMING') && d.confirmations > existing.confirmations) {
@@ -200,14 +211,17 @@ export async function creditConfirmedDeposits(log?: Log): Promise<{ credited: nu
 
 /** Move credited deposits from user addresses into the company wallet (gas topped up first). */
 export async function sweepDeposits(log?: Log): Promise<{ swept: number }> {
-  const rows = await prisma.deposit.findMany({ where: { status: 'CREDITED', sweepTxHash: null }, orderBy: { createdAt: 'asc' }, take: 100 });
+  const rows = await prisma.deposit.findMany({
+    where: { status: 'CREDITED', sweepTxHash: null }, orderBy: { createdAt: 'asc' }, take: 50,
+    include: { user: { select: { derivationIndex: true } } },
+  });
   let swept = 0;
   for (const d of rows) {
     const w = watcher(d.network);
     if (!w) continue;
     try {
-      await providers.gas.topUp(d.network as NetworkId, d.address);
-      const { txHash } = await w.sweep(d.address, d.token as TokenId, d.amount);
+      await providers.gas.topUp(d.network as NetworkId, d.address, d.token as TokenId, d.amount);
+      const { txHash } = await w.sweep(d.address, d.token as TokenId, d.amount, { derivationIndex: d.user.derivationIndex });
       const r = await prisma.deposit.updateMany({ where: { id: d.id, status: 'CREDITED', sweepTxHash: null }, data: { status: 'SWEPT', sweepTxHash: txHash } });
       if (r.count) swept++;
     } catch (err) {

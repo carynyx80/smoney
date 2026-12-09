@@ -209,3 +209,12 @@ export function scaleDecimals(amount: bigint, from: number, to: number): bigint 
   if (from === to) return amount;
   return from > to ? amount / 10n ** BigInt(from - to) : amount * 10n ** BigInt(to - from);
 }
+
+/** A feature whose provider is not configured on mainnet. The API maps it to 503 "not available yet". */
+export class FeatureUnavailableError extends Error {
+  readonly code = 'feature_unavailable';
+  constructor(readonly feature: string) {
+    super(`${feature} is not available yet.`);
+    this.name = 'FeatureUnavailableError';
+  }
+}

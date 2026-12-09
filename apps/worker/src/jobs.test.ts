@@ -14,6 +14,7 @@ const fakeServices = () => {
       pollDeposits: f('pollDeposits'),
       creditConfirmedDeposits: f('creditConfirmedDeposits'),
       sweepDeposits: f('sweepDeposits'),
+      processWithdrawals: f('processWithdrawals'),
       syncPayouts: f('syncPayouts'),
       runBuyback: f('runBuyback'),
       distributeHolderRewards: f('distributeHolderRewards'),

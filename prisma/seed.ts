@@ -14,6 +14,11 @@ import { mockPlatformUserId } from '../packages/providers/src/index';
 import { advisoryLock, collectFee, creditUserFrom, getOrCreateAccount, postTransaction, transfer, userAccount, type Tx } from '../apps/api/src/services/ledger';
 import { encrypt, randomToken, sha256 } from '../apps/api/src/lib/crypto';
 
+if (['false', '0', 'no', 'off'].includes((process.env.PAPER_MODE ?? 'true').trim().toLowerCase())) {
+  console.error('[seed] refusing to seed demo data with PAPER_MODE=false');
+  process.exit(0);
+}
+
 const DAY = 86_400_000;
 const ago = (days: number, hours = 0) => new Date(Date.now() - days * DAY - hours * 3_600_000);
 const avatar = (platform: string, handle: string) => `https://api.dicebear.com/9.x/glass/svg?seed=${encodeURIComponent(`${platform}-${handle}`)}`;

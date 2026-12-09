@@ -94,7 +94,7 @@ export class MockGasStation implements GasStation {
   readonly name = 'mock-gas';
   readonly mode = 'mock' as const;
   private seq = 0;
-  async topUp(network: NetworkId, address: string): Promise<{ txHash: string }> {
+  async topUp(network: NetworkId, address: string): Promise<{ txHash: string | null }> {
     this.seq += 1;
     return { txHash: mockTxHash(network, `gas:${address}:${this.seq}`) };
   }

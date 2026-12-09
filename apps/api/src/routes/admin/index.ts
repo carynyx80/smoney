@@ -11,6 +11,7 @@ import { amountToMicro, parse, requirePaper, userOf } from '../../services/rails
 import { simulateDeposit } from '../../services/rails/deposits';
 import { runBuyback, distributeHolderRewards } from '../../services/rails/token';
 import * as A from '../../services/rails/admin';
+import { treasury } from '../../services/rails/withdrawals';
 
 const read = { preHandler: requireRole('ADMIN', 'SUPPORT') };
 const write = { preHandler: requireRole('ADMIN') };
@@ -23,6 +24,7 @@ const actor = (req: FastifyRequest) => userOf(req).id;
 
 export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
   app.get('/v1/admin/overview', read, async () => A.overview());
+  app.get('/v1/admin/treasury', read, async () => treasury());
 
   // ledger
   app.get('/v1/admin/ledger/transactions', read, async (req) => { const q = parse(Q, req.query); return { items: await A.ledgerTransactions(q.q, q.limit) }; });
