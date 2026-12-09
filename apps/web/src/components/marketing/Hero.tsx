@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { EnterAppButton } from '@/components/intro/EnterAppButton';
@@ -27,10 +28,11 @@ export function Hero() {
           {/* copy */}
           <div className="min-w-0">
             <motion.div {...rise(0)}>
-              <span className="chip">
+              <Link href="/token" className="chip transition-colors hover:border-[var(--line-strong)] hover:text-white">
                 <span className="status-dot" aria-hidden="true" />
-                Live in 150+ countries
-              </span>
+                Mainnet + $SMY live Dec 14 · 2:00 PM UTC
+                <span aria-hidden="true">→</span>
+              </Link>
             </motion.div>
             <motion.h1
               {...rise(1)}

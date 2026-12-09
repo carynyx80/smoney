@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { TICKER, TIERS, formatUsd, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
+import { TOKEN_LAUNCH, TICKER, TIERS, formatUsd, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
 import { useShell } from '@/components/app/AppShell';
 import { Card, CopyRow, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, Tabs, useToast, cx } from '@/components/app/primitives';
 import { IconExternal, IconFlame } from '@/components/app/icons';
@@ -89,7 +89,7 @@ export default function TokenPage() {
                 ))}
               </ul>
             )}
-            <p className="text-[13px] text-[var(--muted)]">10% of every fee buys back {TICKER} on Hyperliquid and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
+            <p className="text-[13px] text-[var(--muted)]">{TICKER} and Smoney mainnet go live on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on Hyperliquid and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
           </Card>
 
           <Card className="flex flex-col gap-3">

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { TIERS, fromMicro, FEE_SPLIT_BPS, HOME_CHAIN } from '@smoney/shared';
+import { TIERS, fromMicro, FEE_SPLIT_BPS, HOME_CHAIN, TOKEN_LAUNCH } from '@smoney/shared';
+import { LaunchCountdown } from './LaunchCountdown';
 import { CountUp } from '@/components/ui/CountUp';
 import { Reveal } from '@/components/ui/Reveal';
 import { TOKEN_ADDRESS, useBurnOverview, type BurnOverview } from './burnData';
@@ -76,7 +77,7 @@ export function TokenSection() {
             <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $SMY</h2></Reveal>
             <Reveal delay={0.12}>
               <p className="mk-lead mt-5">
-                $SMY is the community token. Once it launches, 10% of every fee buys $SMY on Hyperliquid and burns it. The other 90% goes to the Smoney treasury, which pays for airdrops, marketing and running Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
+                $SMY is the community token. It goes live with Smoney mainnet on {TOKEN_LAUNCH.label}. From then on, 10% of every fee buys $SMY on Hyperliquid and burns it. The other 90% goes to the Smoney treasury, which pays for airdrops, marketing and running Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
               </p>
             </Reveal>
             <Reveal delay={0.18}>
@@ -94,8 +95,17 @@ export function TokenSection() {
                 </ul>
               </div>
             </Reveal>
+            <Reveal delay={0.22}>
+              <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface-1)] p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[15px] text-white">Mainnet + $SMY launch</p>
+                  <p className="mono text-[13px] text-[var(--accent-a)]">{TOKEN_LAUNCH.short} · {TOKEN_LAUNCH.chain}</p>
+                </div>
+                <LaunchCountdown className="mt-4" />
+              </div>
+            </Reveal>
             <Reveal delay={0.24}>
-              <div className="mt-8"><ContractAddress /></div>
+              <div className="mt-4"><ContractAddress /></div>
             </Reveal>
           </div>
 

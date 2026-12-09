@@ -18,7 +18,7 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
 | 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Smoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
-| 🔥 | **$SMY**: 10% of fees buy back and burn $SMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
+| 🔥 | **$SMY** (mainnet + token live on Elysium, 14 Dec 2026, 14:00 UTC): 10% of fees buy back and burn $SMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
 ### Chains: Elysium mainnet + Hyperliquid
