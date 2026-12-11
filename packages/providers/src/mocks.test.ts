@@ -155,7 +155,7 @@ describe('Other mocks', () => {
     const b = new MockBuyback();
     const r = await b.buy(100_000_000n);
     expect(r.tokensBought).toBe(8000n);
-    expect((await b.burn(r.tokensBought)).txHash).toMatch(/^0x[0-9a-f]{64}$/);
+    expect((await b.burn(r.tokensBought)).txHash).toMatch(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/);
   });
   it('OTP mock masks the phone and only reveals the code in paper mode', async () => {
     const lines: string[] = [];

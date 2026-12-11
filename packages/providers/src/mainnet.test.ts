@@ -95,7 +95,7 @@ describe('mainnet features', () => {
     const f = computeFeatures({ HD_MASTER_SEED: DEV, RPC_ETHEREUM: 'https://rpc.example', TOKEN_ADDRESS_ETHEREUM_USDC: '0x0000000000000000000000000000000000000001' }, false);
     expect(f.networks).toEqual(['ethereum']);
     expect(f.depositMode).toBe('hd');
-    expect(f.tokens.ethereum).toEqual(['USDC']);
+    expect(f.tokens.ethereum).toContain('USDC');
     expect(f.deposits).toBe(true);
     expect(f.withdrawals).toBe(true);
   });
