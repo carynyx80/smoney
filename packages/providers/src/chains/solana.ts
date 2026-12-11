@@ -1,6 +1,7 @@
+import { createPublicKey, verify as edVerify } from 'node:crypto';
 import type { TokenId } from '@smoney/shared';
 import type { ChainWatcher, ObservedDeposit } from '../types';
-import { envStr, requireEnv, type EnvBag } from '../util';
+import { base58Decode, envStr, requireEnv, type EnvBag } from '../util';
 import { JsonRpc } from './evm';
 
 export const SOLANA_MINTS: Record<TokenId, string> = {
@@ -52,4 +53,49 @@ export class SolanaChainWatcher implements ChainWatcher {
     );
     return res.value.reduce((s, a) => s + BigInt(a.account.data.parsed.info.tokenAmount.amount), 0n);
   }
+}
+
+// ---------------------------------------------------------------- addresses + signatures
+
+/** A Solana address: base58 that decodes to exactly 32 bytes. */
+export function isSolanaAddress(s: string): boolean {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)) return false;
+  try { return base58Decode(s).length === 32; } catch { return false; }
+}
+
+/** Decode a 64-byte ed25519 signature given as base58, base64 or hex (wallets differ). */
+export function decodeSolanaSignature(sig: string): Buffer | null {
+  const t = sig.trim();
+  const tries: (() => Buffer)[] = [
+    () => base58Decode(t),
+    () => Buffer.from(t.replace(/^0x/, ''), 'hex'),
+    () => Buffer.from(t, 'base64'),
+  ];
+  for (const f of tries) {
+    try { const b = f(); if (b.length === 64) return b; } catch { /* next */ }
+  }
+  return null;
+}
+
+const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+
+/** True when `signature` is the wallet's ed25519 signature of the UTF-8 message (Phantom/Solflare signMessage). */
+export function verifySolanaSignature(address: string, message: string, signature: string): boolean {
+  if (!isSolanaAddress(address)) return false;
+  const sig = decodeSolanaSignature(signature);
+  if (!sig) return false;
+  try {
+    const key = createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, base58Decode(address)]), format: 'der', type: 'spki' });
+    return edVerify(null, Buffer.from(message, 'utf8'), key, sig);
+  } catch { return false; }
+}
+
+/** Sum of a wallet's balance of one SPL mint, in whole-token decimal string (read-only). */
+export async function splBalanceOf(rpcUrl: string, owner: string, mint: string): Promise<{ amount: bigint; decimals: number }> {
+  const res = await new JsonRpc(rpcUrl, 'Solana').call<{ value: { account: { data: { parsed: { info: { tokenAmount: { amount: string; decimals: number } } } } } }[] }>(
+    'getTokenAccountsByOwner', [owner, { mint }, { encoding: 'jsonParsed', commitment: 'finalized' }],
+  );
+  let amount = 0n, decimals = 6;
+  for (const a of res.value ?? []) { const ta = a.account.data.parsed.info.tokenAmount; amount += BigInt(ta.amount); decimals = ta.decimals; }
+  return { amount, decimals };
 }

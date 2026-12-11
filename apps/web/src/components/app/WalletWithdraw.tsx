@@ -14,7 +14,7 @@ interface Withdrawal { id: string; network: string; networkName: string; token: 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const chipStatus = (s: string) => (s === 'broadcast' ? 'processing' : s);
 
-/** Send USDC/USDT from the Smoney balance to an outside wallet on Elysium or Hyperliquid. */
+/** Send USDC/USDT from the Smoney balance to an outside wallet on a supported network. */
 export function WalletWithdraw() {
   const { me } = useShell();
   const cfg = useApi<WithdrawConfig>('/v1/withdrawals/config');

@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { prisma } from '@smoney/db';
 import { AIRDROP, BETA_MAX_POINTS, BETA_REQUIRED_TASKS, BETA_TASKS, getChain, normalisePostUrl, normaliseHandle, POST_BONUS_POINTS, POST_SUBMISSIONS_PER_DAY, toMicro } from '@smoney/shared';
 import { isPrismaError } from '../lib/errors';
+import { isSolanaAddress } from '@smoney/providers';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError } from '../lib/errors';
@@ -91,7 +92,7 @@ async function doneTasks(userId: string): Promise<Set<string>> {
     prisma.paymentLink.count({ where: { userId } }),
     prisma.offRampPayout.count({ where: { userId } }),
     prisma.chainWithdrawal.count({ where: { userId } }),
-    prisma.linkedWallet.count({ where: { userId } }),
+    prisma.linkedWallet.count({ where: { userId, NOT: { address: { startsWith: '0x' } } } }),
     prisma.postSubmission.count({ where: { userId, status: { not: 'REJECTED' } } }),
   ]);
   const done = new Set<string>(['join']);
@@ -112,9 +113,10 @@ export async function syncTasks(userId: string) {
   requireBeta();
   const done = await doneTasks(userId);
   let have = await prisma.taskCompletion.findMany({ where: { userId } });
-  if (!done.has('post') && have.some((h) => h.taskId === 'post')) {
-    await prisma.taskCompletion.deleteMany({ where: { userId, taskId: 'post' } });
-    have = have.filter((h) => h.taskId !== 'post');
+  const lost = (['post', 'link_wallet'] as const).filter((id) => !done.has(id) && have.some((h) => h.taskId === id));
+  if (lost.length) {
+    await prisma.taskCompletion.deleteMany({ where: { userId, taskId: { in: [...lost] } } });
+    have = have.filter((h) => !(lost as readonly string[]).includes(h.taskId));
   }
   const haveIds = new Set(have.map((h) => h.taskId));
   const fresh = BETA_TASKS.filter((t) => done.has(t.id) && !haveIds.has(t.id));
@@ -219,7 +221,7 @@ export async function leaderboard(userId?: string) {
   requireBeta();
   if (userId) await syncTasks(userId);
   const top = await standings(AIRDROP.winners);
-  const users = await prisma.user.findMany({ where: { id: { in: top.map((t) => t.userId) } }, select: { id: true, primaryHandle: true, avatarUrl: true, linkedWallets: { select: { id: true }, take: 1 }, taskCompletions: { where: { taskId: 'post' }, select: { id: true }, take: 1 } } });
+  const users = await prisma.user.findMany({ where: { id: { in: top.map((t) => t.userId) } }, select: { id: true, primaryHandle: true, avatarUrl: true, linkedWallets: { where: { NOT: { address: { startsWith: '0x' } } }, select: { id: true }, take: 1 }, taskCompletions: { where: { taskId: 'post' }, select: { id: true }, take: 1 } } });
   const byId = new Map(users.map((u) => [u.id, u]));
   const items = top.map((t, i) => {
     const u = byId.get(t.userId);
@@ -246,8 +248,8 @@ export async function leaderboard(userId?: string) {
 /** Pool, rules and where the money comes from. The funding wallet is shown only when configured. */
 export async function airdropInfo() {
   const raw = (process.env.AIRDROP_FUND_ADDRESS ?? '').trim();
-  const fundAddress = /^0x[0-9a-fA-F]{40}$/.test(raw) ? raw : null;
-  const network = (process.env.AIRDROP_FUND_NETWORK ?? '').trim() || 'hyperliquid';
+  const network = (process.env.AIRDROP_FUND_NETWORK ?? '').trim() || 'solana';
+  const fundAddress = (network === 'solana' ? isSolanaAddress(raw) : /^0x[0-9a-fA-F]{40}$/.test(raw)) ? raw : null;
   let fundedUsd: string | null = null;
   if (fundAddress) {
     try {

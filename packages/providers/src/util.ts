@@ -108,6 +108,20 @@ export function base58Encode(bytes: Uint8Array): string {
   }
   return out;
 }
+/** Base58 (Bitcoin/Solana alphabet) to bytes. Throws on characters outside the alphabet. */
+export function base58Decode(s: string): Buffer {
+  let n = 0n;
+  for (const ch of s) {
+    const v = B58.indexOf(ch);
+    if (v < 0) throw new Error('invalid base58');
+    n = n * 58n + BigInt(v);
+  }
+  const bytes: number[] = [];
+  while (n > 0n) { bytes.unshift(Number(n & 0xffn)); n >>= 8n; }
+  for (const ch of s) { if (ch === '1') bytes.unshift(0); else break; }
+  return Buffer.from(bytes);
+}
+
 export function base58CheckEncode(payload: Uint8Array): string {
   const checksum = sha256Bytes(sha256Bytes(Buffer.from(payload))).subarray(0, 4);
   return base58Encode(Buffer.concat([Buffer.from(payload), checksum]));

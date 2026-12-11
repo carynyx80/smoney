@@ -130,7 +130,7 @@ function kindOf(name: string): string {
   if (n.includes('card') || n.includes('stablecard')) return 'card';
   if (n.includes('kyc') || n.includes('sumsub') || n.includes('persona')) return 'kyc';
   if (n.includes('resolver') || n.includes('oauth')) return 'social';
-  if (n.includes('buyback') || n.includes('token') || n.includes('hyperliquid')) return 'token';
+  if (n.includes('buyback') || n.includes('token') || n.includes('solana-buyback')) return 'token';
   return 'other';
 }
 

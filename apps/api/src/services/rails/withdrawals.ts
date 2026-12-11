@@ -1,5 +1,5 @@
 /**
- * Withdrawals: send USDC/USDT from a Smoney balance to an outside wallet on Elysium or Hyperliquid.
+ * Withdrawals: send USDC/USDT from a Smoney balance to an outside wallet on a supported EVM network.
  *
  * Flow: request -> balance debited into CHAIN_WITHDRAWALS (fee split out) -> worker signs the transfer
  * from the hot wallet, stores the signed tx + hash (BROADCAST), broadcasts, waits for the receipt -> SENT.

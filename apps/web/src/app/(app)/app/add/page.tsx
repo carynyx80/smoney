@@ -142,7 +142,7 @@ function FromCrypto() {
   const q = useApi<any>('/v1/deposits/addresses');
   const order = CHAINS.map((c) => c.id);
   const addresses = asList<any>(q.data, 'addresses').slice().sort((a, b) => order.indexOf(a.network) - order.indexOf(b.network));
-  const [network, setNetwork] = useState<NetworkId>('elysium');
+  const [network, setNetwork] = useState<NetworkId>('solana');
   const sel = addresses.find((a) => a.network === network) ?? addresses[0];
   const chain = getChain(sel?.network ?? network);
   const tokens: string[] = sel?.tokens ?? chain?.tokens ?? ['USDC'];
@@ -281,7 +281,7 @@ function RecentDeposits() {
 }
 
 function RecoverForm() {
-  const [network, setNetwork] = useState<string>('elysium');
+  const [network, setNetwork] = useState<string>('solana');
   const [txHash, setTxHash] = useState('');
   const [token, setToken] = useState('USDC');
   const [amount, setAmount] = useState('');

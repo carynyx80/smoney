@@ -30,7 +30,7 @@ export default function CashOutPage() {
   const [tab, setTab] = useState<'bank' | 'wallet'>(bankOn ? 'bank' : 'wallet');
   const showTabs = bankOn && walletOn;
   if (!bankOn || tab === 'wallet') {
-    const sub = 'Send USDC to your own wallet on Elysium or Hyperliquid.';
+    const sub = 'Send USDC to your own wallet.';
     return (
       <div className="mx-auto max-w-[640px]">
         <PageHeader title="Cash out" subtitle={sub} />

@@ -21,7 +21,7 @@ export default function AirdropPage() {
             <p className="mk-lead mt-4 max-w-[620px]">
               Use Smoney with test money, finish the tasks, post about it, and climb the leaderboard. The top {AIRDROP.winners} each get ${AIRDROP.perWinnerUsd} in real USDC, paid from {AIRDROP.source}.
             </p>
-            <p className="mt-4 text-[14px] text-[var(--muted)]">Smoney mainnet and the $SMY token go live on Elysium on <span className="text-white">{TOKEN_LAUNCH.label}</span>.</p>
+            <p className="mt-4 text-[14px] text-[var(--muted)]">Smoney mainnet and the $SMY token go live on Solana on <span className="text-white">{TOKEN_LAUNCH.label}</span>.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signin" className="btn btn-primary btn-lg">Join the beta<span className="arrow" aria-hidden>→</span></Link>
               <a href="https://x.com/smoneywork" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">Follow @smoneywork for updates</a>

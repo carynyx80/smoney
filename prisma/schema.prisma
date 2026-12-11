@@ -770,7 +770,7 @@ model BurnRecord {
   price        Float
   buyTxHash    String
   burnTxHash   String
-  chain        String   @default("elysium")
+  chain        String   @default("solana")
   createdAt    DateTime @default(now())
 }
 

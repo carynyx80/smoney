@@ -88,7 +88,7 @@ describe('MockDepositAddressProvider', () => {
       if (c.kind === 'solana') expect(a).toMatch(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
       if (c.kind === 'tron') expect(a).toMatch(/^T[1-9A-HJ-NP-Za-km-z]{33}$/);
     }
-    expect(await p.getAddress(3, 'elysium')).not.toBe(await p.getAddress(3, 'base'));
+    expect(await p.getAddress(3, 'ethereum')).not.toBe(await p.getAddress(3, 'base'));
   });
 });
 

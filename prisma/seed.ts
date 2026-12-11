@@ -164,9 +164,8 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       }
 
       const networks: { id: NetworkId; token: 'USDC' | 'USDT'; amount: string }[] = [
-        { id: 'elysium', token: 'USDC', amount: '120' },
+        { id: 'solana', token: 'USDC', amount: '120' },
         { id: 'hyperliquid', token: 'USDT', amount: '80' },
-        { id: 'solana', token: 'USDC', amount: '40' },
         { id: 'ethereum', token: 'USDC', amount: '60' },
         { id: 'base', token: 'USDC', amount: '25' },
         { id: 'bnb', token: 'USDT', amount: '30' },
@@ -182,7 +181,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         await tx.deposit.update({ where: { id: dep.id }, data: { ledgerTxId: ltx.id } });
       }
       // one still confirming (not credited yet)
-      await tx.deposit.create({ data: { userId: jordan.id, network: 'elysium', token: 'USDC', address: fakeAddress('elysium', jordan.id), txHash: `0x${hex('dep-confirming', 64)}`, amount: toMicro('15'), confirmations: 1, status: 'CONFIRMING', createdAt: ago(0, 1) } });
+      await tx.deposit.create({ data: { userId: jordan.id, network: 'solana', token: 'USDC', address: fakeAddress('solana', jordan.id), txHash: `0x${hex('dep-confirming', 64)}`, amount: toMicro('15'), confirmations: 1, status: 'CONFIRMING', createdAt: ago(0, 1) } });
       await tx.depositRecovery.create({ data: { userId: by.tunde!.id, network: 'polygon', txHash: `0x${hex('recovery', 64)}`, token: 'USDC', amount: '42.00', status: 'OPEN', notes: 'Sent on an unsupported network' } });
 
       // ---- Payments ----
@@ -297,7 +296,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         { usd: '100.00', tokens: 50000n, price: 0.002, days: 13 },
         { usd: '156.80', tokens: 87111n, price: 0.0018, days: 20 },
       ];
-      for (const [i, b] of burns.entries()) await tx.burnRecord.create({ data: { usdSpent: toMicro(b.usd), tokensBurned: b.tokens, price: b.price, buyTxHash: `0x${hex(`buy-${i}`, 64)}`, burnTxHash: `0x${hex(`burn-${i}`, 64)}`, chain: 'elysium', createdAt: ago(b.days) } });
+      for (const [i, b] of burns.entries()) await tx.burnRecord.create({ data: { usdSpent: toMicro(b.usd), tokensBurned: b.tokens, price: b.price, buyTxHash: hex(`buy-${i}`, 88).replace(/0/g, 'z'), burnTxHash: hex(`burn-${i}`, 88).replace(/0/g, 'z'), chain: 'solana', createdAt: ago(b.days) } });
       await tx.stakePosition.create({ data: { userId: jordan.id, amount: 12000n, tier: 'SILVER', rewardsClaimed: toMicro('3.10'), rewardsPending: toMicro('1.42'), createdAt: ago(18) } });
       await tx.stakePosition.create({ data: { userId: by.ada!.id, amount: 1500n, tier: 'BRONZE', rewardsPending: toMicro('0.18'), createdAt: ago(10) } });
       await tx.rewardDistribution.create({ data: { total: toMicro('4.20'), stakers: 2, createdAt: ago(7) } });
@@ -310,7 +309,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         data: [
           { userId: jordan.id, type: 'payment.received', title: '@maria.lopez sent you $35.00', body: '"Thanks for the clip"', createdAt: ago(3) },
           { userId: jordan.id, type: 'request.received', title: '@tunde requested $18.50', body: '"Concert tickets"', createdAt: ago(1) },
-          { userId: jordan.id, type: 'deposit.credited', title: '$120.00 added from Elysium', body: 'Your deposit is in your balance.', createdAt: ago(15), readAt: ago(14) },
+          { userId: jordan.id, type: 'deposit.credited', title: '$120.00 added from Solana', body: 'Your deposit is in your balance.', createdAt: ago(15), readAt: ago(14) },
         ],
       });
 

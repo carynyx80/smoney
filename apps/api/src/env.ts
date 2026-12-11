@@ -41,7 +41,7 @@ const Schema = z
     /** Comma-separated ISO alpha-2 list; empty = use the default from @smoney/shared */
     BLOCKED_COUNTRIES: optStr,
     SMONEY_TOKEN_ADDRESS: optStr,
-    SMONEY_TOKEN_CHAIN: z.string().default('elysium'),
+    SMONEY_TOKEN_CHAIN: z.string().default('solana'),
     BUYBACK_THRESHOLD_USD: z.string().default('100'),
     ADMIN_BOOTSTRAP_EMAIL: optStr,
   })

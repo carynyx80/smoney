@@ -15,7 +15,7 @@ function ago(iso: string) {
 }
 
 function explorer(chain: string, hash: string) {
-  try { return txUrl((chain || 'elysium') as NetworkId, hash); } catch { return txUrl('elysium', hash); }
+  try { return txUrl((chain || 'solana') as NetworkId, hash); } catch { return txUrl('solana', hash); }
 }
 
 /** Public burn tracker (spec 12). Polls /sm-api/v1/burn every 15s; demo data when offline. */
@@ -42,7 +42,7 @@ export function BurnTracker() {
       </Reveal>
       <Reveal delay={0.12}>
         <p className="mk-lead mt-5">
-          10% of every Smoney fee buys $SMY on Hyperliquid and burns it on {HOME_CHAIN.name} mainnet (chain ID {HOME_CHAIN.chainId}). Every burn is public and links to the explorer.
+          10% of every Smoney fee buys $SMY on {HOME_CHAIN.name} and burns it for good. Every burn is public and links to Solscan.
         </p>
       </Reveal>
 

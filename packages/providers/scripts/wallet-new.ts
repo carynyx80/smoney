@@ -11,5 +11,5 @@ const phrase = generateMnemonic(english, 256);
 const env = { HD_MASTER_SEED: phrase };
 console.log('\nHD_MASTER_SEED (secret, 24 words, write it down offline, never share or commit):\n');
 console.log(`  ${phrase}\n`);
-console.log(`Hot wallet address (public, fund it with gas + USDC on Elysium/Hyperliquid): ${hotWallet(env).address}`);
+console.log(`Hot wallet address (public, fund it with gas + USDC on the EVM networks you enable): ${hotWallet(env).address}`);
 console.log(`First deposit address (public, for reference):                           ${depositAccount(env, 0).address}\n`);

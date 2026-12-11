@@ -2,12 +2,18 @@
 
 Choices made where the brief was unclear. Each is the simplest sensible option.
 
-## Chains: Elysium mainnet + Hyperliquid
-- The owner asked for "Hyperliquid on Elysium, mainnet on Elysium". Interpretation:
-  - **Elysium (chainId 99901) is Smoney's mainnet home chain.** The company wallet, settlement, and the $SMY token contract live on Elysium (`SMONEY_TOKEN_CHAIN=elysium`). It is listed first and marked "Home" in the deposit picker.
-  - **Hyperliquid (HyperEVM, chainId 999)** is added as a supported deposit network (USDC, USDT) and is the venue for the $SMY **buy-back** (`HyperliquidBuyback` adapter buys on Hyperliquid spot; burn happens on Elysium to the dead address).
-  - Both run through the same `ChainWatcher` / `BuybackProvider` interfaces, so swapping venues is a config change.
-- Elysium explorer URL is a placeholder (`explorer.elysiumchain.tech`); change it in `packages/shared/src/chains.ts`.
+## Chains: Solana is home (December 2026)
+- Smoney moved its home chain from Elysium to **Solana** before mainnet. Reason: Solana is where stablecoins move. It carries
+  roughly a third of all adjusted stablecoin transfer volume in 2026, with sub-cent fees and sub-second finality.
+- **Solana is Smoney's mainnet home chain.** The company wallet, settlement, the $SMY SPL token, the buy-back and burn, and
+  airdrop prize payouts (USDC) live on Solana (`SMONEY_TOKEN_CHAIN=solana`). It is listed first and marked "Home".
+- Burns use the SPL Token `Burn` instruction, so burned $SMY leaves the supply (`getTokenSupply` reads it directly).
+- Ethereum, Base, BNB Chain, Tron and Hyperliquid (HyperEVM) stay as deposit networks. Elysium was removed.
+- Not automated yet: live Solana signing (deposit sweeps, withdrawals, the Jupiter buy-back). `SolanaBuyback` refuses with a
+  clear error; run buy-backs from the treasury wallet by hand until a Solana signer is added. Reads (token supply, USDC
+  balance of the airdrop fund) work over plain JSON-RPC.
+- Prize wallets are Solana wallets (ed25519 `signMessage`, verified with node:crypto). EVM wallets can still be linked for
+  direct deposits but do not count for the airdrop.
 
 ## Runtime
 - API and worker run TypeScript directly with `tsx` in production (no separate compile step). Simpler monorepo, same code paths in dev and prod.

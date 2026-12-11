@@ -1,7 +1,7 @@
 export const APP_NAME = 'Smoney';
 export const TICKER = '$SMY';
-/** Smoney mainnet and the $SMY token go live together on Elysium. */
-export const TOKEN_LAUNCH = { at: '2026-12-14T14:00:00Z', label: '14 December 2026, 2:00 PM UTC', short: 'Dec 14 · 2:00 PM UTC', chain: 'Elysium' } as const;
+/** Smoney mainnet and the $SMY token go live together on Solana. */
+export const TOKEN_LAUNCH = { at: '2026-12-14T14:00:00Z', label: '14 December 2026, 2:00 PM UTC', short: 'Dec 14 · 2:00 PM UTC', chain: 'Solana' } as const;
 export const CLAIM_TTL_DAYS = 30;
 export const OTP = { ttlMinutes: 10, maxAttempts: 5, maxSendsPerHour: 3, length: 6 } as const;
 export const LOOKUP = { providerTimeoutMs: 1800, globalTimeoutMs: 2500, cacheTtlSeconds: 600, perUserPerMinute: 30, debounceMs: 250 } as const;

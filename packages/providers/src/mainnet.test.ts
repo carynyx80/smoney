@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { computeFeatures } from './index';
 import { depositAccount, hotWallet, looksLikeMnemonic, toRawUnits } from './chains/wallet';
-import { msgpackEncode } from './token/msgpack';
-import { hlNumber, hlPrice, l1ActionHash } from './token/index';
+import { decodeSolanaSignature, isSolanaAddress, verifySolanaSignature } from './chains/solana';
+import { base58Decode, base58Encode } from './util';
+import { generateKeyPairSync, sign } from 'node:crypto';
 
 // The well-known public development mnemonic (never holds real funds).
 const DEV = 'test test test test test test test test test test test junk';
-const hex = (b: Uint8Array) => Buffer.from(b).toString('hex');
 
 describe('HD wallet', () => {
   it('derives standard deposit addresses from a mnemonic', () => {
@@ -33,38 +33,31 @@ describe('HD wallet', () => {
   });
 });
 
-describe('msgpack (Hyperliquid action encoding)', () => {
-  it('matches the reference encoding', () => {
-    expect(hex(msgpackEncode({ a: 1 }))).toBe('81a16101');
-    expect(hex(msgpackEncode([true, false, null]))).toBe('93c3c2c0');
-    expect(hex(msgpackEncode(-1))).toBe('ff');
-    expect(hex(msgpackEncode(200))).toBe('ccc8');
-    expect(hex(msgpackEncode(70000))).toBe('ce00011170');
-    expect(hex(msgpackEncode('x'.repeat(40)))).toBe(`d928${'78'.repeat(40)}`);
+describe('Solana wallets', () => {
+  const kp = generateKeyPairSync('ed25519');
+  const raw = kp.publicKey.export({ format: 'der', type: 'spki' }).subarray(12);
+  const address = base58Encode(raw);
+
+  it('round-trips base58', () => {
+    expect(base58Encode(base58Decode('11111111111111111111111111111111'))).toBe('11111111111111111111111111111111');
+    expect(base58Decode(address).equals(Buffer.from(raw))).toBe(true);
   });
 
-  it('keeps key order (the signature depends on it)', () => {
-    expect(hex(msgpackEncode({ b: 1, a: 2 }))).toBe('82a16201a16102');
+  it('recognises addresses', () => {
+    expect(isSolanaAddress(address)).toBe(true);
+    expect(isSolanaAddress('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')).toBe(true);
+    expect(isSolanaAddress('0x71f3b571ae92f76086c09051626ec5dc9db9e6dc')).toBe(false);
+    expect(isSolanaAddress('not-an-address')).toBe(false);
   });
 
-  it('hashes an action with its nonce deterministically', () => {
-    const action = { type: 'order', orders: [{ a: 10000, b: true, p: '1', s: '1', r: false, t: { limit: { tif: 'Ioc' } } }], grouping: 'na' };
-    expect(l1ActionHash(action, 1)).toBe(l1ActionHash(action, 1));
-    expect(l1ActionHash(action, 1)).not.toBe(l1ActionHash(action, 2));
-  });
-});
-
-describe('Hyperliquid number formatting', () => {
-  it('strips trailing zeros', () => {
-    expect(hlNumber(1.1)).toBe('1.1');
-    expect(hlNumber(2)).toBe('2');
-    expect(hlNumber(0)).toBe('0');
-    expect(hlNumber(0.0000123)).toBe('0.0000123');
-  });
-
-  it('limits price to 5 significant figures and 8 - szDecimals places', () => {
-    expect(hlPrice(1234.5678, 0)).toBe('1234.6');
-    expect(hlPrice(0.0123456789, 2)).toBe('0.012346');
+  it('verifies a signMessage signature in base58, base64 or hex', () => {
+    const msg = 'Smoney: link this wallet to my account\nNonce: abc';
+    const sig = sign(null, Buffer.from(msg, 'utf8'), kp.privateKey);
+    expect(verifySolanaSignature(address, msg, base58Encode(sig))).toBe(true);
+    expect(verifySolanaSignature(address, msg, sig.toString('base64'))).toBe(true);
+    expect(verifySolanaSignature(address, msg, sig.toString('hex'))).toBe(true);
+    expect(verifySolanaSignature(address, msg + 'x', base58Encode(sig))).toBe(false);
+    expect(decodeSolanaSignature('nope')).toBeNull();
   });
 });
 
@@ -87,22 +80,22 @@ describe('mainnet features', () => {
   });
 
   it('direct mode: company wallet + RPC + token, no seed needed', () => {
-    const base = { RPC_ELYSIUM: 'https://rpc.example', TOKEN_ADDRESS_ELYSIUM_USDC: '0x0000000000000000000000000000000000000001' };
+    const base = { RPC_ETHEREUM: 'https://rpc.example', TOKEN_ADDRESS_ETHEREUM_USDC: '0x0000000000000000000000000000000000000001' };
     expect(computeFeatures(base, false).deposits).toBe(false);
-    const f = computeFeatures({ ...base, COMPANY_WALLET_ELYSIUM: '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc' }, false);
+    const f = computeFeatures({ ...base, COMPANY_WALLET_ETHEREUM: '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc' }, false);
     expect(f.depositMode).toBe('direct');
-    expect(f.networks).toEqual(['elysium']);
+    expect(f.networks).toEqual(['ethereum']);
     expect(f.deposits).toBe(true);
     expect(f.withdrawals).toBe(false);
-    expect(computeFeatures({ ...base, COMPANY_WALLET_ELYSIUM: '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc', HOT_WALLET_PRIVATE_KEY: '0x' + '11'.repeat(32) }, false).withdrawals).toBe(true);
+    expect(computeFeatures({ ...base, COMPANY_WALLET_ETHEREUM: '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc', HOT_WALLET_PRIVATE_KEY: '0x' + '11'.repeat(32) }, false).withdrawals).toBe(true);
   });
 
   it('needs RPC and token contracts before a network goes live', () => {
     expect(computeFeatures({ HD_MASTER_SEED: DEV }, false).networks).toEqual([]);
-    const f = computeFeatures({ HD_MASTER_SEED: DEV, RPC_ELYSIUM: 'https://rpc.example', TOKEN_ADDRESS_ELYSIUM_USDC: '0x0000000000000000000000000000000000000001' }, false);
-    expect(f.networks).toEqual(['elysium']);
+    const f = computeFeatures({ HD_MASTER_SEED: DEV, RPC_ETHEREUM: 'https://rpc.example', TOKEN_ADDRESS_ETHEREUM_USDC: '0x0000000000000000000000000000000000000001' }, false);
+    expect(f.networks).toEqual(['ethereum']);
     expect(f.depositMode).toBe('hd');
-    expect(f.tokens.elysium).toEqual(['USDC']);
+    expect(f.tokens.ethereum).toEqual(['USDC']);
     expect(f.deposits).toBe(true);
     expect(f.withdrawals).toBe(true);
   });
@@ -111,7 +104,7 @@ describe('mainnet features', () => {
 describe('mock watcher direct deposits', () => {
   it('finds transfers to the company wallet in one transaction, with the sender', async () => {
     const { MockChainWatcher } = await import('./chains/mock');
-    const w = new MockChainWatcher('elysium');
+    const w = new MockChainWatcher('base');
     const d = w.injectDeposit({ address: '0xCompany', amount: 5_000_000n, from: '0xSender' });
     const found = await w.transfersInTx(d.txHash, '0xcompany');
     expect(found).toHaveLength(1);

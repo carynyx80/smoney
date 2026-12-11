@@ -47,7 +47,7 @@ export async function burnOverview() {
   const today = daily30[daily30.length - 1]!;
   return {
     tokenAddress: providers.token.address ?? null,
-    chain: providers.token.chain ?? (env as { SMONEY_TOKEN_CHAIN?: string }).SMONEY_TOKEN_CHAIN ?? 'elysium',
+    chain: providers.token.chain ?? (env as { SMONEY_TOKEN_CHAIN?: string }).SMONEY_TOKEN_CHAIN ?? 'solana',
     live: Boolean(providers.token.address),
     totalBurned: (agg._sum.tokensBurned ?? 0n).toString(),
     totalUsdSpent: usd(agg._sum.usdSpent ?? 0n),
@@ -161,7 +161,7 @@ export async function distributeHolderRewards(opts: { force?: boolean; log?: Log
 
 /**
  * Buy back and burn when BURN_RESERVE ≥ threshold (default $100), once a day when anything is there, or when forced.
- * The reserve is moved BURN_RESERVE → COMPANY_FLOAT first (funds leave the books to buy on Hyperliquid), so two
+ * The reserve is moved BURN_RESERVE → COMPANY_FLOAT first (funds leave the books to buy $SMY on Solana), so two
  * concurrent runs cannot spend the same money; a failed buy reverses the move.
  */
 export async function runBuyback(force = false, log?: Log) {
@@ -179,7 +179,7 @@ export async function runBuyback(force = false, log?: Log) {
   await prisma.$transaction(async (tx) => {
     const src = await getOrCreateAccount(tx, 'BURN_RESERVE');
     const dst = await getOrCreateAccount(tx, 'COMPANY_FLOAT');
-    await transfer(tx, { fromAccountId: src.id, toAccountId: dst.id, amount: reserve, type: 'BUYBACK', idempotencyKey: moveKey, metadata: { purpose: 'buyback_and_burn', venue: 'hyperliquid', burnChain: 'elysium', reason: check.reason } });
+    await transfer(tx, { fromAccountId: src.id, toAccountId: dst.id, amount: reserve, type: 'BUYBACK', idempotencyKey: moveKey, metadata: { purpose: 'buyback_and_burn', venue: 'solana', burnChain: 'solana', reason: check.reason } });
   });
 
   let buy: Awaited<ReturnType<typeof providers.buyback.buy>>;
@@ -203,7 +203,7 @@ export async function runBuyback(force = false, log?: Log) {
     burn = { txHash: 'burn-pending' };
   }
   {
-    const rec = await prisma.burnRecord.create({ data: { usdSpent: reserve, tokensBurned: buy.tokensBought, price: buy.price, buyTxHash: buy.txHash, burnTxHash: burn.txHash, chain: 'elysium' } });
+    const rec = await prisma.burnRecord.create({ data: { usdSpent: reserve, tokensBurned: buy.tokensBought, price: buy.price, buyTxHash: buy.txHash, burnTxHash: burn.txHash, chain: 'solana' } });
     await audit({ action: 'token.buyback', target: rec.id, after: { usdSpent: usd(reserve), tokensBurned: buy.tokensBought.toString(), price: buy.price, reason: check.reason } });
     log?.info?.({ usd: usd(reserve), tokens: buy.tokensBought.toString() }, 'buyback + burn done');
     return { ran: true, reason: check.reason, burn: serializeBurn(rec) };

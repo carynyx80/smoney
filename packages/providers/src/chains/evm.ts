@@ -11,8 +11,8 @@ export const ERC20_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f16
 interface TokenContract { address: string; decimals: number }
 
 /**
- * Known stablecoin contracts. Elysium and Hyperliquid (HyperEVM) addresses must be supplied via env
- * (`TOKEN_ADDRESS_ELYSIUM_USDC`, `TOKEN_ADDRESS_HYPERLIQUID_USDT`, ...) and optional
+ * Known stablecoin contracts. Hyperliquid (HyperEVM) addresses must be supplied via env
+ * (`TOKEN_ADDRESS_HYPERLIQUID_USDC`, `TOKEN_ADDRESS_HYPERLIQUID_USDT`, ...) and optional
  * `TOKEN_DECIMALS_<NETWORK>_<TOKEN>` (default 6). Env always overrides this table.
  */
 export const KNOWN_TOKENS: Partial<Record<NetworkId, Partial<Record<TokenId, TokenContract>>>> = {
@@ -47,7 +47,7 @@ export class JsonRpc {
 
 /**
  * ERC-20 deposit watcher over JSON-RPC (`eth_getLogs` for Transfer events to watched addresses).
- * Shared by elysium, hyperliquid (HyperEVM), ethereum, base and bnb. Cursor = last scanned block.
+ * Shared by ethereum, base, bnb and hyperliquid (HyperEVM). Cursor = last scanned block.
  * Amounts are normalised to 6-decimal micro units. Sweeps are signed with the deposit address key
  * derived from HD_MASTER_SEED (see wallet.ts).
  */
@@ -205,7 +205,7 @@ export function liveTokens(env: EnvBag, network: NetworkId): TokenId[] {
 
 /**
  * Networks offered on mainnet: EVM networks with an RPC URL and at least one stablecoin contract.
- * LIVE_NETWORKS (comma list, e.g. "elysium,hyperliquid") narrows it further.
+ * LIVE_NETWORKS (comma list, e.g. "ethereum,base") narrows it further.
  */
 /** Company wallet for a network (where direct deposits are sent), or null. */
 export function companyWallet(env: EnvBag, network: NetworkId): string | null {

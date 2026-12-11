@@ -6,12 +6,25 @@ import { mutate, useApi } from '@/lib/hooks';
 import { asList, relTime, shortAddr } from '@/lib/format';
 
 interface Wallet { id: string; address: string; label: string | null; createdAt: string }
-type Eip1193 = { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> };
-const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+type SolanaWallet = {
+  connect: () => Promise<{ publicKey: { toString(): string } }>;
+  signMessage: (msg: Uint8Array, enc?: string) => Promise<{ signature: Uint8Array } | Uint8Array>;
+};
+const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
+const validAddress = (a: string) => SOL_RE.test(a) || EVM_RE.test(a);
 
-function injected(): Eip1193 | null {
+/** Phantom, Solflare or Backpack, whichever is installed. */
+function solanaWallet(): SolanaWallet | null {
   if (typeof window === 'undefined') return null;
-  return ((window as unknown as { ethereum?: Eip1193 }).ethereum) ?? null;
+  const w = window as unknown as { phantom?: { solana?: SolanaWallet }; solflare?: SolanaWallet; backpack?: SolanaWallet; solana?: SolanaWallet };
+  return w.phantom?.solana ?? w.solana ?? w.solflare ?? w.backpack ?? null;
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
 }
 
 /** Wallets the user proved they own. USDC sent from these to the Smoney address is credited to them. */
@@ -29,7 +42,7 @@ export function LinkedWallets({ compact = false, purpose = 'deposits' }: { compa
   return (
     <Card className="flex flex-col gap-3">
       <SectionTitle>{purpose === 'airdrop' ? 'Your prize wallet' : 'Your wallets'}</SectionTitle>
-      {!compact && <p className="text-[13px] text-[var(--muted)]">{purpose === 'airdrop' ? 'Link the wallet that should receive your prize. You sign a short message to prove it is yours; nothing is sent and it costs nothing.' : 'Link the wallets you send USDC from. Payments from a linked wallet are added to your balance automatically.'}</p>}
+      {!compact && <p className="text-[13px] text-[var(--muted)]">{purpose === 'airdrop' ? 'Link the Solana wallet that should receive your prize (Phantom, Solflare, Backpack…). Prizes are paid in USDC on Solana. You sign a short message to prove it is yours; nothing is sent and it costs nothing.' : 'Link the wallets you send USDC from (Solana or EVM). Payments from a linked wallet are added to your balance automatically.'}</p>}
       {q.loading && <SkeletonRows n={1} />}
       {!q.loading && items.length === 0 && !adding && <p className="text-[14px] text-[var(--muted)]">No wallet linked yet.</p>}
       {items.length > 0 && (
@@ -38,6 +51,7 @@ export function LinkedWallets({ compact = false, purpose = 'deposits' }: { compa
             <li key={w.id} className="flex items-center gap-3 border-b border-[var(--line)] py-2.5 last:border-0">
               <div className="min-w-0 flex-1">
                 <p className="mono truncate text-[14px]">{w.address}</p>
+                {w.address.startsWith('0x') && <p className="text-[12px] text-[var(--warn,#e0b35a)]">EVM wallet. Airdrop prizes are paid on Solana, so link a Solana wallet too.</p>}
                 <p className="text-[12px] text-[var(--muted-2)]">{w.label ? `${w.label} · ` : ''}linked {relTime(w.createdAt)}</p>
               </div>
               <button type="button" className="btn btn-ghost !h-9 !px-3 text-[13px]" onClick={() => remove(w)}>Unlink</button>
@@ -60,7 +74,7 @@ function LinkWalletForm({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [hasWallet, setHasWallet] = useState(false);
-  useEffect(() => { setHasWallet(Boolean(injected())); }, []);
+  useEffect(() => { setHasWallet(Boolean(solanaWallet())); }, []);
 
   const finish = async (addr: string, sig: string) => {
     await api('/v1/wallets', { method: 'POST', body: { address: addr, signature: sig } });
@@ -70,17 +84,18 @@ function LinkWalletForm({ onDone }: { onDone: () => void }) {
   };
 
   const withBrowserWallet = async () => {
-    const eth = injected();
-    if (!eth) return;
+    const sol = solanaWallet();
+    if (!sol) return;
     setBusy(true);
     setErr(null);
     try {
-      const accounts = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
-      const addr = accounts?.[0];
+      const { publicKey } = await sol.connect();
+      const addr = publicKey?.toString();
       if (!addr) throw new Error('No wallet account selected.');
       const c = await api<{ address: string; message: string }>('/v1/wallets/challenge', { method: 'POST', body: { address: addr } });
-      const sig = (await eth.request({ method: 'personal_sign', params: [c.message, addr] })) as string;
-      await finish(addr, sig);
+      const res = await sol.signMessage(new TextEncoder().encode(c.message), 'utf8');
+      const bytes = res instanceof Uint8Array ? res : res.signature;
+      await finish(addr, toBase64(bytes));
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Could not link the wallet');
     } finally {
@@ -112,23 +127,23 @@ function LinkWalletForm({ onDone }: { onDone: () => void }) {
       <p className="text-[14px] text-[var(--muted)]">You sign a short message with your wallet to prove it is yours. It is free and moves no funds.</p>
       {hasWallet && !message && (
         <>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={withBrowserWallet}>{busy ? 'Waiting for your wallet…' : 'Sign with my browser wallet'}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={withBrowserWallet}>{busy ? 'Waiting for your wallet…' : 'Connect Solana wallet and sign'}</button>
           <p className="text-center text-[12px] text-[var(--muted-2)]">or sign it manually below</p>
         </>
       )}
       {!message ? (
         <>
-          <TextField label="Wallet address" placeholder="0x…" className="mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)}
-            error={address && !ADDRESS_RE.test(address.trim()) ? 'That does not look like a wallet address.' : undefined} />
-          <button type="button" className="btn btn-ghost" disabled={busy || !ADDRESS_RE.test(address.trim())} onClick={getMessage}>Get the message to sign</button>
+          <TextField label="Wallet address" placeholder="Your Solana address" className="mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)}
+            error={address && !validAddress(address.trim()) ? 'That does not look like a wallet address.' : undefined} />
+          <button type="button" className="btn btn-ghost" disabled={busy || !validAddress(address.trim())} onClick={getMessage}>Get the message to sign</button>
         </>
       ) : (
         <>
           <p className="text-[13px] font-medium">1. Copy this message and sign it in your wallet (&quot;Sign message&quot;):</p>
           <pre className="mono whitespace-pre-wrap break-all rounded-xl bg-[var(--surface-2)] p-3 text-[12px]">{message}</pre>
           <CopyRow value={message} mono={false} label="Copy message" />
-          <TextField label="2. Paste the signature" placeholder="0x…" className="mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={signature} onChange={(e) => setSignature(e.target.value)} />
-          <button type="button" className="btn btn-primary" disabled={busy || signature.trim().length < 132} onClick={submitManual}>{busy ? 'Checking…' : 'Link wallet'}</button>
+          <TextField label="2. Paste the signature" placeholder="Signature (base58, base64 or 0x…)" className="mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={signature} onChange={(e) => setSignature(e.target.value)} />
+          <button type="button" className="btn btn-primary" disabled={busy || signature.trim().length < 80} onClick={submitManual}>{busy ? 'Checking…' : 'Link wallet'}</button>
           <Notice tone="info">The message expires in 10 minutes.</Notice>
         </>
       )}

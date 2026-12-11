@@ -34,7 +34,7 @@ def header(w=1500, h=500):
     d.text((px, y2), '@', font=mid, fill=BRASS)
     d.text((px + d.textlength('@ ', font=mid), y2), 'is your account number.', font=mid, fill=MUTED)
     small = ImageFont.truetype(SANS, s(23))
-    d.text((x + s(5), s(338)), 'Pay anyone on X, Instagram or TikTok   ·   Beta live on Elysium   ·   smoney.work', font=small, fill=(141, 181, 150))
+    d.text((x + s(5), s(338)), 'Pay anyone on X, Instagram or TikTok   ·   Beta live on Solana   ·   smoney.work', font=small, fill=(141, 181, 150))
     img.resize((w, h), Image.LANCZOS).convert('RGB').save(ROOT / 'x-header.png')
 
 

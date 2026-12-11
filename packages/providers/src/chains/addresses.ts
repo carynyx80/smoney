@@ -29,7 +29,7 @@ export class MockDepositAddressProvider implements DepositAddressProvider {
 
 /**
  * Production deposit addresses from HD_MASTER_SEED (BIP-32/44), EVM networks only.
- *   EVM (elysium, hyperliquid, ethereum, base, bnb): m/44'/60'/0'/0/{userIndex} -> same address on every EVM chain
+ *   EVM (ethereum, base, bnb, hyperliquid): m/44'/60'/0'/0/{userIndex} -> same address on every EVM chain
  * Only the public address is returned and stored (DepositAddress table). Solana and Tron are not
  * offered on mainnet in this build (see liveNetworks()).
  */

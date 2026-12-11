@@ -89,13 +89,13 @@ export default function TokenPage() {
                 ))}
               </ul>
             )}
-            <p className="text-[13px] text-[var(--muted)]">{TICKER} and Smoney mainnet go live on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on Hyperliquid and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
+            <p className="text-[13px] text-[var(--muted)]">{TICKER} and Smoney mainnet go live on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on Solana and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
           </Card>
 
           <Card className="flex flex-col gap-3">
             <SectionTitle>Contract</SectionTitle>
-            {d.tokenAddress ? <CopyRow value={d.tokenAddress} label={`${TICKER} on ${d.chain ?? 'Elysium'}`} /> : <p className="text-sm">Not live yet. Staking works in paper mode until the token launches.</p>}
-            <p className="text-[13px] text-[var(--muted)]">The token lives on Elysium mainnet (chainId 99901). Buy-backs happen on Hyperliquid. Smoney works fully without holding any token.</p>
+            {d.tokenAddress ? <CopyRow value={d.tokenAddress} label={`${TICKER} on Solana`} /> : <p className="text-sm">Not live yet. Staking works in paper mode until the token launches.</p>}
+            <p className="text-[13px] text-[var(--muted)]">The token is an SPL token on Solana mainnet. Buy-backs and burns happen on Solana. Smoney works fully without holding any token.</p>
           </Card>
         </>
       )}

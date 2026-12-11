@@ -24,7 +24,7 @@ describe.skipIf(!RUN)('rails flows (db)', () => {
   it('simulated USDT deposit credits once with swap spread and metadata', async () => {
     const { simulateDeposit, creditConfirmedDeposits } = await import('./deposits');
     const { getUserBalance } = await import('../ledger');
-    const dep = await simulateDeposit(userId, 'elysium', 'USDT', toMicro('100'));
+    const dep = await simulateDeposit(userId, 'solana', 'USDT', toMicro('100'));
     expect(dep.status).toBe('credited');
     expect(dep.credited).toBe('99.90');
     await creditConfirmedDeposits();

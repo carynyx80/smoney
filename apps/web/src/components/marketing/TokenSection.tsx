@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { TIERS, fromMicro, FEE_SPLIT_BPS, HOME_CHAIN, TOKEN_LAUNCH } from '@smoney/shared';
+import { TIERS, fromMicro, FEE_SPLIT_BPS, TOKEN_LAUNCH } from '@smoney/shared';
 import { LaunchCountdown } from './LaunchCountdown';
 import { CountUp } from '@/components/ui/CountUp';
 import { Reveal } from '@/components/ui/Reveal';
@@ -77,7 +77,7 @@ export function TokenSection() {
             <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $SMY</h2></Reveal>
             <Reveal delay={0.12}>
               <p className="mk-lead mt-5">
-                $SMY is the community token. It goes live with Smoney mainnet on {TOKEN_LAUNCH.label}. From then on, 10% of every fee buys $SMY on Hyperliquid and burns it. The other 90% goes to the Smoney treasury, which pays for airdrops, marketing and running Smoney. The token lives on Elysium mainnet (chain ID {HOME_CHAIN.chainId ?? 99901}). You never need it to use the app.
+                $SMY is the community token. It goes live with Smoney mainnet on {TOKEN_LAUNCH.label}. From then on, 10% of every fee buys $SMY on Solana and burns it. The other 90% goes to the Smoney treasury, which pays for airdrops, marketing and running Smoney. The token lives on Solana. You never need it to use the app.
               </p>
             </Reveal>
             <Reveal delay={0.18}>
@@ -113,7 +113,7 @@ export function TokenSection() {
             <div className="two-corner-glow relative overflow-hidden rounded-[24px] border border-[var(--line)] p-5 sm:p-7">
               <div className="flex items-center justify-between gap-3">
                 <span className="chip"><span className="status-dot" aria-hidden="true" />{data?.live ? 'Live' : 'Demo data'}</span>
-                <span className="mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted-2)]">Burned on Elysium</span>
+                <span className="mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted-2)]">Burned on Solana</span>
               </div>
               <dl className="mt-6 grid grid-cols-2 gap-4">
                 <div className="min-w-0">

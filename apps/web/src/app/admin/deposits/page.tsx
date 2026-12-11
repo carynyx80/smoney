@@ -39,7 +39,7 @@ export default function AdminDeposits() {
 
 function SimulateDeposit() {
   const [handle, setHandle] = useState('');
-  const [network, setNetwork] = useState('elysium');
+  const [network, setNetwork] = useState('solana');
   const [token, setToken] = useState('USDC');
   const [amount, setAmount] = useState('100');
   const [reason, setReason] = useState('');

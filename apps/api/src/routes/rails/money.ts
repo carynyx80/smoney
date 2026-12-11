@@ -66,12 +66,12 @@ export async function registerMoneyRoutes(app: FastifyInstance) {
   // ---------------- linked wallets (signed-in users only)
   app.get('/v1/wallets', { preHandler: requireSession }, async (req) => listWallets(userOf(req).id));
   app.post('/v1/wallets/challenge', { preHandler: requireSession, config: { rateLimit: RATE_LIMITS.auth } }, async (req) => {
-    const b = parse(z.object({ address: z.string().trim().min(40).max(44) }), req.body);
+    const b = parse(z.object({ address: z.string().trim().min(32).max(44) }), req.body);
     const u = userOf(req);
     return walletChallenge(u.id, u.primaryHandle, b.address);
   });
   app.post('/v1/wallets', { preHandler: requireSession, config: { rateLimit: RATE_LIMITS.auth } }, async (req) => {
-    const b = parse(z.object({ address: z.string().trim().min(40).max(44), signature: z.string().trim().min(10).max(200), label: z.string().max(40).optional() }), req.body);
+    const b = parse(z.object({ address: z.string().trim().min(32).max(44), signature: z.string().trim().min(10).max(200), label: z.string().max(40).optional() }), req.body);
     return linkWallet(userOf(req).id, b);
   });
   app.delete('/v1/wallets/:id', { preHandler: requireSession }, async (req) => {

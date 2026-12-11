@@ -1,5 +1,5 @@
 /**
- * Live EVM wallet layer (Elysium, Hyperliquid/HyperEVM and any other EVM network in CHAINS).
+ * Live EVM wallet layer (Ethereum, Base, BNB Chain, Hyperliquid/HyperEVM: every EVM network in CHAINS).
  *
  * Keys come from ONE secret, HD_MASTER_SEED: a BIP-39 mnemonic (12-24 words) or a 0x hex seed.
  *   deposit address of user N : m/44'/60'/0'/0/N   (same address on every EVM chain)
@@ -24,7 +24,6 @@ export const DEPOSIT_PATH = (index: number): EvmPath => `m/44'/60'/0'/0/${index}
 export const HOT_WALLET_PATH: EvmPath = `m/44'/60'/1'/0/0`;
 
 const NATIVE: Partial<Record<NetworkId, { name: string; symbol: string }>> = {
-  elysium: { name: 'HYPE', symbol: 'HYPE' },
   hyperliquid: { name: 'HYPE', symbol: 'HYPE' },
   ethereum: { name: 'Ether', symbol: 'ETH' },
   base: { name: 'Ether', symbol: 'ETH' },
@@ -69,7 +68,7 @@ export function depositAccount(env: EnvBag, index: number): LocalAccount {
   return deriveAccount(env, DEPOSIT_PATH(index));
 }
 
-/** Hot wallet: pays gas top-ups, crypto withdrawals and the Elysium burn. */
+/** Hot wallet (EVM): pays gas top-ups and crypto withdrawals on EVM networks. */
 export function hotWallet(env: EnvBag): LocalAccount {
   const pk = envStr(env, 'HOT_WALLET_PRIVATE_KEY');
   if (pk) return privateKeyToAccount((pk.startsWith('0x') ? pk : `0x${pk}`) as Hex);

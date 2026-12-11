@@ -124,7 +124,7 @@ describe('createProviders', () => {
     expect(p.card.mode).toBe('mock');
     expect(p.kyc.mode).toBe('mock');
     expect(p.resolvers.map((r) => r.platform)).toEqual(['x', 'tiktok', 'instagram', 'telegram', 'youtube', 'facebook', 'github']);
-    expect(Object.keys(p.chains).sort()).toEqual(['base', 'bnb', 'elysium', 'ethereum', 'hyperliquid', 'solana', 'tron']);
+    expect(Object.keys(p.chains).sort()).toEqual(['base', 'bnb', 'ethereum', 'hyperliquid', 'solana', 'tron']);
     expect(Object.keys(p.oauth).sort()).toEqual(['facebook', 'github', 'instagram', 'telegram', 'tiktok', 'x', 'youtube']);
     expect(p.token.address).toBeNull();
     expect(await p.token.circulatingSupply()).toBe(1_000_000_000n);

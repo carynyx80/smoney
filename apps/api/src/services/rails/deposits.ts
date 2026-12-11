@@ -51,7 +51,7 @@ export async function ensureDepositAddresses(userId: string) {
   return have;
 }
 
-/** Deposit networks with the user's address. Elysium (home) first, as in CHAINS. */
+/** Deposit networks with the user's address. Solana (home) first, as in CHAINS. */
 export async function listDepositAddresses(userId: string) {
   if (!providers.features.deposits) return [];
   if (isDirect()) {
