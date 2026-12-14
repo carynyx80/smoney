@@ -10,6 +10,8 @@ export * from './addresses';
 export * from './evm';
 export * from './mock';
 export * from './solana';
+export * from './solanaSend';
+export * from './solanaTx';
 export * from './tron';
 export * from './wallet';
 

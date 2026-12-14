@@ -217,7 +217,7 @@ function ClaimForm({ network, networkName }: { network: string; networkName: str
   return (
     <Card as="form" onSubmit={submit} className="flex flex-col gap-3">
       <div><h2 className="text-lg font-semibold">Already sent it?</h2><p className="text-sm text-[var(--muted)]">Not showing up? Paste the transaction link or hash from {networkName}. It must come from a wallet you linked.</p></div>
-      <TextField label="Transaction link or hash" className="mono" placeholder="0x…" value={tx} onChange={(e) => setTx(e.target.value)} autoComplete="off" spellCheck={false} />
+      <TextField label="Transaction link or hash" className="mono" placeholder={network === 'solana' ? 'Signature or Solscan link' : '0x…'} value={tx} onChange={(e) => setTx(e.target.value)} autoComplete="off" spellCheck={false} />
       <InlineError>{err}</InlineError>
       <button type="submit" className="btn btn-primary self-start" disabled={busy || tx.trim().length < 20}>{busy ? 'Checking…' : 'Find my payment'}</button>
     </Card>

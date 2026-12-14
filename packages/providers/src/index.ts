@@ -2,7 +2,7 @@
  * @smoney/providers: every external dependency behind an interface, with a deterministic mock
  * (forced when PAPER_MODE=true) and real/sandbox adapters selected by env.
  */
-import { CHAINS, type NetworkId, type TokenId } from '@smoney/shared';
+import { CHAINS, getChain, type NetworkId, type TokenId } from '@smoney/shared';
 import { HealthTracker, instrument } from './health';
 import type {
   BuybackProvider, CardIssuer, ChainWatcher, DepositAddressProvider, EmailSender, GasStation, KycProvider, OAuthProvider,
@@ -22,7 +22,7 @@ import { YellowCardOffRamp } from './offramp/yellowcard';
 import { BridgeOffRamp } from './offramp/bridge';
 import { OffRampRouter, type OffRampWithCoverage } from './offramp/router';
 import {
-  companyWallet, createChainWatchers, EvmGasStation, HdDepositAddressProvider, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
+  companyWallet, createChainWatchers, EvmGasStation, hasSolanaHotWallet, HdDepositAddressProvider, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
 } from './chains';
 import { OAUTH_PLATFORMS } from './oauth';
 import { createKyc } from './kyc';
@@ -103,6 +103,8 @@ export interface Features {
   depositMode: 'hd' | 'direct';
   /** send USDC/USDT from the balance to an outside wallet */
   withdrawals: boolean;
+  /** networks withdrawals can be sent on (each needs its hot wallet: EVM key/seed, Solana key) */
+  withdrawNetworks: NetworkId[];
   onramp: boolean;
   /** bank / mobile-money cash-out */
   cashout: boolean;
@@ -132,7 +134,7 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
   if (paper) {
     return {
       networks: CHAINS.map((c) => c.id), tokens: Object.fromEntries(CHAINS.map((c) => [c.id, c.tokens])),
-      deposits: true, depositMode: 'hd', withdrawals: true, onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
+      deposits: true, depositMode: 'hd', withdrawals: true, withdrawNetworks: CHAINS.map((c) => c.id), onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
       // Public beta: mock sign-in would let anyone pose as any handle, so it is off unless ALLOW_DEMO_LOGIN.
       signIn: (envStr(env, 'ALLOW_DEMO_LOGIN') === 'true' ? [...OAUTH_PLATFORMS] : []) as OAuthPlatform[],
       demoLogin: envStr(env, 'ALLOW_DEMO_LOGIN') === 'true', betaLogin: true,
@@ -141,8 +143,10 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
   const seed = Boolean(envStr(env, 'HD_MASTER_SEED'));
   // With a seed: per-user deposit addresses. Without: direct deposits to the company wallet of each network.
   const depositMode: 'hd' | 'direct' = seed ? 'hd' : 'direct';
-  const networks = liveNetworks(env).filter((n) => seed || companyWallet(env, n));
-  const hot = Boolean(seed || envStr(env, 'HOT_WALLET_PRIVATE_KEY'));
+  // Solana is direct-only (deposits to the company wallet from a linked wallet), so it is offered only without a seed.
+  const networks = liveNetworks(env).filter((n) => (getChain(n)?.kind === 'solana' ? !seed && companyWallet(env, n) : seed || companyWallet(env, n)));
+  const hotEvm = Boolean(seed || envStr(env, 'HOT_WALLET_PRIVATE_KEY'));
+  const withdrawNetworks = networks.filter((n) => (getChain(n)?.kind === 'solana' ? hasSolanaHotWallet(env) : hotEvm));
   const has = (k: string) => Boolean(envStr(env, k));
   const kycProvider = String(env.KYC_PROVIDER ?? '').toLowerCase();
   return {
@@ -150,7 +154,8 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
     tokens: Object.fromEntries(networks.map((n) => [n, liveTokens(env, n)])),
     deposits: networks.length > 0,
     depositMode,
-    withdrawals: networks.length > 0 && hot && String(env.WITHDRAWALS_ENABLED ?? 'true').toLowerCase() !== 'false',
+    withdrawals: withdrawNetworks.length > 0 && String(env.WITHDRAWALS_ENABLED ?? 'true').toLowerCase() !== 'false',
+    withdrawNetworks,
     onramp: Object.values(ONRAMP_KEYS).some(has),
     cashout: Object.values(OFFRAMP_KEYS).some(has),
     card: String(env.CARD_ISSUER ?? '').toLowerCase() === 'stablecard' && has('CARD_ISSUER_API_KEY'),

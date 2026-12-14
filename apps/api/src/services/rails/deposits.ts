@@ -14,9 +14,11 @@ import { audit } from '../../lib/audit';
 import { getOrCreateAccount, transfer } from '../ledger';
 import { pushBalance, sideEffects, usd } from './common';
 import { watcher } from './providerAccess';
-import { companyWallet } from '@smoney/providers';
+import { companyWallet, parseSolanaSignature } from '@smoney/providers';
 
 const isDirect = () => !providers.paperMode && providers.features.depositMode === 'direct';
+/** EVM addresses compare case-insensitively (stored lowercase); Solana base58 is case-sensitive (stored as is). */
+export const normAddress = (network: string, a: string) => (getChain(network)?.kind === 'evm' ? a.toLowerCase() : a);
 /** Where direct deposits go on a network (the company wallet), or null. */
 export function directAddress(network: string): string | null {
   return companyWallet(providerEnv as Record<string, string | undefined>, network as NetworkId);
@@ -272,7 +274,7 @@ async function recordDirect(userId: string, network: string, d: Observed) {
   }
   try {
     return await prisma.deposit.create({
-      data: { userId, ...key, token: d.token, fromAddress: d.from?.toLowerCase() ?? null, amount: d.amount, confirmations: d.confirmations, status: d.confirmations > 0 ? 'CONFIRMING' : 'DETECTED' },
+      data: { userId, ...key, token: d.token, fromAddress: d.from ? normAddress(network, d.from) : null, amount: d.amount, confirmations: d.confirmations, status: d.confirmations > 0 ? 'CONFIRMING' : 'DETECTED' },
     });
   } catch {
     return prisma.deposit.findUnique({ where: { network_txHash_address_logIndex: key } }).then((r) => (r && r.userId === userId ? r : null));
@@ -289,12 +291,12 @@ async function pollDirectDeposits(log?: Log): Promise<{ detected: number }> {
     try {
       const cursor = (await redis.get(cursorKey(`direct:${chain.id}`))) ?? null;
       const res = await w.poll([company], cursor);
-      const senders = [...new Set(res.deposits.map((d) => d.from?.toLowerCase()).filter((x): x is string => Boolean(x)))];
+      const senders = [...new Set(res.deposits.map((d) => (d.from ? normAddress(chain.id, d.from) : null)).filter((x): x is string => Boolean(x)))];
       const owners = senders.length ? await prisma.linkedWallet.findMany({ where: { address: { in: senders } }, select: { address: true, userId: true } }) : [];
       const byWallet = new Map(owners.map((o) => [o.address, o.userId]));
       for (const d of res.deposits) {
         if (!activeTokens(chain).includes(d.token)) continue;
-        const userId = d.from ? byWallet.get(d.from.toLowerCase()) : undefined;
+        const userId = d.from ? byWallet.get(normAddress(chain.id, d.from)) : undefined;
         if (!userId) continue; // unknown sender: the user can claim it after linking the wallet
         const before = await prisma.deposit.count({ where: { network: chain.id, txHash: d.txHash, address: d.address, logIndex: d.logIndex ?? -1 } });
         if (await recordDirect(userId, chain.id, d) && before === 0) detected++;
@@ -307,8 +309,9 @@ async function pollDirectDeposits(log?: Log): Promise<{ detected: number }> {
   return { detected };
 }
 
-/** Pull a 0x transaction hash out of a hash or an explorer link. */
-export function parseTxHash(input: string): string | null {
+/** Pull a transaction id out of a hash or an explorer link: 0x hash (EVM) or base58 signature (Solana). */
+export function parseTxHash(input: string, kind: 'evm' | 'solana' | 'tron' = 'evm'): string | null {
+  if (kind === 'solana') return parseSolanaSignature(input);
   const m = input.trim().match(/0x[0-9a-fA-F]{64}/);
   return m ? m[0].toLowerCase() : null;
 }
@@ -320,15 +323,15 @@ export function parseTxHash(input: string): string | null {
 export async function claimDeposit(userId: string, input: { network: string; tx: string }, log?: Log) {
   if (!isDirect()) throw new AppError(400, 'not_available', 'Your deposits are detected automatically.');
   const chain = validateNetworkToken(input.network, 'USDC');
-  const txHash = parseTxHash(input.tx);
-  if (!txHash) throw new AppError(400, 'invalid_tx', 'Paste the transaction hash (0x… 64 characters) or its explorer link.');
+  const txHash = parseTxHash(input.tx, chain.kind);
+  if (!txHash) throw new AppError(400, 'invalid_tx', chain.kind === 'solana' ? 'Paste the transaction signature or its Solscan link.' : 'Paste the transaction hash (0x… 64 characters) or its explorer link.');
   const company = directAddress(chain.id);
   const w = watcher(chain.id);
   if (!company || !w?.transfersInTx) throw new AppError(503, 'feature_unavailable', 'Deposits are not available on this network yet.');
   const transfers = (await w.transfersInTx(txHash, company)).filter((d) => activeTokens(chain).includes(d.token));
   if (!transfers.length) throw new AppError(404, 'no_deposit_found', `No USDC sent to the Smoney address on ${chain.name} in that transaction. Check the network and that it succeeded.`);
   const mine = new Set((await prisma.linkedWallet.findMany({ where: { userId }, select: { address: true } })).map((x) => x.address));
-  const ours = transfers.filter((d) => d.from && mine.has(d.from.toLowerCase()));
+  const ours = transfers.filter((d) => d.from && mine.has(normAddress(chain.id, d.from)));
   if (!ours.length) throw new AppError(403, 'wallet_not_linked', 'That payment came from a wallet you have not linked. Link the wallet you sent from, then try again.');
   const rows = [];
   for (const d of ours) {

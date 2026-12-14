@@ -1,6 +1,6 @@
 import { CHAINS, getChain, usdtToUsdc, type NetworkId, type TokenId } from '@smoney/shared';
 import type { ChainWatcher, GasStation, ObservedDeposit, SwapProvider } from '../types';
-import { envStr, httpJson, requireEnv, scaleDecimals, type EnvBag } from '../util';
+import { base58Decode, envStr, httpJson, requireEnv, scaleDecimals, type EnvBag } from '../util';
 import {
   depositAccount, erc20Balance, erc20TransferGasCost, hasMasterSeed, hotWallet, publicClient, sendErc20, sendNative, sweepDestination, toRawUnits,
 } from './wallet';
@@ -200,22 +200,28 @@ export class TreasurySwapProvider implements SwapProvider {
 export function liveTokens(env: EnvBag, network: NetworkId): TokenId[] {
   const chain = getChain(network);
   if (!chain) return [];
+  // Solana: the SPL mints are built in (SOLANA_MINTS, overridable with SOLANA_MINT_<TOKEN>).
+  if (chain.kind === 'solana') return chain.tokens;
   return chain.tokens.filter((t) => tokenContract(env, network, t));
 }
 
 /**
- * Networks offered on mainnet: EVM networks with an RPC URL and at least one stablecoin contract.
+ * Networks offered on mainnet: EVM networks and Solana (direct deposits only) with an RPC URL and at least one stablecoin contract.
  * LIVE_NETWORKS (comma list, e.g. "ethereum,base") narrows it further.
  */
 /** Company wallet for a network (where direct deposits are sent), or null. */
 export function companyWallet(env: EnvBag, network: NetworkId): string | null {
   const v = envStr(env, `COMPANY_WALLET_${network.toUpperCase()}`);
-  return v && /^0x[0-9a-fA-F]{40}$/.test(v) ? v : null;
+  if (!v) return null;
+  if (getChain(network)?.kind === 'solana') {
+    try { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v) && base58Decode(v).length === 32 ? v : null; } catch { return null; }
+  }
+  return /^0x[0-9a-fA-F]{40}$/.test(v) ? v : null;
 }
 
 export function liveNetworks(env: EnvBag): NetworkId[] {
   const only = envStr(env, 'LIVE_NETWORKS')?.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  return CHAINS.filter((c) => c.kind === 'evm' && envStr(env, c.rpcEnv) && liveTokens(env, c.id).length > 0 && (!only || only.includes(c.id))).map((c) => c.id);
+  return CHAINS.filter((c) => (c.kind === 'evm' || c.kind === 'solana') && envStr(env, c.rpcEnv) && liveTokens(env, c.id).length > 0 && (!only || only.includes(c.id))).map((c) => c.id);
 }
 
 /** balanceOf(address) selector 0x70a08231 */
