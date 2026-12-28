@@ -1,6 +1,6 @@
 /** Unified activity feed across payments, card, add money and cash out. */
 import { prisma } from '@okxmoney/db';
-import { fromMicro, PLATFORM_LABEL, type Platform } from '@okxmoney/shared';
+import { fromMicro, networkName, PLATFORM_LABEL, type Platform } from '@okxmoney/shared';
 import { env } from '../env';
 
 export type ActivityKind = 'sent' | 'received' | 'card' | 'add_money' | 'cash_out' | 'fee' | 'refund';
@@ -86,13 +86,13 @@ export async function getActivity(userId: string, opts: { filter?: ActivityFilte
     const orders = await prisma.onRampOrder.findMany({ where: { userId, status: { not: 'QUOTED' }, createdAt }, orderBy: { createdAt: 'desc' }, take });
     for (const o of orders) items.push({ _t: o.createdAt, id: o.id, kind: 'add_money', title: 'Added money', subtitle: o.method.replace('_', ' '), amount: signed(o.amountUsdc, '+'), status: ONRAMP_STATUS[o.status] ?? 'pending', createdAt: o.createdAt.toISOString(), receiptUrl: receipt(o.id) });
     const deps = await prisma.deposit.findMany({ where: { userId, createdAt }, orderBy: { createdAt: 'desc' }, take });
-    for (const d of deps) items.push({ _t: d.createdAt, id: d.id, kind: 'add_money', title: `Deposit from ${d.network.charAt(0).toUpperCase()}${d.network.slice(1)}`, subtitle: `${d.token}`, amount: signed(d.creditedUsdc ?? d.amount, '+'), status: DEPOSIT_STATUS[d.status] ?? 'pending', createdAt: d.createdAt.toISOString(), receiptUrl: receipt(d.id) });
+    for (const d of deps) items.push({ _t: d.createdAt, id: d.id, kind: 'add_money', title: `Deposit from ${networkName(d.network)}`, subtitle: `${d.token}`, amount: signed(d.creditedUsdc ?? d.amount, '+'), status: DEPOSIT_STATUS[d.status] ?? 'pending', createdAt: d.createdAt.toISOString(), receiptUrl: receipt(d.id) });
   }
   if (want('cash_out')) {
     const payouts = await prisma.offRampPayout.findMany({ where: { userId, createdAt }, orderBy: { createdAt: 'desc' }, take, include: { beneficiary: { select: { bankName: true, last4: true } } } });
     for (const p of payouts) items.push({ _t: p.createdAt, id: p.id, kind: 'cash_out', title: `Cash out to ${p.beneficiary?.bankName ?? 'bank'}`, subtitle: `${p.receiveAmount.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${p.receiveCurrency}${p.beneficiary ? ` · ••${p.beneficiary.last4}` : ''}`, amount: signed(p.amountUsdc, '-'), status: PAYOUT_STATUS[p.status] ?? 'pending', createdAt: p.createdAt.toISOString(), receiptUrl: receipt(p.id) });
     const wds = await prisma.chainWithdrawal.findMany({ where: { userId, createdAt }, orderBy: { createdAt: 'desc' }, take });
-    for (const w of wds) items.push({ _t: w.createdAt, id: w.id, kind: 'cash_out', title: `Sent to wallet ${w.toAddress.slice(0, 6)}…${w.toAddress.slice(-4)}`, subtitle: `${w.token} on ${w.network.charAt(0).toUpperCase()}${w.network.slice(1)}`, amount: signed(w.amount, '-'), status: w.status === 'SENT' ? 'completed' : w.status === 'FAILED' ? 'refunded' : 'pending', createdAt: w.createdAt.toISOString() });
+    for (const w of wds) items.push({ _t: w.createdAt, id: w.id, kind: 'cash_out', title: `Sent to wallet ${w.toAddress.slice(0, 6)}…${w.toAddress.slice(-4)}`, subtitle: `${w.token} on ${networkName(w.network)}`, amount: signed(w.amount, '-'), status: w.status === 'SENT' ? 'completed' : w.status === 'FAILED' ? 'refunded' : 'pending', createdAt: w.createdAt.toISOString() });
   }
 
   const q = opts.q?.trim().toLowerCase();

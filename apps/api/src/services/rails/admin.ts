@@ -4,17 +4,19 @@ import { providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';
 import { audit } from '../../lib/audit';
 import { notify, pushRealtime } from '../../lib/events';
+import { NETWORK_IDS } from '@okxmoney/shared';
 import { reconcile } from '../ledger';
 import { refundEscrow } from '../escrow';
 import { jsonSafe, usd } from './common';
 import { serializeDeposit, serializeRecovery } from './deposits';
+import { countWithdrawalsToReview } from './withdrawals';
 import { failPayout, retryPayout, serializePayout } from './offramp';
 
 const take = (n?: number) => Math.min(Math.max(n ?? 50, 1), 200);
 
 export async function overview() {
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000);
-  const [users, volumeAll, volume30, escrow, fees, burns, deposits, payoutsProcessing, risk, recon, accounts] = await Promise.all([
+  const [users, volumeAll, volume30, escrow, fees, burns, deposits, payoutsProcessing, risk, recon, accounts, reviewWithdrawals, strandedDeposits] = await Promise.all([
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.payment.aggregate({ where: { mode: 'LIVE', status: { in: ['COMPLETED', 'CLAIMED', 'PENDING_CLAIM'] } }, _sum: { amount: true }, _count: true }),
     prisma.payment.aggregate({ where: { mode: 'LIVE', status: { in: ['COMPLETED', 'CLAIMED', 'PENDING_CLAIM'] }, createdAt: { gte: since } }, _sum: { amount: true }, _count: true }),
@@ -26,6 +28,8 @@ export async function overview() {
     prisma.riskFlag.count({ where: { status: 'OPEN' } }),
     prisma.reconciliationRun.findFirst({ orderBy: { createdAt: 'desc' } }),
     prisma.ledgerAccount.findMany({ where: { userId: null, mode: 'LIVE' }, select: { type: true, balance: true } }),
+    countWithdrawalsToReview(),
+    prisma.deposit.count({ where: { status: { in: ['DETECTED', 'CONFIRMING'] }, network: { notIn: NETWORK_IDS } } }),
   ]);
   return {
     users,
@@ -37,6 +41,10 @@ export async function overview() {
     payoutsProcessing,
     openRiskFlags: risk,
     reconciliation: recon ? { ok: recon.ok, drift: usd(recon.drift, 6), at: recon.createdAt.toISOString() } : null,
+    alerts: [
+      ...(reviewWithdrawals ? [`${reviewWithdrawals} withdrawal(s) were signed on a network we no longer use. Check each one on its explorer and settle it in Cash-outs.`] : []),
+      ...(strandedDeposits ? [`${strandedDeposits} deposit(s) on a network we no longer use were never fully confirmed, so they were not credited. Check them in Deposits.`] : []),
+    ],
     systemAccounts: Object.fromEntries(accounts.map((a) => [a.type, usd(a.balance)])),
     providers: providers.health().map((h) => ({ name: h.name, ok: h.ok, disabled: h.disabled })),
   };
@@ -146,8 +154,10 @@ export async function providerHealth() {
 /** Persist the in-memory health snapshot (worker / admin call) and re-apply persisted disabled switches. */
 export async function syncProviderStates() {
   const states = await prisma.providerState.findMany({ where: { disabled: true } });
-  for (const s of states) providers.setDisabled(s.name, true);
-  for (const h of providers.health()) {
+  const health = providers.health();
+  // Rows of removed providers (e.g. watchers of retired networks) stay in the table but are ignored.
+  for (const s of states) if (health.some((h) => h.name === s.name)) providers.setDisabled(s.name, true);
+  for (const h of health) {
     await prisma.providerState.upsert({
       where: { name: h.name },
       update: { latencyMs: h.latencyMs, lastSuccessAt: h.lastSuccessAt ?? undefined },

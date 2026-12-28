@@ -1,5 +1,5 @@
 'use client';
-import { getChain } from '@okxmoney/shared';
+import { networkName } from '@okxmoney/shared';
 import { ActionButton, AdminTable, Mono } from '@/components/app/admin';
 import { StatusChip } from '@/components/app/primitives';
 import { dateTime, shortAddr, usd } from '@/lib/format';
@@ -17,7 +17,7 @@ export default function AdminRecoveries() {
       cols={[
         { key: 'when', label: 'Filed', render: (r) => dateTime(r.createdAt) },
         { key: 'user', label: 'User', render: (r) => (r.userId ? <Mono title={r.userId}>{String(r.userId).slice(-8)}</Mono> : '—') },
-        { key: 'net', label: 'Network', render: (r) => getChain(r.network)?.name ?? r.network },
+        { key: 'net', label: 'Network', render: (r) => networkName(r.network) },
         { key: 'tok', label: 'Token', render: (r) => r.token },
         { key: 'amt', label: 'Amount', className: 'text-right', render: (r) => (r.amount ? <Mono>{usd(r.amount)}</Mono> : '—') },
         { key: 'tx', label: 'Tx hash', render: (r) => <Mono title={r.txHash}>{shortAddr(r.txHash ?? '', 8)}</Mono> },

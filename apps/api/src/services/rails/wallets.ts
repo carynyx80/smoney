@@ -1,11 +1,12 @@
 /**
- * Linked wallets: a user proves they own a wallet by signing a one-time message. EVM wallets (personal_sign) are the
- * airdrop prize wallets (paid on X Layer); both EVM and Solana wallets (ed25519 signMessage) credit direct USDC deposits.
+ * Linked wallets: a user proves they own an X Layer (0x) wallet by signing a one-time message (personal_sign). It receives
+ * airdrop prizes and credits direct USDC deposits. Solana wallets linked before Okxmoney became X Layer only are still
+ * listed and can be unlinked, but do nothing.
  */
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@okxmoney/db';
 import { CHAINS } from '@okxmoney/shared';
-import { hotWallet, isEvmAddress, isSolanaAddress, recoverMessageAddress, verifySolanaSignature } from '@okxmoney/providers';
+import { hotWallet, isEvmAddress, recoverMessageAddress } from '@okxmoney/providers';
 import { providerEnv } from '../../lib/providers';
 import { redis } from '../../lib/redis';
 import { AppError } from '../../lib/errors';
@@ -18,15 +19,14 @@ const key = (userId: string, address: string) => `wallet-link:${userId}:${addres
 
 function normalise(address: string): string {
   const a = address.trim();
-  if (isSolanaAddress(a)) return a; // base58 is case-sensitive
-  if (!isEvmAddress(a)) throw new AppError(400, 'invalid_address', 'That does not look like a wallet address. Paste your X Layer (0x…) address.');
+  if (!isEvmAddress(a)) throw new AppError(400, 'invalid_address', 'That is not an X Layer wallet address. Paste your 0x… address.');
   return a.toLowerCase();
 }
 
 /** Company and hot wallets can never be linked to a user. */
 function reserved(): Set<string> {
   const out = new Set<string>();
-  for (const c of CHAINS) { const a = directAddress(c.id); if (a) out.add(c.kind === 'evm' ? a.toLowerCase() : a); }
+  for (const c of CHAINS) { const a = directAddress(c.id); if (a) out.add(a.toLowerCase()); }
   try { out.add(hotWallet(providerEnv as Record<string, string | undefined>).address.toLowerCase()); } catch { /* no hot wallet */ }
   return out;
 }
@@ -62,14 +62,10 @@ export async function linkWallet(userId: string, input: { address: string; signa
   const message = await redis.get(key(userId, address));
   if (!message) throw new AppError(400, 'challenge_expired', 'That signing request expired. Start again.');
   const sig = input.signature.trim();
-  if (isSolanaAddress(address)) {
-    if (!verifySolanaSignature(address, message, sig)) throw new AppError(400, 'invalid_signature', 'That signature does not match this wallet and message.');
-  } else {
-    if (!/^0x[0-9a-fA-F]{130}$/.test(sig)) throw new AppError(400, 'invalid_signature', 'That signature is not valid. Copy the full 0x… signature.');
-    let signer: string;
-    try { signer = (await recoverMessageAddress({ message, signature: sig as `0x${string}` })).toLowerCase(); } catch { throw new AppError(400, 'invalid_signature', 'That signature is not valid.'); }
-    if (signer !== address) throw new AppError(400, 'signature_mismatch', 'That signature was made by a different wallet.');
-  }
+  if (!/^0x[0-9a-fA-F]{130}$/.test(sig)) throw new AppError(400, 'invalid_signature', 'That signature is not valid. Copy the full 0x… signature.');
+  let signer: string;
+  try { signer = (await recoverMessageAddress({ message, signature: sig as `0x${string}` })).toLowerCase(); } catch { throw new AppError(400, 'invalid_signature', 'That signature is not valid.'); }
+  if (signer !== address) throw new AppError(400, 'signature_mismatch', 'That signature was made by a different wallet.');
   await redis.del(key(userId, address));
   const taken = await prisma.linkedWallet.findUnique({ where: { address } });
   if (taken) {

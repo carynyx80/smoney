@@ -1,6 +1,6 @@
 'use client';
 
-import { HOME_CHAIN, txUrl, type NetworkId } from '@okxmoney/shared';
+import { HOME_CHAIN, txUrl } from '@okxmoney/shared';
 import { CountUp } from '@/components/ui/CountUp';
 import { Reveal } from '@/components/ui/Reveal';
 import { BurnBars, ContractAddress } from './TokenSection';
@@ -12,10 +12,6 @@ function ago(iso: string) {
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
   return `${Math.floor(s / 86400)}d ago`;
-}
-
-function explorer(chain: string, hash: string) {
-  try { return txUrl((chain || HOME_CHAIN.id) as NetworkId, hash); } catch { return txUrl(HOME_CHAIN.id, hash); }
 }
 
 /** Public burn tracker (spec 12). Polls /sm-api/v1/burn every 15s; demo data when offline. */
@@ -76,8 +72,8 @@ export function BurnTracker() {
                   <p className="mono truncate text-[14px] text-white">{Math.round(b.tokensBurned).toLocaleString('en-US')} OMY</p>
                   <p className="mono text-[12px] text-[var(--muted-2)]">${b.usdSpent.toFixed(2)} · {ago(b.createdAt)}</p>
                 </div>
-                {b.burnTxHash ? (
-                  <a href={explorer(b.chain, b.burnTxHash)} target="_blank" rel="noopener noreferrer" className="mono inline-flex min-h-[44px] shrink-0 items-center gap-1 text-[12px] text-[var(--muted)] hover:text-white" aria-label={`View burn transaction ${b.burnTxHash.slice(0, 10)} on explorer`}>
+                {b.burnTxHash && txUrl(b.chain, b.burnTxHash) ? (
+                  <a href={txUrl(b.chain, b.burnTxHash)!} target="_blank" rel="noopener noreferrer" className="mono inline-flex min-h-[44px] shrink-0 items-center gap-1 text-[12px] text-[var(--muted)] hover:text-white" aria-label={`View burn transaction ${b.burnTxHash.slice(0, 10)} on explorer`}>
                     {b.burnTxHash.slice(0, 6)}…{b.burnTxHash.slice(-4)}
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
                   </a>

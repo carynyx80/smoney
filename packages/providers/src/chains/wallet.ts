@@ -1,8 +1,8 @@
 /**
- * Live EVM wallet layer (X Layer, Ethereum, Base, BNB Chain, Hyperliquid/HyperEVM: every EVM network in CHAINS).
+ * Live EVM wallet layer for X Layer.
  *
  * Keys come from ONE secret, HD_MASTER_SEED: a BIP-39 mnemonic (12-24 words) or a 0x hex seed.
- *   deposit address of user N : m/44'/60'/0'/0/N   (same address on every EVM chain)
+ *   deposit address of user N : m/44'/60'/0'/0/N
  *   hot wallet (gas + payouts) : m/44'/60'/1'/0/0   (override with HOT_WALLET_PRIVATE_KEY)
  * Sweeps go to COMPANY_WALLET_<NETWORK> when set, otherwise to the hot wallet.
  *
@@ -23,12 +23,8 @@ type EvmPath = `m/44'/60'/${string}`;
 export const DEPOSIT_PATH = (index: number): EvmPath => `m/44'/60'/0'/0/${index}`;
 export const HOT_WALLET_PATH: EvmPath = `m/44'/60'/1'/0/0`;
 
-const NATIVE: Partial<Record<NetworkId, { name: string; symbol: string }>> = {
+const NATIVE: Record<NetworkId, { name: string; symbol: string }> = {
   xlayer: { name: 'OKB', symbol: 'OKB' },
-  hyperliquid: { name: 'HYPE', symbol: 'HYPE' },
-  ethereum: { name: 'Ether', symbol: 'ETH' },
-  base: { name: 'Ether', symbol: 'ETH' },
-  bnb: { name: 'BNB', symbol: 'BNB' },
 };
 
 /** Is HD_MASTER_SEED (or HOT_WALLET_PRIVATE_KEY for the hot wallet) present? */
@@ -69,7 +65,7 @@ export function depositAccount(env: EnvBag, index: number): LocalAccount {
   return deriveAccount(env, DEPOSIT_PATH(index));
 }
 
-/** Hot wallet (EVM): pays gas top-ups and crypto withdrawals on EVM networks. */
+/** Hot wallet: pays gas top-ups and crypto withdrawals. */
 export function hotWallet(env: EnvBag): LocalAccount {
   const pk = envStr(env, 'HOT_WALLET_PRIVATE_KEY');
   if (pk) return privateKeyToAccount((pk.startsWith('0x') ? pk : `0x${pk}`) as Hex);
@@ -94,7 +90,7 @@ const chainCache = new Map<string, Promise<Chain>>();
 /** viem Chain for a network. The chain id is read from the RPC (eth_chainId) unless CHAIN_ID_<NETWORK> is set. */
 export function evmChain(env: EnvBag, network: NetworkId): Promise<Chain> {
   const cfg = getChain(network);
-  if (!cfg || cfg.kind !== 'evm') throw new Error(`${network} is not an EVM network`);
+  if (!cfg) throw new Error(`Unknown network ${network}`);
   const url = requireEnv(env, `${cfg.name} RPC`, [cfg.rpcEnv])[cfg.rpcEnv];
   const key = `${network}|${url}`;
   let p = chainCache.get(key);
@@ -106,7 +102,7 @@ export function evmChain(env: EnvBag, network: NetworkId): Promise<Chain> {
         const probe = createPublicClient({ transport: http(url, { timeout: 15_000 }) });
         id = await probe.getChainId();
       }
-      const native = NATIVE[network] ?? { name: 'Native', symbol: 'NATIVE' };
+      const native = NATIVE[network];
       return defineChain({ id, name: cfg.name, nativeCurrency: { ...native, decimals: 18 }, rpcUrls: { default: { http: [url] } } });
     })();
     p.catch(() => chainCache.delete(key));

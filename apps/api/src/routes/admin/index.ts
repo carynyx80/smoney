@@ -11,7 +11,7 @@ import { amountToMicro, parse, requirePaper, userOf } from '../../services/rails
 import { simulateDeposit } from '../../services/rails/deposits';
 import { runBuyback, distributeHolderRewards } from '../../services/rails/token';
 import * as A from '../../services/rails/admin';
-import { treasury } from '../../services/rails/withdrawals';
+import { resolveRetiredWithdrawal, treasury, withdrawalsToReview } from '../../services/rails/withdrawals';
 import { adminListSubmissions, reviewSubmission } from '../../services/beta';
 
 const read = { preHandler: requireRole('ADMIN', 'SUPPORT') };
@@ -79,6 +79,13 @@ export async function registerAdminRoutes(app: FastifyInstance): Promise<void> {
   app.get('/v1/admin/payouts', read, async (req) => ({ items: await A.payouts(parse(Q, req.query).status) }));
   app.post('/v1/admin/payouts/:id/retry', write, async (req) => A.adminRetryPayout(actor(req), parse(IdParam, req.params).id, parse(Reason, req.body).reason));
   app.post('/v1/admin/payouts/:id/fail', write, async (req) => A.adminFailPayout(actor(req), parse(IdParam, req.params).id, parse(Reason, req.body).reason));
+
+  // wallet withdrawals signed on a network that is no longer supported
+  app.get('/v1/admin/withdrawals/review', read, async () => ({ items: await withdrawalsToReview() }));
+  app.post('/v1/admin/withdrawals/:id/resolve', write, async (req) => {
+    const b = parse(Reason.extend({ outcome: z.enum(['sent', 'refund']) }), req.body);
+    return resolveRetiredWithdrawal(actor(req), parse(IdParam, req.params).id, b.outcome, b.reason, req.log);
+  });
 
   // kyc
   app.get('/v1/admin/kyc', read, async (req) => ({ items: await A.kycCases(parse(Q, req.query).status) }));

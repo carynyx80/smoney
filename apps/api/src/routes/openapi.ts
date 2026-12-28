@@ -44,7 +44,7 @@ export function buildOpenApi() {
       title: 'Okxmoney API',
       version: '1.0.0',
       description:
-        'Send money to anyone by username. Auth with `Authorization: Bearer sm_test_…` (sandbox, fake money) or `sm_live_…`. Errors are `{ "error": { "code", "message" } }`. Webhooks are signed with `Okxmoney-Signature: t=<unix>,v1=<hex hmac-sha256 of "t.rawBody">`; reject events older than 5 minutes.',
+        'Send money to anyone by username. Auth with `Authorization: Bearer sm_test_…` (sandbox, fake money) or `sm_live_…`. X Layer (chain id 196) is the only supported blockchain network. Errors are `{ "error": { "code", "message" } }`. Webhooks are signed with `Okxmoney-Signature: t=<unix>,v1=<hex hmac-sha256 of "t.rawBody">`; reject events older than 5 minutes.',
     },
     servers: [{ url: env.API_URL.replace(/\/$/, '') }],
     components: { schemas: components, securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: 'sm_test_… or sm_live_… API key' } } },

@@ -4,8 +4,8 @@
  * Worker entry points: pollDeposits, creditConfirmedDeposits, sweepDeposits, simulateDeposit.
  */
 import { randomBytes } from 'node:crypto';
-import { prisma } from '@okxmoney/db';
-import { formatUsd, getChain, txUrl, usdtToUsdc, type ChainConfig, type NetworkId, type TokenId } from '@okxmoney/shared';
+import { prisma, type DepositStatus } from '@okxmoney/db';
+import { formatUsd, getChain, NETWORK_IDS, networkName, recordedNetwork, txUrl, usdtToUsdc, type ChainConfig, type NetworkId, type TokenId } from '@okxmoney/shared';
 import { providerEnv, providers } from '../../lib/providers';
 import { redis } from '../../lib/redis';
 import { AppError } from '../../lib/errors';
@@ -14,11 +14,11 @@ import { audit } from '../../lib/audit';
 import { getOrCreateAccount, transfer } from '../ledger';
 import { pushBalance, sideEffects, usd } from './common';
 import { watcher } from './providerAccess';
-import { companyWallet, parseSolanaSignature } from '@okxmoney/providers';
+import { companyWallet } from '@okxmoney/providers';
 
 const isDirect = () => !providers.paperMode && providers.features.depositMode === 'direct';
-/** EVM addresses compare case-insensitively (stored lowercase); Solana base58 is case-sensitive (stored as is). */
-export const normAddress = (network: string, a: string) => (getChain(network)?.kind === 'evm' ? a.toLowerCase() : a);
+/** Addresses compare case-insensitively (stored lowercase). */
+const normAddress = (a: string) => a.toLowerCase();
 /** Where direct deposits go on a network (the company wallet), or null. */
 export function directAddress(network: string): string | null {
   return companyWallet(providerEnv as Record<string, string | undefined>, network as NetworkId);
@@ -26,7 +26,7 @@ export function directAddress(network: string): string | null {
 
 type Log = { warn: (o: object, m: string) => void; info?: (o: object, m: string) => void };
 
-/** Networks deposits are offered on right now (paper: all; mainnet: configured networks). Home chain first. */
+/** Networks deposits are offered on right now (X Layer; on mainnet only once it is configured). */
 export function activeChains(): ChainConfig[] {
   return providers.features.networks.map((n) => getChain(n)!).filter(Boolean);
 }
@@ -53,7 +53,7 @@ export async function ensureDepositAddresses(userId: string) {
   return have;
 }
 
-/** Deposit networks with the user's address. X Layer (home) first, as in CHAINS. */
+/** Deposit networks (X Layer) with the user's address. */
 export async function listDepositAddresses(userId: string) {
   if (!providers.features.deposits) return [];
   if (isDirect()) {
@@ -87,12 +87,11 @@ export async function listDeposits(userId: string) {
 }
 
 export function serializeDeposit(d: { id: string; network: string; token: string; txHash: string; amount: bigint; creditedUsdc: bigint | null; confirmations: number; status: string; sweepTxHash: string | null; createdAt: Date; userId?: string; address?: string }) {
-  const chain = getChain(d.network);
   return {
-    id: d.id, network: d.network, networkName: chain?.name ?? d.network, token: d.token, txHash: d.txHash,
-    explorerUrl: chain ? txUrl(chain.id, d.txHash) : null,
+    id: d.id, network: d.network, networkName: networkName(d.network), token: d.token, txHash: d.txHash,
+    explorerUrl: txUrl(d.network, d.txHash),
     amount: usd(d.amount), credited: d.creditedUsdc != null ? usd(d.creditedUsdc) : null,
-    confirmations: d.confirmations, requiredConfirmations: chain?.confirmations ?? null,
+    confirmations: d.confirmations, requiredConfirmations: recordedNetwork(d.network)?.confirmations ?? null,
     status: d.status.toLowerCase(), swept: Boolean(d.sweepTxHash), sweepTxHash: d.sweepTxHash,
     createdAt: d.createdAt.toISOString(),
     ...(d.userId ? { userId: d.userId } : {}),
@@ -102,7 +101,7 @@ export function serializeDeposit(d: { id: string; network: string; token: string
 
 function validateNetworkToken(network: string, token: string) {
   const chain = getChain(network);
-  if (!chain || !providers.features.networks.includes(chain.id)) throw new AppError(400, 'unsupported_network', 'That network is not supported.');
+  if (!chain || !providers.features.networks.includes(chain.id)) throw new AppError(400, 'unsupported_network', 'That network is not supported. Okxmoney only uses X Layer.');
   if (!activeTokens(chain).includes(token as TokenId)) throw new AppError(400, 'unsupported_token', `${token} is not supported on ${chain.name}.`);
   return chain;
 }
@@ -116,7 +115,7 @@ export async function simulateDeposit(userId: string, network: NetworkId, token:
   if (amount <= 0n) throw new AppError(400, 'invalid_amount', 'Amount must be greater than zero.');
   const addrs = await ensureDepositAddresses(userId);
   const address = addrs.get(network)!.address;
-  let txHash = chain.kind === 'evm' ? `0x${randomBytes(32).toString('hex')}` : randomBytes(32).toString('hex');
+  let txHash = `0x${randomBytes(32).toString('hex')}`;
   const w = watcher(network) as unknown as { injectDeposit?: (d: { address: string; token: TokenId; amount: bigint; txHash?: string; confirmations?: number }) => { txHash: string } } | null;
   try {
     if (w?.injectDeposit) txHash = w.injectDeposit({ address, token, amount, confirmations: chain.confirmations }).txHash;
@@ -174,11 +173,14 @@ export async function pollDeposits(log?: Log): Promise<{ detected: number }> {
 export async function creditDeposit(depositId: string, log?: Log): Promise<boolean> {
   const dep = await prisma.deposit.findUnique({ where: { id: depositId } });
   if (!dep || (dep.status !== 'DETECTED' && dep.status !== 'CONFIRMING')) return false;
-  const chain = getChain(dep.network);
+  // A deposit recorded on a retired network has no watcher any more: it is credited only if we already saw enough confirmations.
+  const chain = recordedNetwork(dep.network);
   if (!chain) return false;
   let confirmations = dep.confirmations;
   if (confirmations < chain.confirmations) {
-    try { confirmations = Math.max(confirmations, await watcher(dep.network)!.getConfirmations(dep.txHash)); } catch { /* keep old */ }
+    const w = watcher(dep.network);
+    if (!w) return false;
+    try { confirmations = Math.max(confirmations, await w.getConfirmations(dep.txHash)); } catch { /* keep old */ }
     if (confirmations !== dep.confirmations) await prisma.deposit.update({ where: { id: dep.id }, data: { confirmations, status: 'CONFIRMING' } });
     if (confirmations < chain.confirmations) return false;
   }
@@ -222,9 +224,14 @@ export async function creditDeposit(depositId: string, log?: Log): Promise<boole
 }
 
 export async function creditConfirmedDeposits(log?: Log): Promise<{ credited: number }> {
-  const pending = await prisma.deposit.findMany({ where: { status: { in: ['DETECTED', 'CONFIRMING'] } }, orderBy: { createdAt: 'asc' }, take: 200, select: { id: true } });
+  const open = { status: { in: ['DETECTED', 'CONFIRMING'] as DepositStatus[] } };
+  // Retired networks are read separately, so rows that can no longer confirm never crowd out X Layer deposits.
+  const [current, retired] = await Promise.all([
+    prisma.deposit.findMany({ where: { ...open, network: { in: NETWORK_IDS } }, orderBy: { createdAt: 'asc' }, take: 200, select: { id: true } }),
+    prisma.deposit.findMany({ where: { ...open, network: { notIn: NETWORK_IDS } }, orderBy: { confirmations: 'desc' }, take: 50, select: { id: true } }),
+  ]);
   let credited = 0;
-  for (const d of pending) {
+  for (const d of [...current, ...retired]) {
     try { if (await creditDeposit(d.id, log)) credited++; } catch (err) { log?.warn({ err, depositId: d.id }, 'credit deposit failed'); }
   }
   return { credited };
@@ -238,7 +245,7 @@ export async function sweepDeposits(log?: Log): Promise<{ swept: number }> {
     return { swept: r.count };
   }
   const rows = await prisma.deposit.findMany({
-    where: { status: 'CREDITED', sweepTxHash: null }, orderBy: { createdAt: 'asc' }, take: 50,
+    where: { status: 'CREDITED', sweepTxHash: null, network: { in: NETWORK_IDS } }, orderBy: { createdAt: 'asc' }, take: 50,
     include: { user: { select: { derivationIndex: true } } },
   });
   let swept = 0;
@@ -274,7 +281,7 @@ async function recordDirect(userId: string, network: string, d: Observed) {
   }
   try {
     return await prisma.deposit.create({
-      data: { userId, ...key, token: d.token, fromAddress: d.from ? normAddress(network, d.from) : null, amount: d.amount, confirmations: d.confirmations, status: d.confirmations > 0 ? 'CONFIRMING' : 'DETECTED' },
+      data: { userId, ...key, token: d.token, fromAddress: d.from ? normAddress(d.from) : null, amount: d.amount, confirmations: d.confirmations, status: d.confirmations > 0 ? 'CONFIRMING' : 'DETECTED' },
     });
   } catch {
     return prisma.deposit.findUnique({ where: { network_txHash_address_logIndex: key } }).then((r) => (r && r.userId === userId ? r : null));
@@ -291,12 +298,12 @@ async function pollDirectDeposits(log?: Log): Promise<{ detected: number }> {
     try {
       const cursor = (await redis.get(cursorKey(`direct:${chain.id}`))) ?? null;
       const res = await w.poll([company], cursor);
-      const senders = [...new Set(res.deposits.map((d) => (d.from ? normAddress(chain.id, d.from) : null)).filter((x): x is string => Boolean(x)))];
+      const senders = [...new Set(res.deposits.map((d) => (d.from ? normAddress(d.from) : null)).filter((x): x is string => Boolean(x)))];
       const owners = senders.length ? await prisma.linkedWallet.findMany({ where: { address: { in: senders } }, select: { address: true, userId: true } }) : [];
       const byWallet = new Map(owners.map((o) => [o.address, o.userId]));
       for (const d of res.deposits) {
         if (!activeTokens(chain).includes(d.token)) continue;
-        const userId = d.from ? byWallet.get(normAddress(chain.id, d.from)) : undefined;
+        const userId = d.from ? byWallet.get(normAddress(d.from)) : undefined;
         if (!userId) continue; // unknown sender: the user can claim it after linking the wallet
         const before = await prisma.deposit.count({ where: { network: chain.id, txHash: d.txHash, address: d.address, logIndex: d.logIndex ?? -1 } });
         if (await recordDirect(userId, chain.id, d) && before === 0) detected++;
@@ -309,9 +316,8 @@ async function pollDirectDeposits(log?: Log): Promise<{ detected: number }> {
   return { detected };
 }
 
-/** Pull a transaction id out of a hash or an explorer link: 0x hash (EVM) or base58 signature (Solana). */
-export function parseTxHash(input: string, kind: 'evm' | 'solana' | 'tron' = 'evm'): string | null {
-  if (kind === 'solana') return parseSolanaSignature(input);
+/** Pull a 0x transaction hash out of a hash or an explorer link. */
+export function parseTxHash(input: string): string | null {
   const m = input.trim().match(/0x[0-9a-fA-F]{64}/);
   return m ? m[0].toLowerCase() : null;
 }
@@ -323,15 +329,15 @@ export function parseTxHash(input: string, kind: 'evm' | 'solana' | 'tron' = 'ev
 export async function claimDeposit(userId: string, input: { network: string; tx: string }, log?: Log) {
   if (!isDirect()) throw new AppError(400, 'not_available', 'Your deposits are detected automatically.');
   const chain = validateNetworkToken(input.network, 'USDC');
-  const txHash = parseTxHash(input.tx, chain.kind);
-  if (!txHash) throw new AppError(400, 'invalid_tx', chain.kind === 'solana' ? 'Paste the transaction signature or its Solscan link.' : 'Paste the transaction hash (0x… 64 characters) or its explorer link.');
+  const txHash = parseTxHash(input.tx);
+  if (!txHash) throw new AppError(400, 'invalid_tx', 'Paste the transaction hash (0x… 64 characters) or its explorer link.');
   const company = directAddress(chain.id);
   const w = watcher(chain.id);
   if (!company || !w?.transfersInTx) throw new AppError(503, 'feature_unavailable', 'Deposits are not available on this network yet.');
   const transfers = (await w.transfersInTx(txHash, company)).filter((d) => activeTokens(chain).includes(d.token));
   if (!transfers.length) throw new AppError(404, 'no_deposit_found', `No USDC sent to the Okxmoney address on ${chain.name} in that transaction. Check the network and that it succeeded.`);
   const mine = new Set((await prisma.linkedWallet.findMany({ where: { userId }, select: { address: true } })).map((x) => x.address));
-  const ours = transfers.filter((d) => d.from && mine.has(normAddress(chain.id, d.from)));
+  const ours = transfers.filter((d) => d.from && mine.has(normAddress(d.from)));
   if (!ours.length) throw new AppError(403, 'wallet_not_linked', 'That payment came from a wallet you have not linked. Link the wallet you sent from, then try again.');
   const rows = [];
   for (const d of ours) {
@@ -345,6 +351,7 @@ export async function claimDeposit(userId: string, input: { network: string; tx:
 }
 
 // ---------------------------------------------------------------- recovery tickets
+// `network` is free text here on purpose: a ticket is how someone reports money sent on a network we do not support.
 
 export async function createRecovery(userId: string, input: { network: string; txHash: string; token: string; amount?: string; notes?: string }) {
   const r = await prisma.depositRecovery.create({

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { BETA_TOPUP_MAX_USD, CHAINS, getChain, HOME_CHAIN, quoteOnRamp, toMicro, type NetworkId } from '@okxmoney/shared';
+import { BETA_TOPUP_MAX_USD, HOME_CHAIN, networkName, quoteOnRamp, toMicro } from '@okxmoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';
@@ -140,48 +140,32 @@ function FromFiat() {
 function FromCrypto() {
   const { me } = useShell();
   const q = useApi<any>('/v1/deposits/addresses');
-  const order = CHAINS.map((c) => c.id);
-  const addresses = asList<any>(q.data, 'addresses').slice().sort((a, b) => order.indexOf(a.network) - order.indexOf(b.network));
-  const [network, setNetwork] = useState<NetworkId>(HOME_CHAIN.id);
-  const sel = addresses.find((a) => a.network === network) ?? addresses[0];
-  const chain = getChain(sel?.network ?? network);
-  const tokens: string[] = sel?.tokens ?? chain?.tokens ?? ['USDC'];
+  const addresses = asList<any>(q.data, 'addresses');
+  const chain = HOME_CHAIN;
+  const sel = addresses.find((a) => a.network === chain.id);
+  const tokens: string[] = sel?.tokens ?? chain.tokens;
 
   return (
     <div className="flex flex-col gap-6">
       {q.loading && <Card><Skeleton className="mb-4 h-10" /><Skeleton className="mx-auto h-48 w-48" /></Card>}
       {q.error && !q.loading && <Card><ErrorState error={q.error} onRetry={q.reload} /></Card>}
-      {!q.loading && !q.error && addresses.length === 0 && (me.features && !me.features.deposits
+      {!q.loading && !q.error && !sel && (me.features && !me.features.deposits
         ? <Card><EmptyState title="Deposits open soon" body="Crypto deposits are not switched on yet. Check back shortly." /></Card>
         : <Card><EmptyState title="No deposit addresses yet" body="Try again in a moment." action={<button className="btn btn-ghost" onClick={q.reload}>Retry</button>} /></Card>)}
       {sel && (
         <>
-          <div>
-            <SectionTitle>Network</SectionTitle>
-            <div role="radiogroup" aria-label="Network" className="flex flex-wrap gap-2">
-              {addresses.map((a) => {
-                const home = a.isHome ?? getChain(a.network)?.isHome;
-                return (
-                  <button key={a.network} type="button" role="radio" aria-checked={sel.network === a.network} onClick={() => setNetwork(a.network)} className="sm-radio-card flex items-center gap-2 px-4 py-2.5 text-sm font-medium">
-                    {a.name ?? getChain(a.network)?.name}
-                    {home && <span className="rounded-full bg-[var(--accent-b)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink)]">Home · mainnet</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
           {sel.direct && <LinkedWallets compact />}
           <Card className="flex flex-col items-center gap-4 text-center">
-            <p className="text-sm text-[var(--muted)]">{sel.direct ? `Okxmoney deposit address on ${sel.name ?? chain?.name}` : `Your ${sel.name ?? chain?.name} deposit address`}</p>
+            <p className="text-sm text-[var(--muted)]">{sel.direct ? `Okxmoney deposit address on ${chain.name}` : `Your ${chain.name} deposit address`}</p>
             <Qr value={sel.address} size={176} />
             <div className="w-full text-left"><CopyRow value={sel.address} /></div>
             <p className="text-sm">Supported: <span className="mono">{tokens.join(', ')}</span></p>
-            <Notice tone="warn" className="flex w-full items-start gap-2 text-left"><IconAlert size={18} className="mt-0.5 shrink-0" /> <span>Only send on the network shown. Only {tokens.join(' or ')} on {sel.name ?? chain?.name}. Anything else may be lost.</span></Notice>
+            <Notice tone="warn" className="flex w-full items-start gap-2 text-left"><IconAlert size={18} className="mt-0.5 shrink-0" /> <span>Only send {tokens.join(' or ')} on {chain.name}. Anything sent on another network may be lost.</span></Notice>
             {sel.direct
-              ? <p className="text-[13px] text-[var(--muted-2)]">Send only from a wallet you linked above. It is added to your balance after {chain?.confirmations ?? 'a few'} confirmations.</p>
-              : <p className="text-[13px] text-[var(--muted-2)]">USDT is changed to USDC automatically (0.1%). Credited after {chain?.confirmations ?? 'a few'} confirmations.</p>}
+              ? <p className="text-[13px] text-[var(--muted-2)]">Send only from a wallet you linked above. It is added to your balance after {chain.confirmations} confirmations.</p>
+              : <p className="text-[13px] text-[var(--muted-2)]">USDT is changed to USDC automatically (0.1%). Credited after {chain.confirmations} confirmations.</p>}
           </Card>
-          {sel.direct && <ClaimForm network={sel.network} networkName={sel.name ?? chain?.name ?? sel.network} />}
+          {sel.direct && <ClaimForm network={sel.network} networkName={chain.name} />}
           {me.paperMode && <SimulateDeposit network={sel.network} tokens={tokens} />}
         </>
       )}
@@ -217,7 +201,7 @@ function ClaimForm({ network, networkName }: { network: string; networkName: str
   return (
     <Card as="form" onSubmit={submit} className="flex flex-col gap-3">
       <div><h2 className="text-lg font-semibold">Already sent it?</h2><p className="text-sm text-[var(--muted)]">Not showing up? Paste the transaction link or hash from {networkName}. It must come from a wallet you linked.</p></div>
-      <TextField label="Transaction link or hash" className="mono" placeholder={network === 'solana' ? 'Signature or Solscan link' : '0x…'} value={tx} onChange={(e) => setTx(e.target.value)} autoComplete="off" spellCheck={false} />
+      <TextField label="Transaction link or hash" className="mono" placeholder="0x…" value={tx} onChange={(e) => setTx(e.target.value)} autoComplete="off" spellCheck={false} />
       <InlineError>{err}</InlineError>
       <button type="submit" className="btn btn-primary self-start" disabled={busy || tx.trim().length < 20}>{busy ? 'Checking…' : 'Find my payment'}</button>
     </Card>
@@ -270,7 +254,7 @@ function RecentDeposits() {
       <ul>
         {items.map((d) => (
           <li key={d.id} className="flex items-center gap-3 border-b border-[var(--line)] py-2.5 last:border-0">
-            <div className="min-w-0 flex-1"><p className="text-[15px]">{d.token} on {getChain(d.network)?.name ?? d.network}</p><p className="mono truncate text-[12px] text-[var(--muted-2)]">{shortAddr(d.txHash ?? '', 8)} · {relTime(d.createdAt)}</p></div>
+            <div className="min-w-0 flex-1"><p className="text-[15px]">{d.token} on {networkName(d.network)}</p><p className="mono truncate text-[12px] text-[var(--muted-2)]">{shortAddr(d.txHash ?? '', 8)} · {relTime(d.createdAt)}</p></div>
             <span className="mono">{usd(d.amount)}</span>
             <StatusChip status={d.status} />
           </li>
@@ -282,6 +266,7 @@ function RecentDeposits() {
 
 function RecoverForm() {
   const [network, setNetwork] = useState<string>(HOME_CHAIN.id);
+  const [otherNetwork, setOtherNetwork] = useState('');
   const [txHash, setTxHash] = useState('');
   const [token, setToken] = useState('USDC');
   const [amount, setAmount] = useState('');
@@ -294,10 +279,11 @@ function RecoverForm() {
     e.preventDefault();
     if (txHash.trim().length < 20) { setErr('Paste the full transaction hash'); return; }
     if (amount && !toAmountString(amount)) { setErr('Amount looks wrong'); return; }
+    const sentOn = network === 'other' ? (otherNetwork.trim().length >= 2 ? otherNetwork.trim() : 'other') : network;
     setBusy(true);
     setErr(null);
     try {
-      await api('/v1/deposits/recovery', { method: 'POST', body: { network, txHash: txHash.trim(), token, ...(amount ? { amount: toAmountString(amount) } : {}) } });
+      await api('/v1/deposits/recovery', { method: 'POST', body: { network: sentOn, txHash: txHash.trim(), token, ...(amount ? { amount: toAmountString(amount) } : {}) } });
       setOk(true);
       setTxHash('');
       setAmount('');
@@ -310,16 +296,17 @@ function RecoverForm() {
   };
   return (
     <Card as="form" onSubmit={submit} className="flex flex-col gap-4">
-      <div><h2 className="text-lg font-semibold">Recover a deposit</h2><p className="text-sm text-[var(--muted)]">Sent on the wrong network or the wrong token? Tell us and our team will look into it.</p></div>
+      <div><h2 className="text-lg font-semibold">Recover a deposit</h2><p className="text-sm text-[var(--muted)]">Okxmoney only accepts deposits on X Layer. Sent on another network or the wrong token? Tell us and our team will look into it.</p></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField label="Network you sent on" value={network} onChange={(e) => setNetwork(e.target.value)}>
-          {CHAINS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          <option value="other">Other / not sure</option>
+          <option value={HOME_CHAIN.id}>{HOME_CHAIN.name}</option>
+          <option value="other">Another network / not sure</option>
         </SelectField>
         <SelectField label="Token" value={token} onChange={(e) => setToken(e.target.value)}>
           <option>USDC</option><option>USDT</option><option value="OTHER">Something else</option>
         </SelectField>
       </div>
+      {network === 'other' && <TextField label="Which network? (if you know)" maxLength={40} value={otherNetwork} onChange={(e) => setOtherNetwork(e.target.value)} autoComplete="off" />}
       <TextField label="Transaction hash" className="mono" placeholder="0x… or signature" value={txHash} onChange={(e) => setTxHash(e.target.value)} autoComplete="off" spellCheck={false} />
       <TextField label="Amount (optional)" inputMode="decimal" className="mono" placeholder="100.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
       <InlineError>{err}</InlineError>
@@ -330,7 +317,7 @@ function RecoverForm() {
           {tickets.map((t) => (
             <li key={t.id} className="flex items-center gap-3 py-2 text-sm">
               <span className="mono flex-1 truncate text-[var(--muted)]">{shortAddr(t.txHash, 8)}</span>
-              <span>{getChain(t.network)?.name ?? t.network}</span>
+              <span>{networkName(t.network)}</span>
               <StatusChip status={t.status} />
             </li>
           ))}

@@ -81,33 +81,30 @@ describe('MockDepositAddressProvider', () => {
       expect(await p.getAddress(7, c.id)).not.toBe(await p.getAddress(8, c.id));
     }
   });
-  it('uses the right format for each chain kind', async () => {
-    for (const c of CHAINS) {
-      const a = await p.getAddress(3, c.id);
-      if (c.kind === 'evm') expect(a).toMatch(/^0x[0-9a-f]{40}$/);
-      if (c.kind === 'solana') expect(a).toMatch(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
-      if (c.kind === 'tron') expect(a).toMatch(/^T[1-9A-HJ-NP-Za-km-z]{33}$/);
-    }
-    expect(await p.getAddress(3, 'ethereum')).not.toBe(await p.getAddress(3, 'base'));
+  it('is a 0x address', async () => {
+    expect(await p.getAddress(3, 'xlayer')).toMatch(/^0x[0-9a-f]{40}$/);
+  });
+  it('refuses a network that is not X Layer', async () => {
+    await expect(p.getAddress(3, 'solana' as never)).rejects.toThrow(/Unknown network/);
   });
 });
 
 describe('MockChainWatcher', () => {
   it('returns injected deposits for watched addresses once, past the cursor', async () => {
-    const w = new MockChainWatcher('base');
-    const addr = MockDepositAddressProvider.derive(1, 'base');
+    const w = new MockChainWatcher('xlayer');
+    const addr = MockDepositAddressProvider.derive(1, 'xlayer');
     w.injectDeposit({ address: addr, amount: 25_000_000n });
-    w.injectDeposit({ address: MockDepositAddressProvider.derive(2, 'base'), amount: 1n });
+    w.injectDeposit({ address: MockDepositAddressProvider.derive(2, 'xlayer'), amount: 1n });
     const first = await w.poll([addr.toUpperCase().replace('0X', '0x')], null);
     expect(first.deposits).toHaveLength(1);
-    expect(first.deposits[0]!.confirmations).toBeGreaterThanOrEqual(10);
+    expect(first.deposits[0]!.confirmations).toBeGreaterThanOrEqual(20);
     expect(first.deposits[0]!.txHash).toMatch(/^0x[0-9a-f]{64}$/);
     const second = await w.poll([addr], first.cursor);
     expect(second.deposits).toHaveLength(0);
-    expect(() => w.injectDeposit({ address: addr, token: 'USDT', amount: 1n })).toThrow(/not supported/);
+    expect(() => w.injectDeposit({ address: addr, token: 'DAI' as never, amount: 1n })).toThrow(/not supported/);
   });
   it('swap converts USDT to USDC minus 0.1%', async () => {
-    const r = await new MockSwapProvider().swapUsdtToUsdc(100_000_000n, 'tron');
+    const r = await new MockSwapProvider().swapUsdtToUsdc(100_000_000n, 'xlayer');
     expect(r.usdcOut).toBe(usdtToUsdc(100_000_000n));
     expect(r.usdcOut).toBe(99_900_000n);
   });

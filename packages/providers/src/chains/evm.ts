@@ -1,6 +1,6 @@
 import { CHAINS, getChain, usdtToUsdc, type NetworkId, type TokenId } from '@okxmoney/shared';
 import type { ChainWatcher, GasStation, ObservedDeposit, SwapProvider } from '../types';
-import { base58Decode, envStr, httpJson, requireEnv, scaleDecimals, type EnvBag } from '../util';
+import { envStr, httpJson, requireEnv, scaleDecimals, type EnvBag } from '../util';
 import {
   depositAccount, erc20Balance, erc20TransferGasCost, hasMasterSeed, hotWallet, publicClient, sendErc20, sendNative, sweepDestination, toRawUnits,
 } from './wallet';
@@ -11,16 +11,11 @@ export const ERC20_TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f16
 interface TokenContract { address: string; decimals: number }
 
 /**
- * Known stablecoin contracts. Hyperliquid (HyperEVM) addresses must be supplied via env
- * (`TOKEN_ADDRESS_HYPERLIQUID_USDC`, `TOKEN_ADDRESS_HYPERLIQUID_USDT`, ...) and optional
- * `TOKEN_DECIMALS_<NETWORK>_<TOKEN>` (default 6). Env always overrides this table.
+ * Known stablecoin contracts. `TOKEN_ADDRESS_XLAYER_<TOKEN>` and `TOKEN_DECIMALS_XLAYER_<TOKEN>` override this table.
  */
 export const KNOWN_TOKENS: Partial<Record<NetworkId, Partial<Record<TokenId, TokenContract>>>> = {
   // Native Circle USDC (not the bridged USDC.e 0xA8CE… or legacy 0x74b7…) and USDT0, the only USDT OKX still supports there.
   xlayer: { USDC: { address: '0xB6CEceAB302E2E4948951eE7843FC24E92933061', decimals: 6 }, USDT: { address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736', decimals: 6 } },
-  ethereum: { USDC: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 }, USDT: { address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6 } },
-  base: { USDC: { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', decimals: 6 } },
-  bnb: { USDC: { address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', decimals: 18 }, USDT: { address: '0x55d398326f99059fF775485246999027B3197955', decimals: 18 } },
 };
 
 export function tokenContract(env: EnvBag, network: NetworkId, token: TokenId): TokenContract | null {
@@ -55,7 +50,7 @@ export class JsonRpc {
 
 /**
  * ERC-20 deposit watcher over JSON-RPC (`eth_getLogs` for Transfer events to watched addresses).
- * Shared by xlayer, ethereum, base, bnb and hyperliquid (HyperEVM). Cursor = last scanned block.
+ * Cursor = last scanned block.
  * Amounts are normalised to 6-decimal micro units. Sweeps are signed with the deposit address key
  * derived from HD_MASTER_SEED (see wallet.ts).
  */
@@ -215,28 +210,19 @@ export class TreasurySwapProvider implements SwapProvider {
 export function liveTokens(env: EnvBag, network: NetworkId): TokenId[] {
   const chain = getChain(network);
   if (!chain) return [];
-  // Solana: the SPL mints are built in (SOLANA_MINTS, overridable with SOLANA_MINT_<TOKEN>).
-  if (chain.kind === 'solana') return chain.tokens;
   return chain.tokens.filter((t) => tokenContract(env, network, t));
 }
 
-/**
- * Networks offered on mainnet: EVM networks and Solana (direct deposits only) with an RPC URL and at least one stablecoin contract.
- * LIVE_NETWORKS (comma list, e.g. "ethereum,base") narrows it further.
- */
 /** Company wallet for a network (where direct deposits are sent), or null. */
 export function companyWallet(env: EnvBag, network: NetworkId): string | null {
   const v = envStr(env, `COMPANY_WALLET_${network.toUpperCase()}`);
   if (!v) return null;
-  if (getChain(network)?.kind === 'solana') {
-    try { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v) && base58Decode(v).length === 32 ? v : null; } catch { return null; }
-  }
   return /^0x[0-9a-fA-F]{40}$/.test(v) ? v : null;
 }
 
+/** Networks offered on mainnet: those in CHAINS with an RPC URL. */
 export function liveNetworks(env: EnvBag): NetworkId[] {
-  const only = envStr(env, 'LIVE_NETWORKS')?.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  return CHAINS.filter((c) => (c.kind === 'evm' || c.kind === 'solana') && envStr(env, c.rpcEnv) && liveTokens(env, c.id).length > 0 && (!only || only.includes(c.id))).map((c) => c.id);
+  return CHAINS.filter((c) => envStr(env, c.rpcEnv) && liveTokens(env, c.id).length > 0).map((c) => c.id);
 }
 
 /** balanceOf(address) selector 0x70a08231 */

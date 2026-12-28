@@ -9,9 +9,8 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { prisma } from '@okxmoney/db';
-import { AIRDROP, BETA_MAX_POINTS, BETA_REQUIRED_TASKS, BETA_TASKS, getChain, HOME_CHAIN, normalisePostUrl, normaliseHandle, POST_BONUS_POINTS, POST_SUBMISSIONS_PER_DAY, toMicro } from '@okxmoney/shared';
+import { AIRDROP, BETA_MAX_POINTS, BETA_REQUIRED_TASKS, BETA_TASKS, HOME_CHAIN, normalisePostUrl, normaliseHandle, POST_BONUS_POINTS, POST_SUBMISSIONS_PER_DAY, toMicro } from '@okxmoney/shared';
 import { isPrismaError } from '../lib/errors';
-import { isSolanaAddress } from '@okxmoney/providers';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError } from '../lib/errors';
@@ -248,13 +247,12 @@ export async function leaderboard(userId?: string) {
 /** Pool, rules and where the money comes from. The funding wallet is shown only when configured. */
 export async function airdropInfo() {
   const raw = (process.env.AIRDROP_FUND_ADDRESS ?? '').trim();
-  const network = (process.env.AIRDROP_FUND_NETWORK ?? '').trim() || HOME_CHAIN.id;
-  const fundAddress = (network === 'solana' ? isSolanaAddress(raw) : /^0x[0-9a-fA-F]{40}$/.test(raw)) ? raw : null;
+  const fundAddress = /^0x[0-9a-fA-F]{40}$/.test(raw) ? raw : null;
   let fundedUsd: string | null = null;
   if (fundAddress) {
     try {
       const { usdcBalanceOf } = await import('./rails/fundBalance');
-      fundedUsd = await usdcBalanceOf(network, fundAddress);
+      fundedUsd = await usdcBalanceOf(fundAddress);
     } catch { fundedUsd = null; }
   }
   return {
@@ -264,7 +262,7 @@ export async function airdropInfo() {
     source: AIRDROP.source,
     maxPoints: BETA_MAX_POINTS,
     endsAt: (process.env.AIRDROP_ENDS_AT ?? '').trim() || null,
-    fund: fundAddress ? { address: fundAddress, network, networkName: getChain(network)?.name ?? network, fundedUsd, explorerUrl: getChain(network)?.explorerAddress.replace('{address}', fundAddress) ?? null } : null,
+    fund: fundAddress ? { address: fundAddress, network: HOME_CHAIN.id, networkName: HOME_CHAIN.name, fundedUsd, explorerUrl: HOME_CHAIN.explorerAddress.replace('{address}', fundAddress) } : null,
     beta: env.PAPER_MODE,
   };
 }

@@ -3,7 +3,7 @@ import { NETWORK_IDS } from './chains';
 
 export const PlatformSchema = z.enum(['x', 'instagram', 'tiktok', 'facebook', 'telegram', 'youtube', 'github', 'whatsapp', 'okxmoney']);
 export const AmountString = z.string().regex(/^\d+(\.\d{1,6})?$/, 'Amount like "25.00"');
-export const NetworkSchema = z.enum(NETWORK_IDS);
+export const NetworkSchema = z.enum(NETWORK_IDS, { errorMap: () => ({ message: 'Okxmoney only supports X Layer ("xlayer").' }) });
 export const TokenSchema = z.enum(['USDC', 'USDT']);
 
 export const ErrorBody = z.object({ error: z.object({ code: z.string(), message: z.string() }) });

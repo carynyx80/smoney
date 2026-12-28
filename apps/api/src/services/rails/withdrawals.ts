@@ -1,19 +1,22 @@
 /**
- * Withdrawals: send USDC/USDT from an Okxmoney balance to an outside wallet on a supported EVM network or Solana.
+ * Withdrawals: send USDC/USDT from an Okxmoney balance to an outside wallet on X Layer.
  *
  * Flow: request -> balance debited into CHAIN_WITHDRAWALS (fee split out) -> worker signs the transfer
  * from the hot wallet, stores the signed tx + hash (BROADCAST), broadcasts, waits for the receipt -> SENT.
  * A failure before anything was signed refunds automatically. A signed tx is only ever rebroadcast,
- * never re-signed, so a crash can't pay twice. (Solana: a signed tx whose blockhash expired without landing
- * can never land, so only then is it re-signed.)
+ * never re-signed, so a crash can't pay twice.
+ *
+ * Withdrawals left over on a retired network (Okxmoney is X Layer only): never signed -> refunded in full automatically;
+ * already signed -> it may have landed, so it is never refunded or resent by itself. An admin checks the explorer and
+ * settles it (resolveRetiredWithdrawal).
  * Worker entry point: processWithdrawals.
  */
-import { prisma } from '@okxmoney/db';
+import { prisma, type Prisma } from '@okxmoney/db';
 import { directAddress } from './deposits';
-import { CHAINS, formatUsd, getChain, toMicro, txUrl, type NetworkId, type TokenId } from '@okxmoney/shared';
+import { CHAINS, formatUsd, getChain, NETWORK_IDS, networkName, toMicro, txUrl, type TokenId } from '@okxmoney/shared';
 import {
-  broadcastRaw, erc20Balance, formatUnits, hotWallet, isEvmAddress, isSolanaAddress, publicClient, signErc20Transfer, solanaBroadcast, solanaDestinationProblem, solanaHotWallet,
-  solanaLamports, solanaSignTransfer, solanaTokenBalance, solanaTxStatus, SOLANA_TOKEN_DECIMALS, sweepDestination, tokenContract, toRawUnits, txStatus, withSenderLock,
+  broadcastRaw, erc20Balance, formatUnits, hotWallet, isEvmAddress, publicClient, signErc20Transfer, sweepDestination,
+  tokenContract, toRawUnits, txStatus, withSenderLock,
 } from '@okxmoney/providers';
 import { randomBytes } from 'node:crypto';
 import { providerEnv as env, providers } from '../../lib/providers';
@@ -37,13 +40,12 @@ export const WITHDRAW_FULL_KYC_ABOVE = () => envUsd('WITHDRAW_KYC_FULL_ABOVE_USD
 const MAX_ATTEMPTS = 5;
 
 export function serializeWithdrawal(w: { id: string; network: string; token: string; toAddress: string; amount: bigint; fee: bigint; status: string; txHash: string | null; failureReason: string | null; createdAt: Date }) {
-  const chain = getChain(w.network);
   const sent = w.amount - w.fee;
   return {
-    id: w.id, network: w.network, networkName: chain?.name ?? w.network, token: w.token, toAddress: w.toAddress,
+    id: w.id, network: w.network, networkName: networkName(w.network), token: w.token, toAddress: w.toAddress,
     amount: usd(sent), fee: usd(w.fee), total: usd(w.amount), status: w.status.toLowerCase(),
     txHash: w.txHash && w.status !== 'PENDING' ? w.txHash : null,
-    explorerUrl: chain && w.txHash && w.status !== 'PENDING' ? txUrl(chain.id, w.txHash) : null,
+    explorerUrl: w.txHash && w.status !== 'PENDING' ? txUrl(w.network, w.txHash) : null,
     failureReason: w.failureReason, createdAt: w.createdAt.toISOString(),
   };
 }
@@ -66,17 +68,11 @@ export async function listWithdrawals(userId: string) {
 export async function createWithdrawal(userId: string, input: { network: string; token: string; address: string; amount: bigint }, log?: Log) {
   if (!providers.features.withdrawals) throw new AppError(503, 'feature_unavailable', 'Withdrawals to a wallet are not available yet.');
   const chain = getChain(input.network);
-  if (!chain || !providers.features.withdrawNetworks.includes(chain.id)) throw new AppError(400, 'unsupported_network', 'Withdrawals are not available on that network.');
+  if (!chain || !providers.features.withdrawNetworks.includes(chain.id)) throw new AppError(400, 'unsupported_network', 'Withdrawals are not available on that network. Okxmoney only uses X Layer.');
   const token = input.token.toUpperCase() as TokenId;
   if (!activeTokens(chain).includes(token)) throw new AppError(400, 'unsupported_token', `${token} is not supported on ${chain.name}.`);
   const to = input.address.trim();
-  if (chain.kind === 'solana') {
-    if (!isSolanaAddress(to) || to === '11111111111111111111111111111111') throw new AppError(400, 'invalid_address', 'That is not a valid Solana wallet address.');
-    if (!providers.paperMode) {
-      const problem = await solanaDestinationProblem(env, to);
-      if (problem) throw new AppError(400, 'invalid_address', problem);
-    }
-  } else if (!isEvmAddress(to) || /^0x0{40}$/i.test(to)) throw new AppError(400, 'invalid_address', 'That wallet address is not valid.');
+  if (!isEvmAddress(to) || /^0x0{40}$/i.test(to)) throw new AppError(400, 'invalid_address', 'That is not a valid X Layer wallet address (0x…).');
   if (input.amount < WITHDRAW_MIN()) throw new AppError(400, 'amount_too_small', `The minimum is ${formatUsd(WITHDRAW_MIN())}.`);
 
   const own = await prisma.depositAddress.findFirst({ where: { address: { equals: to, mode: 'insensitive' } }, select: { id: true } });
@@ -116,10 +112,13 @@ export async function createWithdrawal(userId: string, input: { network: string;
   return serializeWithdrawal(await prisma.chainWithdrawal.findUniqueOrThrow({ where: { id: w.id } }));
 }
 
-/** Mark failed and refund the full debit (fee included) exactly once. Only for withdrawals that were never signed. */
-export async function failWithdrawal(id: string, reason: string, log?: Log): Promise<boolean> {
+/**
+ * Mark failed and refund the full debit (fee included) exactly once. Only when no tokens can have left the hot wallet.
+ * `neverSigned` makes the claim fail if another process signed it in the meantime.
+ */
+export async function failWithdrawal(id: string, reason: string, log?: Log, opts: { neverSigned?: boolean } = {}): Promise<boolean> {
   const done = await prisma.$transaction(async (tx) => {
-    const claim = await tx.chainWithdrawal.updateMany({ where: { id, status: { in: ['PENDING', 'BROADCAST'] } }, data: { status: 'FAILED', failureReason: reason.slice(0, 300) } });
+    const claim = await tx.chainWithdrawal.updateMany({ where: { id, status: { in: ['PENDING', 'BROADCAST'] }, ...(opts.neverSigned ? { txHash: null, signedTx: null } : {}) }, data: { status: 'FAILED', failureReason: reason.slice(0, 300) } });
     if (claim.count === 0) return null;
     const w = await tx.chainWithdrawal.findUniqueOrThrow({ where: { id } });
     const clearing = await getOrCreateAccount(tx, 'CHAIN_WITHDRAWALS');
@@ -139,22 +138,51 @@ export async function failWithdrawal(id: string, reason: string, log?: Log): Pro
   return true;
 }
 
-async function markSent(id: string, log?: Log) {
+async function markSent(id: string, log?: Log): Promise<boolean> {
   const r = await prisma.chainWithdrawal.updateMany({ where: { id, status: { in: ['PENDING', 'BROADCAST'] } }, data: { status: 'SENT' } });
-  if (!r.count) return;
+  if (!r.count) return false;
   const w = await prisma.chainWithdrawal.findUniqueOrThrow({ where: { id } });
-  const chain = getChain(w.network);
   await sideEffects(log,
-    () => notify(w.userId, 'cashout.updated', `${formatUsd(w.amount - w.fee)} sent`, `Your ${w.token} is on its way to ${w.toAddress.slice(0, 6)}…${w.toAddress.slice(-4)} on ${chain?.name ?? w.network}.`, { withdrawalId: w.id, txHash: w.txHash }),
+    () => notify(w.userId, 'cashout.updated', `${formatUsd(w.amount - w.fee)} sent`, `Your ${w.token} is on its way to ${w.toAddress.slice(0, 6)}…${w.toAddress.slice(-4)} on ${networkName(w.network)}.`, { withdrawalId: w.id, txHash: w.txHash }),
     () => audit({ action: 'withdrawal.sent', target: w.id, after: { txHash: w.txHash } }),
   );
+  return true;
+}
+
+/** Signed on a network we no longer support: only a person can tell whether it landed. */
+const needsReview: Prisma.ChainWithdrawalWhereInput = { status: { in: ['PENDING', 'BROADCAST'] }, network: { notIn: NETWORK_IDS }, txHash: { not: null } };
+
+export function countWithdrawalsToReview(): Promise<number> {
+  return prisma.chainWithdrawal.count({ where: needsReview });
+}
+
+/** Admin: signed withdrawals stuck on a retired network, with their explorer links. */
+export async function withdrawalsToReview() {
+  const rows = await prisma.chainWithdrawal.findMany({ where: needsReview, orderBy: { createdAt: 'asc' }, take: 200, include: { user: { select: { primaryHandle: true } } } });
+  return rows.map((w) => ({ ...serializeWithdrawal(w), txHash: w.txHash, explorerUrl: txUrl(w.network, w.txHash!), user: w.user.primaryHandle }));
+}
+
+/** Admin: after checking the explorer, settle one of them as sent, or refund it because it never landed. */
+export async function resolveRetiredWithdrawal(actorId: string, id: string, outcome: 'sent' | 'refund', reason: string, log?: Log) {
+  const w = await prisma.chainWithdrawal.findUnique({ where: { id } });
+  if (!w) throw new AppError(404, 'not_found', 'Withdrawal not found.');
+  if (getChain(w.network) || !w.txHash) throw new AppError(409, 'not_reviewable', 'This withdrawal is handled automatically.');
+  const done = outcome === 'sent' ? await markSent(id, log) : await failWithdrawal(id, `The transfer did not go through on ${networkName(w.network)}, which Okxmoney no longer uses`, log);
+  if (!done) throw new AppError(409, 'already_settled', 'This withdrawal is already settled.');
+  const after = await prisma.chainWithdrawal.findUniqueOrThrow({ where: { id } });
+  await audit({ actorId, action: `admin.withdrawal.${outcome}`, target: id, reason, before: { status: w.status, txHash: w.txHash }, after: { status: after.status } });
+  return serializeWithdrawal(after);
 }
 
 /** Advance one withdrawal as far as it can go right now. */
 export async function processOne(id: string, log?: Log): Promise<void> {
   const w = await prisma.chainWithdrawal.findUnique({ where: { id } });
   if (!w || (w.status !== 'PENDING' && w.status !== 'BROADCAST')) return;
-  const network = w.network as NetworkId;
+  const chain = getChain(w.network);
+  if (!chain && !w.txHash && !w.signedTx) {
+    await failWithdrawal(id, `Okxmoney now only uses X Layer, so this ${networkName(w.network)} withdrawal was not sent`, log, { neverSigned: true });
+    return;
+  }
 
   if (providers.paperMode) {
     const hash = `0x${randomBytes(32).toString('hex')}`;
@@ -163,7 +191,8 @@ export async function processOne(id: string, log?: Log): Promise<void> {
     return;
   }
 
-  if (getChain(network)?.kind === 'solana') { await processSolana(w, log); return; }
+  if (!chain) return; // signed on a retired network: waits for resolveRetiredWithdrawal
+  const network = chain.id;
 
   // Already signed: only ever rebroadcast that exact tx and follow its receipt.
   if (w.signedTx && w.txHash) {
@@ -206,47 +235,12 @@ export async function processOne(id: string, log?: Log): Promise<void> {
   });
 }
 
-/** Solana: sign once, rebroadcast while the blockhash is valid; re-sign only after it provably expired. */
-async function processSolana(w: { id: string; token: string; toAddress: string; amount: bigint; fee: bigint; signedTx: string | null; txHash: string | null; attempts: number }, log?: Log): Promise<void> {
-  const id = w.id;
-  if (w.signedTx && w.txHash) {
-    const status = await solanaTxStatus(env, w.txHash, w.signedTx);
-    if (status === 'success') { await markSent(id, log); return; }
-    if (status === 'reverted') { await failWithdrawal(id, 'The transfer failed on-chain', log); return; }
-    if (status === 'pending') { await solanaBroadcast(env, w.signedTx).catch((err) => log?.warn({ err, withdrawalId: id }, 'solana rebroadcast failed')); return; }
-    // expired: it never landed and never can. Re-sign, or refund after too many tries.
-    if (w.attempts >= MAX_ATTEMPTS) { await failWithdrawal(id, 'The Solana network did not accept the transfer in time', log); return; }
-    await prisma.chainWithdrawal.updateMany({ where: { id, status: 'BROADCAST', txHash: w.txHash }, data: { status: 'PENDING', signedTx: null, txHash: null } });
-    return;
-  }
-  const hot = solanaHotWallet(env);
-  const token = w.token as TokenId;
-  const raw = toRawUnits(w.amount - w.fee, SOLANA_TOKEN_DECIMALS);
-  await withSenderLock(`solana:${hot.address}`, async () => {
-    const [bal, lamports] = await Promise.all([solanaTokenBalance(env, hot.address, token), solanaLamports(env, hot.address)]);
-    // ~0.0021 SOL covers a new token account for the receiver plus fees.
-    if (bal < raw || lamports < 2_500_000n) {
-      log?.error?.({ withdrawalId: id, network: 'solana', token, need: raw.toString(), have: bal.toString(), lamports: lamports.toString() }, 'HOT WALLET LOW: withdrawal waiting for funds');
-      return;
-    }
-    let signed: { hash: string; serialized: string };
-    try {
-      signed = await solanaSignTransfer(env, hot, token, w.toAddress, raw);
-    } catch (err) {
-      const after = await prisma.chainWithdrawal.update({ where: { id }, data: { attempts: { increment: 1 } } });
-      log?.warn({ err, withdrawalId: id }, 'solana withdrawal sign failed');
-      if (after.attempts >= MAX_ATTEMPTS) await failWithdrawal(id, err instanceof Error ? err.message : 'Signing failed', log);
-      return;
-    }
-    const saved = await prisma.chainWithdrawal.updateMany({ where: { id, status: 'PENDING', signedTx: null }, data: { status: 'BROADCAST', txHash: signed.hash, signedTx: signed.serialized, attempts: { increment: 1 } } });
-    if (!saved.count) return;
-    await solanaBroadcast(env, signed.serialized).catch((err) => log?.warn({ err, withdrawalId: id }, 'solana broadcast failed; status check will decide'));
-  });
-}
+let reviewLoggedAt = 0;
 
 /** Worker job: rebroadcast/confirm signed withdrawals first (nonce order), then sign new ones. */
 export async function processWithdrawals(log?: Log): Promise<{ sent: number; pending: number }> {
-  const rows = await prisma.chainWithdrawal.findMany({ where: { status: { in: ['BROADCAST', 'PENDING'] } }, orderBy: [{ status: 'desc' }, { createdAt: 'asc' }], take: 25, select: { id: true } });
+  // Signed rows on a retired network cannot move here; leaving them in would crowd out X Layer withdrawals.
+  const rows = await prisma.chainWithdrawal.findMany({ where: { status: { in: ['BROADCAST', 'PENDING'] }, ...(providers.paperMode ? {} : { NOT: needsReview }) }, orderBy: [{ status: 'desc' }, { createdAt: 'asc' }], take: 25, select: { id: true } });
   for (const r of rows) {
     try { await processOne(r.id, log); } catch (err) { log?.warn({ err, withdrawalId: r.id }, 'withdrawal step failed; will retry'); }
   }
@@ -254,11 +248,15 @@ export async function processWithdrawals(log?: Log): Promise<{ sent: number; pen
     prisma.chainWithdrawal.count({ where: { status: 'SENT', updatedAt: { gte: new Date(Date.now() - 60_000) } } }),
     prisma.chainWithdrawal.count({ where: { status: { in: ['PENDING', 'BROADCAST'] } } }),
   ]);
+  if (!providers.paperMode && Date.now() - reviewLoggedAt > 3600_000) {
+    const review = await countWithdrawalsToReview();
+    if (review) { reviewLoggedAt = Date.now(); log?.error?.({ count: review }, 'WITHDRAWALS NEED REVIEW: signed on a retired network; settle them in Admin > Cash-outs'); }
+  }
   return { sent, pending };
 }
 
 /**
- * Admin treasury view: hot wallet address, its native (gas) and stablecoin balances per live network,
+ * Admin treasury view: hot wallet address, its native (gas) and stablecoin balances on X Layer,
  * where sweeps land, and the withdrawal queue. Public addresses only.
  */
 export async function treasury() {
@@ -276,13 +274,6 @@ export async function treasury() {
     const chain = getChain(n)!;
     const out: { network: string; name: string; sweepTo: string | null; native: string | null; tokens: Record<string, string | null>; error?: string } = { network: n, name: chain.name, sweepTo: null, native: null, tokens: {} };
     try {
-      if (chain.kind === 'solana') {
-        const sol = solanaHotWallet(env).address;
-        out.sweepTo = directAddress(n);
-        out.native = formatUnits(await solanaLamports(env, sol), 9);
-        for (const t of activeTokens(chain)) out.tokens[t] = formatUnits(await solanaTokenBalance(env, sol, t), SOLANA_TOKEN_DECIMALS);
-        return out;
-      }
       out.sweepTo = sweepDestination(env, n);
       if (hot) {
         const pc = await publicClient(env, n);

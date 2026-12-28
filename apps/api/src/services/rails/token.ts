@@ -49,7 +49,7 @@ export async function burnOverview() {
   const today = daily30[daily30.length - 1]!;
   return {
     tokenAddress: providers.token.address ?? null,
-    chain: providers.token.chain ?? (env as { OKXMONEY_TOKEN_CHAIN?: string }).OKXMONEY_TOKEN_CHAIN ?? 'xlayer',
+    chain: providers.token.chain,
     live: Boolean(providers.token.address),
     totalBurned: (agg._sum.tokensBurned ?? 0n).toString(),
     totalUsdSpent: usd(agg._sum.usdSpent ?? 0n),

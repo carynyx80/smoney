@@ -27,13 +27,13 @@ export class MockBuyback implements BuybackProvider {
     const price = this.price();
     this.buys += 1;
     const tokensBought = BigInt(Math.floor(Number(usdc) / 1e6 / price));
-    return { tokensBought, price, txHash: mockTxHash('xlayer', `buyback:${usdc}:${this.buys}`) };
+    return { tokensBought, price, txHash: mockTxHash(`buyback:${usdc}:${this.buys}`) };
   }
 
   async burn(tokens: bigint): Promise<{ txHash: string }> {
     if (tokens <= 0n) throw new Error('tokens must be positive');
     this.burned += tokens;
-    return { txHash: mockTxHash('xlayer', `burn:${tokens}:${this.burned}`) };
+    return { txHash: mockTxHash(`burn:${tokens}:${this.burned}`) };
   }
 }
 
@@ -97,32 +97,5 @@ export class XLayerTokenGateway implements TokenGateway {
     const rpc = this.rpc();
     const [total, burned, dec] = await Promise.all([erc20TotalSupply(rpc, this.address), erc20BalanceOf(rpc, this.address, BURN_ADDRESS), erc20Decimals(rpc, this.address)]);
     return (total - burned) / 10n ** BigInt(dec);
-  }
-}
-
-/**
- * Read-only $OMY reads on Solana, used only with OKXMONEY_TOKEN_CHAIN=solana (a mint from before the move to X Layer). Burns use the SPL `Burn` instruction, so the mint's
- * supply already excludes burned tokens. Whole tokens.
- */
-export class SolanaTokenGateway implements TokenGateway {
-  readonly name = 'solana-token';
-  readonly mode = 'live' as const;
-  readonly chain = 'solana';
-  readonly address: string;
-  constructor(private readonly env: EnvBag) {
-    this.address = requireEnv(env, 'Solana token gateway', ['OKXMONEY_TOKEN_ADDRESS']).OKXMONEY_TOKEN_ADDRESS;
-  }
-  private rpc() { return new JsonRpc(requireEnv(this.env, 'Solana token gateway', ['RPC_SOLANA']).RPC_SOLANA, 'Solana'); }
-  async balanceOf(owner: string): Promise<bigint> {
-    const res = await this.rpc().call<{ value: { account: { data: { parsed: { info: { tokenAmount: { amount: string; decimals: number } } } } } }[] }>(
-      'getTokenAccountsByOwner', [owner, { mint: this.address }, { encoding: 'jsonParsed' }],
-    );
-    let total = 0n, dec = 6;
-    for (const a of res.value ?? []) { const t = a.account.data.parsed.info.tokenAmount; total += BigInt(t.amount); dec = t.decimals; }
-    return total / 10n ** BigInt(dec);
-  }
-  async circulatingSupply(): Promise<bigint> {
-    const res = await this.rpc().call<{ value: { amount: string; decimals: number } }>('getTokenSupply', [this.address]);
-    return BigInt(res.value.amount) / 10n ** BigInt(res.value.decimals);
   }
 }

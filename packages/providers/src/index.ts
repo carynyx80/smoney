@@ -2,7 +2,7 @@
  * @okxmoney/providers: every external dependency behind an interface, with a deterministic mock
  * (forced when PAPER_MODE=true) and real/sandbox adapters selected by env.
  */
-import { CHAINS, getChain, type NetworkId, type TokenId } from '@okxmoney/shared';
+import { CHAINS, type NetworkId, type TokenId } from '@okxmoney/shared';
 import { HealthTracker, instrument } from './health';
 import type {
   BuybackProvider, CardIssuer, ChainWatcher, DepositAddressProvider, EmailSender, GasStation, KycProvider, OAuthProvider,
@@ -22,13 +22,13 @@ import { YellowCardOffRamp } from './offramp/yellowcard';
 import { BridgeOffRamp } from './offramp/bridge';
 import { OffRampRouter, type OffRampWithCoverage } from './offramp/router';
 import {
-  companyWallet, createChainWatchers, EvmGasStation, hasSolanaHotWallet, HdDepositAddressProvider, isEvmAddress, isSolanaAddress, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
+  companyWallet, createChainWatchers, EvmGasStation, HdDepositAddressProvider, isEvmAddress, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
 } from './chains';
 import { OAUTH_PLATFORMS } from './oauth';
 import { createKyc } from './kyc';
 import { createCardIssuer } from './card';
 import { createOtp, MockEmailSender, MockPushSender, MockSocialNotifier } from './notify';
-import { MockBuyback, MockTokenGateway, PrelaunchTokenGateway, SolanaTokenGateway, XLayerBuyback, XLayerTokenGateway } from './token';
+import { MockBuyback, MockTokenGateway, PrelaunchTokenGateway, XLayerBuyback, XLayerTokenGateway } from './token';
 
 export * from './types';
 export * from './util';
@@ -92,7 +92,7 @@ export interface Providers {
 }
 
 export interface Features {
-  /** deposit networks offered to users, home chain first */
+  /** deposit networks offered to users (X Layer, when configured) */
   networks: NetworkId[];
   tokens: Partial<Record<NetworkId, TokenId[]>>;
   deposits: boolean;
@@ -103,7 +103,7 @@ export interface Features {
   depositMode: 'hd' | 'direct';
   /** send USDC/USDT from the balance to an outside wallet */
   withdrawals: boolean;
-  /** networks withdrawals can be sent on (each needs its hot wallet: EVM key/seed, Solana key) */
+  /** networks withdrawals can be sent on (needs the hot wallet) */
   withdrawNetworks: NetworkId[];
   onramp: boolean;
   /** bank / mobile-money cash-out */
@@ -141,12 +141,10 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
     };
   }
   const seed = Boolean(envStr(env, 'HD_MASTER_SEED'));
-  // With a seed: per-user deposit addresses. Without: direct deposits to the company wallet of each network.
+  // With a seed: per-user deposit addresses. Without: direct deposits to the company wallet.
   const depositMode: 'hd' | 'direct' = seed ? 'hd' : 'direct';
-  // Solana is direct-only (deposits to the company wallet from a linked wallet), so it is offered only without a seed.
-  const networks = liveNetworks(env).filter((n) => (getChain(n)?.kind === 'solana' ? !seed && companyWallet(env, n) : seed || companyWallet(env, n)));
-  const hotEvm = Boolean(seed || envStr(env, 'HOT_WALLET_PRIVATE_KEY'));
-  const withdrawNetworks = networks.filter((n) => (getChain(n)?.kind === 'solana' ? hasSolanaHotWallet(env) : hotEvm));
+  const networks = liveNetworks(env).filter((n) => seed || companyWallet(env, n));
+  const withdrawNetworks = seed || envStr(env, 'HOT_WALLET_PRIVATE_KEY') ? networks : [];
   const has = (k: string) => Boolean(envStr(env, k));
   const kycProvider = String(env.KYC_PROVIDER ?? '').toLowerCase();
   return {
@@ -214,11 +212,9 @@ export function createProviders(env: ProvidersEnv): Providers {
   const instrumentedOAuth = Object.fromEntries(Object.entries(oauth).map(([k, p]) => [k, I(p)])) as Record<OAuthPlatform, OAuthProvider>;
 
   const tokenAddress = envStr(env, 'OKXMONEY_TOKEN_ADDRESS') ?? null;
-  const tokenChain = envStr(env, 'OKXMONEY_TOKEN_CHAIN') ?? 'xlayer';
-  const token: TokenGateway = paper ? new MockTokenGateway(tokenChain, tokenAddress)
-    : tokenChain === 'xlayer' && isEvmAddress(tokenAddress ?? '') && envStr(env, 'RPC_XLAYER') ? new XLayerTokenGateway(env)
-    : tokenChain === 'solana' && isSolanaAddress(tokenAddress ?? '') && envStr(env, 'RPC_SOLANA') ? new SolanaTokenGateway(env)
-    : new PrelaunchTokenGateway(tokenChain, null);
+  const token: TokenGateway = paper ? new MockTokenGateway('xlayer', tokenAddress)
+    : isEvmAddress(tokenAddress ?? '') && envStr(env, 'RPC_XLAYER') ? new XLayerTokenGateway(env)
+    : new PrelaunchTokenGateway('xlayer', null);
 
   return {
     paperMode: paper,

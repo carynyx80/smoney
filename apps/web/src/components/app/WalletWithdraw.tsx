@@ -12,14 +12,12 @@ interface WithdrawConfig { available: boolean; fee: string; min: string; dailyLi
 interface Withdrawal { id: string; network: string; networkName: string; token: string; toAddress: string; amount: string; fee: string; total: string; status: string; txHash: string | null; explorerUrl: string | null; failureReason: string | null; createdAt: string }
 
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
-const SOLANA_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const chipStatus = (s: string) => (s === 'broadcast' ? 'processing' : s);
 
-/** Send USDC/USDT from the Okxmoney balance to an outside wallet on a supported network. */
+/** Send USDC/USDT from the Okxmoney balance to an outside wallet on X Layer. */
 export function WalletWithdraw() {
   const { me } = useShell();
   const cfg = useApi<WithdrawConfig>('/v1/withdrawals/config');
-  const [network, setNetwork] = useState<string | null>(null);
   const [token, setToken] = useState('USDC');
   const [address, setAddress] = useState('');
   const [amount, setAmount] = useState('');
@@ -30,7 +28,7 @@ export function WalletWithdraw() {
   const idemKey = useRef<string | null>(null);
 
   const c = cfg.data;
-  const net = c?.networks.find((n) => n.network === network) ?? c?.networks[0];
+  const net = c?.networks[0];
   const tokens = net?.tokens ?? ['USDC'];
   const tok = tokens.includes(token) ? token : tokens[0] ?? 'USDC';
   const amt = toAmountString(amount);
@@ -38,8 +36,7 @@ export function WalletWithdraw() {
   const fee = c ? parseAmount(c.fee) : 0n;
   const total = micro + fee;
   const balance = parseAmount(me.balance);
-  const isSol = net?.network === 'solana';
-  const addrOk = (isSol ? SOLANA_RE : ADDRESS_RE).test(address.trim());
+  const addrOk = ADDRESS_RE.test(address.trim());
 
   const problem = useMemo(() => {
     if (!c || !amt) return null;
@@ -86,14 +83,6 @@ export function WalletWithdraw() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <SectionTitle>Network</SectionTitle>
-        <div role="radiogroup" aria-label="Network" className="flex flex-wrap gap-2">
-          {c.networks.map((n) => (
-            <button key={n.network} type="button" role="radio" aria-checked={net.network === n.network} onClick={() => { setNetwork(n.network); setReview(false); }} className="sm-radio-card px-4 py-2.5 text-sm font-medium">{n.name}</button>
-          ))}
-        </div>
-      </div>
       {tokens.length > 1 && (
         <div>
           <SectionTitle>Token</SectionTitle>
@@ -102,8 +91,8 @@ export function WalletWithdraw() {
           </div>
         </div>
       )}
-      <TextField label={`Wallet address on ${net.name}`} placeholder={isSol ? 'Your Solana wallet address' : '0x…'} className="mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={address} onChange={(e) => { setAddress(e.target.value); setReview(false); }}
-        error={address && !addrOk ? (isSol ? 'That does not look like a Solana wallet address.' : 'That does not look like a wallet address (0x followed by 40 characters).') : undefined} />
+      <TextField label={`Wallet address on ${net.name}`} placeholder="0x…" className="mono" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={address} onChange={(e) => { setAddress(e.target.value); setReview(false); }}
+        error={address && !addrOk ? 'That does not look like a wallet address (0x followed by 40 characters).' : undefined} />
       <Card><AmountInput value={amount} onChange={(v) => { setAmount(v); setReview(false); }} label="They receive" /></Card>
       <Card className="!py-3">
         <KV k="Network fee" v={usd(c.fee)} />

@@ -41,7 +41,6 @@ const Schema = z
     /** Comma-separated ISO alpha-2 list; empty = use the default from @okxmoney/shared */
     BLOCKED_COUNTRIES: optStr,
     OKXMONEY_TOKEN_ADDRESS: optStr,
-    OKXMONEY_TOKEN_CHAIN: z.string().default('xlayer'),
     BUYBACK_THRESHOLD_USD: z.string().default('100'),
     ADMIN_BOOTSTRAP_EMAIL: optStr,
   })

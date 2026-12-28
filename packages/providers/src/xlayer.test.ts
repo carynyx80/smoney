@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BURN_ADDRESS, CHAINS, HOME_CHAIN, txUrl } from '@okxmoney/shared';
+import { BURN_ADDRESS, CHAINS, getChain, HOME_CHAIN, NETWORK_IDS, networkName, NetworkSchema, txUrl } from '@okxmoney/shared';
 import { computeFeatures, createProviders, ERC20_TRANSFER_TOPIC, EvmChainWatcher, KNOWN_TOKENS } from './index';
 
 const COMPANY = '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc';
@@ -21,9 +21,9 @@ afterEach(() => vi.unstubAllGlobals());
 const base = { PAPER_MODE: false, ONRAMP_PROVIDER: '', OFFRAMP_PROVIDER: '', CARD_ISSUER: '', KYC_PROVIDER: '', OTP_PROVIDER: '' };
 
 describe('X Layer home chain', () => {
-  it('is the only home chain, first in the list', () => {
+  it('is the only network', () => {
+    expect(NETWORK_IDS).toEqual(['xlayer']);
     expect(HOME_CHAIN).toMatchObject({ id: 'xlayer', kind: 'evm', chainId: 196 });
-    expect(CHAINS[0]!.id).toBe('xlayer');
     expect(CHAINS.filter((c) => c.isHome)).toHaveLength(1);
     expect(txUrl('xlayer', '0xabc')).toBe('https://www.okx.com/web3/explorer/xlayer/tx/0xabc');
   });
@@ -70,9 +70,48 @@ describe('X Layer home chain', () => {
     expect(await p.token.circulatingSupply()).toBe(999_999_750n);
   });
 
+  it('rejects every retired network but still names and links old records', () => {
+    for (const n of ['solana', 'ethereum', 'base', 'bnb', 'tron', 'hyperliquid']) {
+      expect(NetworkSchema.safeParse(n).success).toBe(false);
+      expect(getChain(n)).toBeUndefined();
+      expect(txUrl(n, 'abc')).toMatch(/^https:\/\/.*abc$/);
+    }
+    expect(NetworkSchema.safeParse('solana').error!.issues[0]!.message).toMatch(/only supports X Layer/);
+    expect(networkName('bnb')).toBe('BNB Chain');
+    // never supported, or a hostile value: shown as is, no link, no crash
+    for (const n of ['polygon', '', 'constructor', '__proto__']) { expect(networkName(n)).toBe(n); expect(txUrl(n, 'abc')).toBeNull(); }
+  });
+
+  it('ignores leftover settings of removed networks', () => {
+    const leftovers = {
+      LIVE_NETWORKS: 'hyperliquid,solana', RPC_ELYSIUM: 'https://rpc.example', RPC_HYPERLIQUID: 'https://rpc.example', RPC_SOLANA: 'https://rpc.example',
+      COMPANY_WALLET_HYPERLIQUID: COMPANY, TOKEN_ADDRESS_HYPERLIQUID_USDC: TOKEN, SOLANA_HOT_WALLET_SECRET_KEY: 'not-a-key', OKXMONEY_TOKEN_CHAIN: 'solana',
+    };
+    expect(createProviders({ ...base, ...leftovers }).features).toMatchObject({ networks: [], deposits: false, withdrawals: false });
+    const p = createProviders({ ...base, ...env, ...leftovers });
+    expect(p.features.networks).toEqual(['xlayer']);
+    expect(Object.keys(p.chains)).toEqual(['xlayer']);
+    expect(p.token.chain).toBe('xlayer');
+    expect(createProviders({ ...base, ...leftovers, PAPER_MODE: true }).features.networks).toEqual(['xlayer']);
+  });
+
+  it('only takes a 0x address as the company wallet', () => {
+    expect(computeFeatures({ ...env, COMPANY_WALLET_XLAYER: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' }, false).networks).toEqual([]);
+  });
+
+  it('credits only transfers of the known stablecoins to the company wallet in a claimed transaction', async () => {
+    const usdt = KNOWN_TOKENS.xlayer!.USDT!.address;
+    const log = (address: string, to: string, i: number) => ({ address, data: hex(7_000_000n), topics: [ERC20_TRANSFER_TOPIC, topic(SENDER), topic(to)], logIndex: hex(i) });
+    let status = '0x1';
+    rpc((m) => (m === 'eth_blockNumber' ? hex(130) : { blockNumber: hex(100), status, logs: [log(usdt, COMPANY, 0), log(TOKEN, COMPANY, 1), log(usdt, SENDER, 2)] }));
+    const w = new EvmChainWatcher('xlayer', env);
+    expect(await w.transfersInTx('0xt', COMPANY)).toEqual([expect.objectContaining({ token: 'USDT', amount: 7_000_000n, from: SENDER, logIndex: 0, confirmations: 31 })]);
+    status = '0x0';
+    expect(await w.transfersInTx('0xt', COMPANY)).toEqual([]);
+  });
+
   it('never shows a Solana mint as an X Layer token', () => {
     const mint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
     expect(createProviders({ ...base, ...env, OKXMONEY_TOKEN_ADDRESS: mint }).token.address).toBeNull();
-    expect(createProviders({ ...base, RPC_SOLANA: 'https://rpc.example', OKXMONEY_TOKEN_CHAIN: 'solana', OKXMONEY_TOKEN_ADDRESS: mint }).token).toMatchObject({ chain: 'solana', address: mint });
   });
 });

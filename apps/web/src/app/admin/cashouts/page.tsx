@@ -1,13 +1,15 @@
 'use client';
 import { useState } from 'react';
 import { ActionButton, AdminTable, Mono } from '@/components/app/admin';
-import { StatusChip, Tabs } from '@/components/app/primitives';
-import { dateTime, usd } from '@/lib/format';
+import { SectionTitle, StatusChip, Tabs } from '@/components/app/primitives';
+import { useApi } from '@/lib/hooks';
+import { asList, dateTime, usd } from '@/lib/format';
 
 export default function AdminCashouts() {
   const [f, setF] = useState<'all' | 'PROCESSING' | 'SENT' | 'FAILED'>('all');
   return (
     <div className="flex flex-col gap-4">
+      <WithdrawalsToReview />
       <Tabs value={f} onChange={setF} size="sm" items={[{ value: 'all', label: 'All' }, { value: 'PROCESSING', label: 'Processing' }, { value: 'SENT', label: 'Sent' }, { value: 'FAILED', label: 'Failed' }]} />
       <AdminTable<any>
         path={f === 'all' ? '/v1/admin/payouts' : `/v1/admin/payouts?status=${f}`}
@@ -32,6 +34,37 @@ export default function AdminCashouts() {
             </>
           );
         }}
+      />
+    </div>
+  );
+}
+
+const REVIEW = '/v1/admin/withdrawals/review';
+
+/** Wallet withdrawals signed on a network Okxmoney no longer uses. Hidden when there are none. */
+function WithdrawalsToReview() {
+  const q = useApi<any>(REVIEW);
+  if (!asList<any>(q.data, 'items').length) return null;
+  return (
+    <div>
+      <SectionTitle>Wallet withdrawals to check</SectionTitle>
+      <p className="mb-3 text-[13px] text-[var(--muted)]">These were signed on a network we no longer use, so they cannot be confirmed automatically. Open the explorer link: if the transfer succeeded, mark it sent; refund only if it failed or never appeared.</p>
+      <AdminTable<any>
+        path={REVIEW}
+        listKey="items"
+        cols={[
+          { key: 'when', label: 'When', render: (w) => dateTime(w.createdAt) },
+          { key: 'user', label: 'User', render: (w) => `@${w.user}` },
+          { key: 'net', label: 'Network', render: (w) => w.networkName },
+          { key: 'amt', label: 'Amount', className: 'text-right', render: (w) => <Mono>{usd(w.amount)} {w.token}</Mono> },
+          { key: 'tx', label: 'Tx', render: (w) => (w.explorerUrl ? <a href={w.explorerUrl} target="_blank" rel="noopener noreferrer" className="underline">Explorer</a> : <Mono>{w.txHash}</Mono>) },
+        ]}
+        actions={(w) => (
+          <>
+            <ActionButton label="Mark sent" path={`/v1/admin/withdrawals/${w.id}/resolve`} body={{ outcome: 'sent' }} revalidate={REVIEW}>The transfer succeeded on the explorer. The user is told it was sent.</ActionButton>
+            <ActionButton label="Refund" danger path={`/v1/admin/withdrawals/${w.id}/resolve`} body={{ outcome: 'refund' }} revalidate={REVIEW}>Only if the transfer failed or never appeared. The full amount goes back to the user&apos;s balance.</ActionButton>
+          </>
+        )}
       />
     </div>
   );

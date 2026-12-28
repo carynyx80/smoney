@@ -458,7 +458,7 @@ model LinkedWallet {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id])
-  /// lowercase 0x address (same on every EVM network, X Layer included) or a Solana address as is
+  /// lowercase 0x address on X Layer. Rows from before X Layer became the only network may hold a Solana address
   address   String   @unique
   label     String?
   createdAt DateTime @default(now())

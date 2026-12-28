@@ -2,6 +2,19 @@
 
 Choices made where the brief was unclear. Each is the simplest sensible option.
 
+## X Layer only (end of December 2026)
+- Owner decision: Okxmoney supports **X Layer and nothing else** for deposits, withdrawals and linked wallets (0x). This replaces the
+  "Solana stays" and "other networks unchanged" points in the section below. The Solana and Tron adapters, the Solana token gateway and
+  the settings `LIVE_NETWORKS`, `OKXMONEY_TOKEN_CHAIN` and `AIRDROP_FUND_NETWORK` are gone; leftover variables for other networks are ignored.
+- Requests naming another network get a `400`. Recovery tickets still take any network name: that is how someone reports a wrong-network transfer.
+- **Old rows are not changed.** `recordedNetwork` in `chains.ts` keeps the names and explorer links of retired networks for display only.
+  Old Solana wallets stay listed, can be unlinked, and do nothing.
+- **Pending withdrawals on a retired network:** never signed = refunded in full (fee included) by the worker. Already signed = it may have
+  landed, so it is never refunded or resent automatically; it shows as an alert in Admin and is settled in Admin > Cash-outs.
+- **Pending deposits on a retired network** are credited only if enough confirmations were already recorded; the rest raise an Admin alert.
+- Card/bank on-ramp partners and Bridge still settle to the company treasury on Base (`COMPANY_WALLET_BASE`), because their adapters are
+  written for it. This is off unless a partner key is set.
+
 ## Chains: X Layer is home (end of December 2026)
 - Smoney moved its home chain from Solana to **X Layer** (OKX's EVM L2, chain id 196, gas in OKB). The company wallet, settlement,
   the $SMY ERC-20, the buy-back and burn, and airdrop prize payouts (USDC) live there (`SMONEY_TOKEN_CHAIN=xlayer`).

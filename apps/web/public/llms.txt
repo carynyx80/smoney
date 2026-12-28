@@ -34,6 +34,10 @@ The Okxmoney Developer API lets apps send money by username, create payment link
 - `GET /v1/fees/quote?amount=25&mode=send_new|cashout|add&country=NG` (public) -> fee quote.
 - `GET /v1/burn` (public) -> $OMY burn overview.
 
+## Networks
+
+- X Layer only (OKX's EVM L2, chain id 196). Crypto deposits and withdrawals use USDC or USDT (USDT0) on X Layer, and linked wallets are 0x wallets. No other network is supported; requests naming another network return `400`.
+
 ## Payment object
 
 ```json

@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { prisma, type LedgerMode, type Platform, type Prisma } from '../packages/db/src/index';
-import { CLAIM_TTL_DAYS, computeFee, quoteCashOut, splitFee, toMicro, usdtToUsdc, type NetworkId } from '../packages/shared/src/index';
+import { CLAIM_TTL_DAYS, computeFee, HOME_CHAIN, quoteCashOut, splitFee, toMicro, usdtToUsdc, type TokenId } from '../packages/shared/src/index';
 // Relative import (the seed lives outside any workspace package, so bare '@okxmoney/*' specifiers do not resolve here).
 import { mockPlatformUserId } from '../packages/providers/src/index';
 import { advisoryLock, collectFee, creditUserFrom, getOrCreateAccount, postTransaction, transfer, userAccount, type Tx } from '../apps/api/src/services/ledger';
@@ -41,10 +41,8 @@ const USERS: SeedUser[] = [
   { handle: 'admin', displayName: 'Okxmoney Admin', country: 'US', role: 'ADMIN', kyc: 'FULL', identities: [{ platform: 'x', handle: 'okxmoney_admin' }] },
 ];
 
-function fakeAddress(network: NetworkId, seed: string): string {
-  if (network === 'solana') return hex(`sol-${seed}`, 44).replace(/[0lIO]/g, 'a');
-  if (network === 'tron') return `T${hex(`tron-${seed}`, 33)}`;
-  return `0x${hex(`${network}-${seed}`, 40)}`;
+function fakeAddress(seed: string): string {
+  return `0x${hex(`xlayer-${seed}`, 40)}`;
 }
 
 async function createSeedUser(tx: Tx, u: SeedUser) {
@@ -155,7 +153,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       for (const u of USERS) by[u.handle] = await createSeedUser(tx, u);
       const jordan = by.jordanlee!;
 
-      // ---- Add money: an on-ramp order + deposits on every network ----
+      // ---- Add money: an on-ramp order + X Layer deposits in USDC and USDT ----
       const onramp = await tx.onRampOrder.create({ data: { userId: jordan.id, provider: 'mock', providerOrderId: 'mock_ord_seed_1', method: 'card', amountUsdc: toMicro('250'), youPayFiat: 255.05, fiatCurrency: 'USD', providerFee: toMicro('4.05'), okxmoneySpread: toMicro('1.25'), status: 'COMPLETED', providerEventId: 'mock_evt_seed_1', createdAt: ago(20) } });
       const onrampTx = await creditUserFrom(tx, { userId: jordan.id, amount: toMicro('250'), source: 'ONRAMP_CLEARING', type: 'ONRAMP', idempotencyKey: `onramp:${onramp.id}`, metadata: { orderId: onramp.id, provider: 'mock' } });
       await tx.onRampOrder.update({ where: { id: onramp.id }, data: { ledgerTxId: onrampTx.id } });
@@ -163,25 +161,21 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
         await creditUserFrom(tx, { userId: by[u.handle]!.id, amount: toMicro('300'), source: 'ONRAMP_CLEARING', type: 'ONRAMP', idempotencyKey: `seed-onramp:${u.handle}`, metadata: { seed: true } });
       }
 
-      const networks: { id: NetworkId; token: 'USDC' | 'USDT'; amount: string }[] = [
-        { id: 'xlayer', token: 'USDC', amount: '120' },
-        { id: 'hyperliquid', token: 'USDT', amount: '80' },
-        { id: 'ethereum', token: 'USDC', amount: '60' },
-        { id: 'base', token: 'USDC', amount: '25' },
-        { id: 'bnb', token: 'USDT', amount: '30' },
-        { id: 'tron', token: 'USDT', amount: '50' },
+      const address = fakeAddress(jordan.id);
+      await tx.depositAddress.create({ data: { userId: jordan.id, network: HOME_CHAIN.id, address } });
+      const deposits: { token: TokenId; amount: string }[] = [
+        { token: 'USDC', amount: '120' }, { token: 'USDT', amount: '80' }, { token: 'USDC', amount: '60' },
+        { token: 'USDC', amount: '25' }, { token: 'USDT', amount: '30' }, { token: 'USDT', amount: '50' },
       ];
-      for (const [i, n] of networks.entries()) {
-        const address = fakeAddress(n.id, jordan.id);
-        await tx.depositAddress.create({ data: { userId: jordan.id, network: n.id, address } });
-        const amount = toMicro(n.amount);
-        const credited = n.token === 'USDT' ? usdtToUsdc(amount) : amount;
-        const dep = await tx.deposit.create({ data: { userId: jordan.id, network: n.id, token: n.token, address, txHash: `0x${hex(`dep-${n.id}`, 64)}`, amount, creditedUsdc: credited, confirmations: 64, status: i % 2 === 0 ? 'SWEPT' : 'CREDITED', sweepTxHash: i % 2 === 0 ? `0x${hex(`sweep-${n.id}`, 64)}` : null, createdAt: ago(15 - i) } });
-        const ltx = await creditUserFrom(tx, { userId: jordan.id, amount: credited, source: 'CHAIN_DEPOSITS', type: 'DEPOSIT', idempotencyKey: `deposit:${dep.id}`, metadata: { depositId: dep.id, network: n.id, token: n.token, originalAmount: amount.toString() } });
+      for (const [i, d] of deposits.entries()) {
+        const amount = toMicro(d.amount);
+        const credited = d.token === 'USDT' ? usdtToUsdc(amount) : amount;
+        const dep = await tx.deposit.create({ data: { userId: jordan.id, network: HOME_CHAIN.id, token: d.token, address, txHash: `0x${hex(`dep-${i}`, 64)}`, amount, creditedUsdc: credited, confirmations: 64, status: i % 2 === 0 ? 'SWEPT' : 'CREDITED', sweepTxHash: i % 2 === 0 ? `0x${hex(`sweep-${i}`, 64)}` : null, createdAt: ago(15 - i) } });
+        const ltx = await creditUserFrom(tx, { userId: jordan.id, amount: credited, source: 'CHAIN_DEPOSITS', type: 'DEPOSIT', idempotencyKey: `deposit:${dep.id}`, metadata: { depositId: dep.id, network: HOME_CHAIN.id, token: d.token, originalAmount: amount.toString() } });
         await tx.deposit.update({ where: { id: dep.id }, data: { ledgerTxId: ltx.id } });
       }
       // one still confirming (not credited yet)
-      await tx.deposit.create({ data: { userId: jordan.id, network: 'xlayer', token: 'USDC', address: fakeAddress('xlayer', jordan.id), txHash: `0x${hex('dep-confirming', 64)}`, amount: toMicro('15'), confirmations: 1, status: 'CONFIRMING', createdAt: ago(0, 1) } });
+      await tx.deposit.create({ data: { userId: jordan.id, network: HOME_CHAIN.id, token: 'USDC', address, txHash: `0x${hex('dep-confirming', 64)}`, amount: toMicro('15'), confirmations: 1, status: 'CONFIRMING', createdAt: ago(0, 1) } });
       await tx.depositRecovery.create({ data: { userId: by.tunde!.id, network: 'polygon', txHash: `0x${hex('recovery', 64)}`, token: 'USDC', amount: '42.00', status: 'OPEN', notes: 'Sent on an unsupported network' } });
 
       // ---- Payments ----

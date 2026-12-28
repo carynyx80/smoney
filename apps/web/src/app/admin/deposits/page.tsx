@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { CHAINS, getChain, HOME_CHAIN } from '@okxmoney/shared';
+import { HOME_CHAIN, networkName } from '@okxmoney/shared';
 import { AdminTable, Mono } from '@/components/app/admin';
 import { Card, InlineError, SectionTitle, StatusChip, Tabs, TextField, useToast } from '@/components/app/primitives';
 import { api } from '@/lib/api';
@@ -23,7 +23,7 @@ export default function AdminDeposits() {
         cols={[
           { key: 'when', label: 'When', render: (d) => dateTime(d.createdAt) },
           { key: 'user', label: 'User', render: (d) => (d.userId ? <Mono title={d.userId}>{String(d.userId).slice(-8)}</Mono> : '—') },
-          { key: 'net', label: 'Network', render: (d) => getChain(d.network)?.name ?? d.network },
+          { key: 'net', label: 'Network', render: (d) => networkName(d.network) },
           { key: 'tok', label: 'Token', render: (d) => d.token },
           { key: 'amt', label: 'Amount', className: 'text-right', render: (d) => <Mono>{usd(d.amount)}</Mono> },
           { key: 'tx', label: 'Tx', render: (d) => <Mono title={d.txHash}>{shortAddr(d.txHash ?? '', 6)}</Mono> },
@@ -39,7 +39,6 @@ export default function AdminDeposits() {
 
 function SimulateDeposit() {
   const [handle, setHandle] = useState('');
-  const [network, setNetwork] = useState<string>(HOME_CHAIN.id);
   const [token, setToken] = useState('USDC');
   const [amount, setAmount] = useState('100');
   const [reason, setReason] = useState('');
@@ -53,7 +52,7 @@ function SimulateDeposit() {
     setBusy(true);
     setErr(null);
     try {
-      await api('/v1/admin/deposits/simulate', { method: 'POST', body: { handle: handle.replace(/^@/, '').trim(), network, token, amount: a, reason: reason.trim() } });
+      await api('/v1/admin/deposits/simulate', { method: 'POST', body: { handle: handle.replace(/^@/, '').trim(), network: HOME_CHAIN.id, token, amount: a, reason: reason.trim() } });
       mutate('/v1/admin/deposits');
       toast('Simulated deposit created', 'success');
       setReason('');
@@ -65,10 +64,9 @@ function SimulateDeposit() {
   };
   return (
     <Card as="form" onSubmit={run} className="flex flex-col gap-3">
-      <SectionTitle>Simulate a deposit (paper mode)</SectionTitle>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <SectionTitle>Simulate an {HOME_CHAIN.name} deposit (paper mode)</SectionTitle>
+      <div className="grid gap-3 sm:grid-cols-3">
         <TextField label="User handle" value={handle} onChange={(e) => setHandle(e.target.value)} />
-        <div className="flex flex-col gap-1.5"><label className="text-[13px] font-medium" htmlFor="sim-net">Network</label><select id="sim-net" className="input" value={network} onChange={(e) => setNetwork(e.target.value)}>{CHAINS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         <div className="flex flex-col gap-1.5"><label className="text-[13px] font-medium" htmlFor="sim-tok">Token</label><select id="sim-tok" className="input" value={token} onChange={(e) => setToken(e.target.value)}><option>USDC</option><option>USDT</option></select></div>
         <TextField label="Amount" className="mono" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </div>
