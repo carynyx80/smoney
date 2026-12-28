@@ -13,8 +13,8 @@ SANS = next((p for p in ('/System/Library/Fonts/HelveticaNeue.ttc', '/usr/share/
 SS = 3
 
 
-def profile(px=400):
-    icons.render(px, icons.INK, 0, 0.62).convert('RGB').save(ROOT / 'x-profile.png')
+def profile(px=800):
+    icons.render(px, icons.INK, 0, 0.8).convert('RGB').save(ROOT / 'x-profile.png')
 
 
 def header(w=1500, h=500):
@@ -38,8 +38,21 @@ def header(w=1500, h=500):
     img.resize((w, h), Image.LANCZOS).convert('RGB').save(ROOT / 'x-header.png')
 
 
+
+def wordmark(w=2400, h=700):
+    img = Image.new('RGBA', (w, h), INK + (255,))
+    font = ImageFont.truetype(SERIF, 420)
+    size, gap = 520, 10
+    d = ImageDraw.Draw(img)
+    x = int((w - size - gap - d.textlength('Okxmoney', font=font)) / 2)
+    img.alpha_composite(icons.render(size), (x, (h - size) // 2))
+    d.text((x + size + gap, h // 2 + 45), 'Okxmoney', font=font, fill=IVORY, anchor='lm')
+    img.convert('RGB').save(ROOT / 'okxmoney-logo-wordmark.png')
+
+
 if __name__ == '__main__':
     profile()
     header()
+    wordmark()
     icons.render(1024).save(ROOT / 'okxmoney-logo-1024.png')
     print('done')

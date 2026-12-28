@@ -33,10 +33,12 @@ export function serializeTiers() {
 /** Public burn + token data (also used by GET /v1/burn). */
 export async function burnOverview() {
   const since = new Date(Date.now() - 30 * DAILY_MS);
+  // Paper-mode burns are simulated, so nothing is public until the token has a contract; then only X Layer burns count.
+  const shown = providers.token.address ? { chain: 'xlayer' } : { id: { in: [] as string[] } };
   const [agg, burns, recent, rewards, reserve] = await Promise.all([
-    prisma.burnRecord.aggregate({ _sum: { usdSpent: true, tokensBurned: true }, _count: true }),
-    prisma.burnRecord.findMany({ orderBy: { createdAt: 'desc' }, take: 50 }),
-    prisma.burnRecord.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true, usdSpent: true, tokensBurned: true } }),
+    prisma.burnRecord.aggregate({ where: shown, _sum: { usdSpent: true, tokensBurned: true }, _count: true }),
+    prisma.burnRecord.findMany({ where: shown, orderBy: { createdAt: 'desc' }, take: 50 }),
+    prisma.burnRecord.findMany({ where: { ...shown, createdAt: { gte: since } }, select: { createdAt: true, usdSpent: true, tokensBurned: true } }),
     prisma.rewardDistribution.aggregate({ _sum: { total: true } }),
     prisma.ledgerAccount.findFirst({ where: { type: 'BURN_RESERVE', mode: 'LIVE', userId: null }, select: { balance: true } }),
   ]);

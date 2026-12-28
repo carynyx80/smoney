@@ -33,7 +33,7 @@ export function BurnTracker() {
   return (
     <div className="container-x pb-24 pt-[130px] sm:pt-[150px]">
       <Reveal>
-        <span className="chip"><span className="status-dot" aria-hidden="true" />{data ? (data.live ? 'Live' : 'Demo data: API offline') : 'Loading'}</span>
+        <span className="chip"><span className="status-dot" aria-hidden="true" />{data ? (!data.live ? 'Demo data: API offline' : data.tokenAddress ? 'Live' : `Not live yet: $OMY has not launched`) : 'Loading'}</span>
       </Reveal>
       <Reveal delay={0.06}>
         <h1 className="mt-5 font-semibold text-white" style={{ fontSize: 'clamp(38px, 6vw, 64px)', lineHeight: 1.04, letterSpacing: '-0.02em' }}>
@@ -69,7 +69,7 @@ export function BurnTracker() {
         <section aria-labelledby="feed-h" className="card min-w-0 p-5 sm:p-7">
           <h2 id="feed-h" className="text-[18px] font-semibold text-white">Live feed</h2>
           <ul className="mt-4 divide-y divide-[var(--line)]" aria-live="polite">
-            {data && data.burns.length === 0 && <li className="py-6 text-[14px] text-[var(--muted)]">No burns yet. The first buy-back runs once fees pass $100.</li>}
+            {data && data.burns.length === 0 && <li className="py-6 text-[14px] text-[var(--muted)]">{data.tokenAddress ? 'No burns yet. The first buy-back runs once fees pass $100.' : 'No burns yet. They start after $OMY launches on X Layer.'}</li>}
             {data?.burns.slice(0, 8).map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
