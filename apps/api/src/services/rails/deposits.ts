@@ -142,7 +142,7 @@ export async function pollDeposits(log?: Log): Promise<{ detected: number }> {
     if (!w) continue;
     try {
       const addrs = await prisma.depositAddress.findMany({ where: { network: chain.id }, select: { address: true, userId: true } });
-      if (addrs.length === 0) continue;
+      // With no addresses yet this still moves the cursor along, so the first deposit is found quickly.
       const byAddr = new Map(addrs.map((a) => [a.address.toLowerCase(), a.userId]));
       const cursor = (await redis.get(cursorKey(chain.id))) ?? null;
       const res = await w.poll(addrs.map((a) => a.address), cursor);

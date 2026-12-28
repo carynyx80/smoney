@@ -234,7 +234,17 @@ export async function reconcile(opts: { injectDrift?: bigint; mode?: LedgerMode;
         }
       }
     }
-    companyAssets = sum;
+    // Credited deposits still waiting to be swept are ours too; withdrawals not sent yet are still owed.
+    if (mode === 'LIVE' && !paper) {
+      const [unswept, unsent] = await Promise.all([
+        prisma.deposit.aggregate({ where: { status: 'CREDITED', sweepTxHash: null }, _sum: { amount: true } }),
+        prisma.chainWithdrawal.findMany({ where: { status: { in: ['PENDING', 'BROADCAST'] } }, select: { amount: true, fee: true } }),
+      ]);
+      sum += unswept._sum.amount ?? 0n;
+      sum -= unsent.reduce((t, w) => t + w.amount - w.fee, 0n);
+    }
+    // A balance we could not read is not a shortfall.
+    companyAssets = Object.values(providerBalances).includes('unavailable') ? null : sum;
   } catch {
     companyAssets = null;
   }

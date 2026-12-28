@@ -30,6 +30,8 @@ const config: NextConfig = {
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'X-Frame-Options', value: 'DENY' },
+      // The private real-money test must not show up in search.
+      ...(process.env.NEXT_PUBLIC_PAPER_MODE === 'false' && process.env.NEXT_PUBLIC_PUBLIC_LAUNCH !== 'true' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
     ] }];
   },
 };

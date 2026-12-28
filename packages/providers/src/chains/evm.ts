@@ -33,6 +33,9 @@ export function tokenContract(env: EnvBag, network: NetworkId, token: TokenId): 
  */
 const LOG_WINDOWS: Partial<Record<NetworkId, { range: number; perPoll: number }>> = { xlayer: { range: 100, perPoll: 10 } };
 
+/** Blocks read again on every poll. Deposits are unique per log, so this never records one twice. */
+const RESCAN_BLOCKS = 100;
+
 const pad32 = (addr: string) => `0x${addr.toLowerCase().replace(/^0x/, '').padStart(64, '0')}`;
 const topicToAddr = (topic: string) => `0x${topic.slice(-40)}`;
 
@@ -83,15 +86,20 @@ export class EvmChainWatcher implements ChainWatcher {
   async poll(addresses: string[], cursor: string | null): Promise<{ deposits: ObservedDeposit[]; cursor: string }> {
     const rpc = this.rpc();
     const head = Number(BigInt(await rpc.call<string>('eth_blockNumber', [])));
-    const start = cursor ? Number(cursor) + 1 : Math.max(0, head - 1000);
-    if (start > head || !addresses.length) return { deposits: [], cursor: String(Math.max(head, start - 1)) };
-    const end = Math.min(head, start + this.maxRange * this.windows - 1);
+    const configured = Number(envStr(this.env, `DEPOSIT_START_BLOCK_${this.network.toUpperCase()}`));
+    const first = Number.isInteger(configured) && configured > 0 ? configured : Math.max(0, head - 1000);
+    const start = cursor ? Number(cursor) + 1 : first;
+    if (!addresses.length) return { deposits: [], cursor: String(Math.max(head, start - 1)) };
+    // Never move back if this node is behind the one that answered last time.
+    const end = Math.max(start - 1, Math.min(head, start + this.maxRange * this.windows - 1));
+    // Read the last blocks again: a node that lags can answer "no logs" for a block it has not seen yet.
+    const scanFrom = cursor ? Math.max(0, start - RESCAN_BLOCKS) : start;
     const out: ObservedDeposit[] = [];
     for (const { token, c } of this.tokens()) {
       for (let i = 0; i < addresses.length; i += 100) {
         const chunk = addresses.slice(i, i + 100).map(pad32);
         const logs: { transactionHash: string; blockNumber: string; logIndex: string; data: string; topics: string[] }[] = [];
-        for (let from = start; from <= end; from += this.maxRange) {
+        for (let from = scanFrom; from <= end; from += this.maxRange) {
           const to = Math.min(end, from + this.maxRange - 1);
           logs.push(...await rpc.call<typeof logs>('eth_getLogs', [{
             fromBlock: `0x${from.toString(16)}`, toBlock: `0x${to.toString(16)}`, address: c.address, topics: [ERC20_TRANSFER_TOPIC, null, chunk],
@@ -210,7 +218,9 @@ export class TreasurySwapProvider implements SwapProvider {
 export function liveTokens(env: EnvBag, network: NetworkId): TokenId[] {
   const chain = getChain(network);
   if (!chain) return [];
-  return chain.tokens.filter((t) => tokenContract(env, network, t));
+  // LIVE_TOKENS=USDC limits what is offered; empty means every token with a contract.
+  const only = (envStr(env, 'LIVE_TOKENS') ?? '').toUpperCase().split(',').map((s) => s.trim()).filter(Boolean);
+  return chain.tokens.filter((t) => tokenContract(env, network, t) && (!only.length || only.includes(t)));
 }
 
 /** Company wallet for a network (where direct deposits are sent), or null. */

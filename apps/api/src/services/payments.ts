@@ -8,6 +8,7 @@ import { prisma, type Escrow, type LedgerMode, type Payment, type PaymentType, t
 import { CLAIM_TTL_DAYS, fromMicro, getTier, HANDLE_RULES, LIMITS, normaliseHandle, normalisePhone, quoteSend, toMicro, type PaymentObject, type Recipient, type TierId } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
+import { privateTestCaps } from '../lib/access';
 import { isProvenIdentity } from '../lib/identity';
 import { AppError, notFound } from '../lib/errors';
 import { emitWebhookEvent, notify, pushBalance } from '../lib/events';
@@ -148,6 +149,9 @@ export async function createPayment(sender: SenderInfo, input: CreatePaymentInpu
       const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
       const violation = limitViolation({ amount, kycLevel: fresh.kycLevel, tier: fresh.tier, status: fresh.status, sentToday: await sentSince(tx, sender.id, startOfDay, mode), sentThisMonth: await sentSince(tx, sender.id, startOfMonth, mode), mode });
       if (violation) throw violation;
+      const caps = mode === 'LIVE' ? privateTestCaps(env) : null;
+      if (caps && amount > caps.perPayment) throw new AppError(403, 'amount_too_large', `During the private test the maximum per payment is $${fromMicro(caps.perPayment)}.`);
+      if (caps && (await sentSince(tx, sender.id, startOfDay, mode)) + amount > caps.perDay) throw new AppError(403, 'daily_limit', `During the private test you can send up to $${fromMicro(caps.perDay)} a day.`);
 
       const onOkxmoney = Boolean(rcpt.userId);
       const quote = quoteSend(amount, onOkxmoney, fresh.tier as TierId);

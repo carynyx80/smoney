@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma, type Platform } from '@okxmoney/db';
 import { LINKABLE_PLATFORMS } from '@okxmoney/shared';
 import { env } from '../env';
+import { isInvited } from '../lib/access';
 import { audit } from '../lib/audit';
 import { requireSession, requireUser } from '../lib/auth';
 import { pkceChallenge, randomToken, safeEqual, sha256 } from '../lib/crypto';
@@ -75,6 +76,7 @@ export async function authRoutes(app: FastifyInstance) {
       request.log.warn({ platform, err: (err as Error).message }, 'oauth exchange failed');
       return fail('oauth_failed');
     }
+    if (!isInvited(env, platform, profile.handle)) return fail('not_invited');
     try {
       const { user } = await upsertOAuthIdentity(
         { platform: platform as Platform, platformUserId: profile.platformUserId, handle: profile.handle, displayName: profile.displayName, avatarUrl: profile.avatarUrl, followerCount: profile.followerCount, verified: profile.verified },

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BURN_ADDRESS, CHAINS, getChain, HOME_CHAIN, NETWORK_IDS, networkName, NetworkSchema, txUrl } from '@okxmoney/shared';
-import { computeFeatures, createProviders, ERC20_TRANSFER_TOPIC, EvmChainWatcher, KNOWN_TOKENS } from './index';
+import { computeFeatures, createProviders, ERC20_TRANSFER_TOPIC, EvmChainWatcher, isTxSuperseded, KNOWN_TOKENS } from './index';
+import { keccak256 } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
 
 const COMPANY = '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc';
 const SENDER = '0x00000000000000000000000000000000000000aa';
@@ -48,7 +50,8 @@ describe('X Layer home chain', () => {
       return from <= 1150 && 1150 <= to ? [{ transactionHash: '0xt', blockNumber: hex(1150), logIndex: '0x2', data: hex(5_000_000n), topics: [ERC20_TRANSFER_TOPIC, topic(SENDER), topic(COMPANY)] }] : [];
     });
     const r = await new EvmChainWatcher('xlayer', env).poll([COMPANY], '1000');
-    expect(ranges).toEqual([[1001, 1100], [1101, 1200], [1201, 1250]]);
+    // The last 100 blocks before the cursor are read again.
+    expect(ranges).toEqual([[901, 1000], [1001, 1100], [1101, 1200], [1201, 1250]]);
     expect(r.cursor).toBe('1250');
     expect(r.deposits).toEqual([expect.objectContaining({ network: 'xlayer', token: 'USDC', amount: 5_000_000n, from: SENDER, address: COMPANY, confirmations: 101 })]);
   });
@@ -56,6 +59,28 @@ describe('X Layer home chain', () => {
   it('catches up at most 1000 blocks per poll', async () => {
     rpc((method) => (method === 'eth_blockNumber' ? hex(9_999) : []));
     expect((await new EvmChainWatcher('xlayer', env).poll([COMPANY], '1000')).cursor).toBe('2000');
+  });
+
+  it('starts at the configured block, and never moves the cursor back when a node lags', async () => {
+    rpc((method) => (method === 'eth_blockNumber' ? hex(9_999) : []));
+    const e = { ...env, DEPOSIT_START_BLOCK_XLAYER: '5000' };
+    expect((await new EvmChainWatcher('xlayer', e).poll([COMPANY], null)).cursor).toBe('5999');
+    expect((await new EvmChainWatcher('xlayer', e).poll([COMPANY], '10500')).cursor).toBe('10500');
+    expect((await new EvmChainWatcher('xlayer', e).poll([], null)).cursor).toBe('9999');
+  });
+
+  it('only gives up on a signed transfer when its nonce was used and it never landed', async () => {
+    const acct = privateKeyToAccount(`0x${'11'.repeat(32)}`);
+    const signed = await acct.signTransaction({ chainId: 196, type: 'eip1559', nonce: 7, to: TOKEN as `0x${string}`, gas: 90_000n, maxFeePerGas: 1n, maxPriorityFeePerGas: 1n });
+    const hash = keccak256(signed);
+    let nonce = 7, receipt: unknown = null;
+    rpc((method) => method === 'eth_chainId' ? hex(196) : method === 'eth_blockNumber' ? hex(5_000) : method === 'eth_getTransactionCount' ? hex(nonce) : method === 'eth_getTransactionReceipt' ? receipt : null);
+    const e = { ...env, RPC_XLAYER: 'https://rpc-nonce.example' };
+    expect(await isTxSuperseded(e, 'xlayer', acct.address, signed, hash)).toBe(false);
+    nonce = 8;
+    expect(await isTxSuperseded(e, 'xlayer', acct.address, signed, hash)).toBe(true);
+    receipt = { transactionHash: hash, blockNumber: hex(4_000), status: '0x1', logs: [], type: '0x2', gasUsed: hex(1), cumulativeGasUsed: hex(1), effectiveGasPrice: hex(1), transactionIndex: hex(0) };
+    expect(await isTxSuperseded(e, 'xlayer', acct.address, signed, hash)).toBe(false);
   });
 
   it('reads $Okxmoney supply without the burned tokens', async () => {

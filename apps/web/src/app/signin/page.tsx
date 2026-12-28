@@ -28,7 +28,7 @@ export default function SignInPage() {
     const p = new URLSearchParams(window.location.search);
     setNext(safeNext(p.get('next') ?? p.get('redirect')));
     const e = p.get('error');
-    if (e) setErr(e === 'access_denied' || e === 'cancelled' ? 'Sign-in was cancelled.' : e.endsWith('_unavailable') ? `Sign-in with ${PLATFORM_LABEL[e.replace(/_unavailable$/, '') as keyof typeof PLATFORM_LABEL] ?? 'that platform'} is not available yet.` : e === 'different_browser' ? 'That sign-in finished in a different browser. Start and finish it in the same one.' : "We couldn't sign you in. Please try again.");
+    if (e) setErr(e === 'access_denied' || e === 'cancelled' ? 'Sign-in was cancelled.' : e.endsWith('_unavailable') ? `Sign-in with ${PLATFORM_LABEL[e.replace(/_unavailable$/, '') as keyof typeof PLATFORM_LABEL] ?? 'that platform'} is not available yet.` : e === 'not_invited' ? 'This is a private test. That X account is not on the invite list yet.' : e === 'different_browser' ? 'That sign-in finished in a different browser. Start and finish it in the same one.' : "We couldn't sign you in. Please try again.");
   }, []);
 
   const demo = async (e?: React.FormEvent) => {

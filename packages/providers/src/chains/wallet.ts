@@ -10,7 +10,7 @@
  * or written to the database; only public addresses leave this module.
  */
 import {
-  createPublicClient, createWalletClient, defineChain, encodeFunctionData, erc20Abi, getAddress, hexToBytes, http, isAddress, keccak256,
+  createPublicClient, createWalletClient, defineChain, encodeFunctionData, erc20Abi, getAddress, hexToBytes, http, isAddress, keccak256, parseTransaction,
   TransactionReceiptNotFoundError, type Address, type Chain, type Hex, type PublicClient,
 } from 'viem';
 import { HDKey, hdKeyToAccount, mnemonicToAccount, privateKeyToAccount, type HDAccount, type PrivateKeyAccount } from 'viem/accounts';
@@ -214,6 +214,21 @@ export async function broadcastRaw(env: EnvBag, network: NetworkId, serialized: 
     if (msg.includes('already known') || msg.includes('nonce too low') || msg.includes('already imported') || msg.includes('known transaction')) return;
     throw err;
   }
+}
+
+/**
+ * True when a signed tx can never land: its nonce was used by another tx at least `depth` blocks ago and the
+ * chain has no receipt for it. Any RPC doubt throws or returns false, so the caller keeps waiting.
+ */
+export async function isTxSuperseded(env: EnvBag, network: NetworkId, from: Address, serialized: Hex, hash: Hex, depth = 50n): Promise<boolean> {
+  const { nonce } = parseTransaction(serialized);
+  if (nonce === undefined) return false;
+  const pc = await publicClient(env, network);
+  const head = await pc.getBlockNumber({ cacheTime: 0 });
+  if (head <= depth) return false;
+  const used = await pc.getTransactionCount({ address: from, blockNumber: head - depth });
+  if (used <= nonce) return false;
+  return (await txStatus(env, network, hash)) === 'pending';
 }
 
 export async function txStatus(env: EnvBag, network: NetworkId, hash: Hex): Promise<'success' | 'reverted' | 'pending'> {

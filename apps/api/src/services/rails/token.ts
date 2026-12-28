@@ -110,6 +110,7 @@ async function applyStake(userId: string, delta: bigint) {
  * In live mode with a token contract, a real on-chain balance check would gate this.
  */
 export async function stake(userId: string, tokens: bigint) {
+  if (!providers.paperMode) throw new AppError(503, 'feature_unavailable', 'Staking is not available yet.');
   if (tokens <= 0n) throw new AppError(400, 'invalid_amount', 'Enter a whole number of tokens.');
   return applyStake(userId, tokens);
 }

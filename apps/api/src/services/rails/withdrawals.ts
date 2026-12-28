@@ -15,7 +15,7 @@ import { prisma, type Prisma } from '@okxmoney/db';
 import { directAddress } from './deposits';
 import { CHAINS, formatUsd, getChain, NETWORK_IDS, networkName, toMicro, txUrl, type TokenId } from '@okxmoney/shared';
 import {
-  broadcastRaw, erc20Balance, formatUnits, hotWallet, isEvmAddress, publicClient, signErc20Transfer, sweepDestination,
+  broadcastRaw, erc20Balance, formatUnits, hotWallet, isEvmAddress, isTxSuperseded, publicClient, signErc20Transfer, sweepDestination,
   tokenContract, toRawUnits, txStatus, withSenderLock,
 } from '@okxmoney/providers';
 import { randomBytes } from 'node:crypto';
@@ -79,6 +79,11 @@ export async function createWithdrawal(userId: string, input: { network: string;
   if (own) throw new AppError(400, 'internal_address', 'That is an Okxmoney deposit address. Send to the person by their @ instead.');
   if (CHAINS.some((c) => directAddress(c.id)?.toLowerCase() === to.toLowerCase())) throw new AppError(400, 'internal_address', 'That is the Okxmoney deposit address. Send to your own wallet instead.');
 
+  if (!providers.paperMode) {
+    const ours = [hotWallet(env).address, sweepDestination(env, chain.id), ...chain.tokens.map((t) => tokenContract(env, chain.id, t)?.address)];
+    if (ours.some((a) => a?.toLowerCase() === to.toLowerCase())) throw new AppError(400, 'internal_address', 'That address belongs to Okxmoney or a token. Send to your own wallet instead.');
+  }
+
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true, kycLevel: true } });
   if (user.status === 'FROZEN' || user.status === 'DELETED') throw new AppError(403, 'account_frozen', 'Your account is frozen. Contact support.');
   if (input.amount > WITHDRAW_FULL_KYC_ABOVE() && !kycSatisfies(user.kycLevel, 'FULL')) {
@@ -107,8 +112,8 @@ export async function createWithdrawal(userId: string, input: { network: string;
     () => audit({ actorId: userId, action: 'withdrawal.created', target: w.id, after: { network: w.network, token: w.token, to: w.toAddress, amount: usd(input.amount) } }),
     () => pushBalance(userId),
   );
-  // Kick it off straight away; the worker retries if this attempt fails.
-  await processOne(w.id, log).catch((err) => log?.warn({ err, withdrawalId: w.id }, 'withdrawal first attempt failed'));
+  // Real transfers are signed by the worker only: two processes signing from one wallet can pick the same nonce.
+  if (providers.paperMode) await processOne(w.id, log).catch((err) => log?.warn({ err, withdrawalId: w.id }, 'withdrawal first attempt failed'));
   return serializeWithdrawal(await prisma.chainWithdrawal.findUniqueOrThrow({ where: { id: w.id } }));
 }
 
@@ -203,6 +208,15 @@ export async function processOne(id: string, log?: Log): Promise<void> {
       await failWithdrawal(id, 'The transfer reverted on-chain', log);
       return;
     }
+    // Another tx took its nonce, so it can never land: sign it again. Only after a long wait and on settled blocks.
+    if (Date.now() - w.updatedAt.getTime() > 10 * 60_000 && await isTxSuperseded(env, network, hotWallet(env).address, w.signedTx as Hex, w.txHash as Hex)) {
+      const freed = await prisma.chainWithdrawal.updateMany({ where: { id, status: 'BROADCAST', txHash: w.txHash }, data: { status: 'PENDING', txHash: null, signedTx: null } });
+      if (freed.count) {
+        log?.error?.({ withdrawalId: id, txHash: w.txHash }, 'withdrawal nonce was used by another transaction; signing again');
+        await audit({ action: 'withdrawal.resign', target: id, before: { txHash: w.txHash } });
+      }
+      return;
+    }
     await broadcastRaw(env, network, w.signedTx as Hex);
     return;
   }
@@ -225,7 +239,7 @@ export async function processOne(id: string, log?: Log): Promise<void> {
     } catch (err) {
       const after = await prisma.chainWithdrawal.update({ where: { id }, data: { attempts: { increment: 1 } } });
       log?.warn({ err, withdrawalId: id }, 'withdrawal sign failed');
-      if (after.attempts >= MAX_ATTEMPTS) await failWithdrawal(id, err instanceof Error ? err.message : 'Signing failed', log);
+      if (after.attempts >= MAX_ATTEMPTS) await failWithdrawal(id, 'The transfer could not be prepared', log, { neverSigned: true });
       return;
     }
     // Persist before broadcasting. From here on the tx is only rebroadcast.

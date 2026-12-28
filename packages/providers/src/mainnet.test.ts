@@ -79,6 +79,7 @@ describe('mainnet features', () => {
     expect(f.networks).toEqual(['xlayer']);
     expect(f.depositMode).toBe('hd');
     expect(f.tokens.xlayer).toEqual(['USDC', 'USDT']);
+    expect(computeFeatures({ HD_MASTER_SEED: DEV, RPC_XLAYER: 'https://rpc.example', LIVE_TOKENS: 'usdc' }, false).tokens.xlayer).toEqual(['USDC']);
     expect(f.deposits).toBe(true);
     expect(f.withdrawals).toBe(true);
   });
