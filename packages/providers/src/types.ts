@@ -105,7 +105,7 @@ export interface CardIssuer extends BaseProvider {
 
 // ---------- Token ----------
 export interface BuybackProvider extends BaseProvider {
-  /** buy $OMY with USDC on X Layer */
+  /** buy $Okxmoney with USDC on X Layer */
   buy(usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }>;
   /** burn on X Layer (transfer to BURN_ADDRESS) */
   burn(tokens: bigint): Promise<{ txHash: string }>;

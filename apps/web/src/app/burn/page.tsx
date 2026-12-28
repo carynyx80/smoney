@@ -4,8 +4,8 @@ import { Footer } from '@/components/marketing/Footer';
 import { BurnTracker } from '@/components/marketing/BurnTracker';
 
 export const metadata: Metadata = {
-  title: '$OMY burn tracker · Okxmoney',
-  description: 'Live $OMY buy-back and burn: total burned, USD spent, 7-day chart and every burn on X Layer with explorer links.',
+  title: '$Okxmoney burn tracker · Okxmoney',
+  description: 'Live $Okxmoney buy-back and burn: total burned, USD spent, 7-day chart and every burn on X Layer with explorer links.',
 };
 
 export default function BurnPage() {

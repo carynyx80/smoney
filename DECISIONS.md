@@ -3,7 +3,7 @@
 Choices made where the brief was unclear. Each is the simplest sensible option.
 
 ## $OMY is live (28 December 2026)
-- Official contract: `0x03796087Fad40A22C25B3000e2284A90eBa1f204`, kept in `TOKEN_LAUNCH`. The site calls it $OMY; the contract's own symbol is `okxmoney`, and the site says so.
+- Official contract: `0x03796087Fad40A22C25B3000e2284A90eBa1f204`, kept in `TOKEN_LAUNCH`. The site calls it **$Okxmoney**, matching the contract's name and symbol. It was called $OMY in earlier notes.
 - Paper-mode burns are simulated, so they are never shown publicly while the app runs on test money, and the offline fallback shows zeros.
   Before going live with real money, delete the paper-mode `BurnRecord` rows, or they will appear as real burns.
 

@@ -1,12 +1,12 @@
 export const APP_NAME = 'Okxmoney';
-export const TICKER = '$OMY';
+export const TICKER = '$Okxmoney';
 /**
- * $OMY on X Layer, live since `at`. `address` is the one official contract, shown across the site and used by the API
- * unless OKXMONEY_TOKEN_ADDRESS overrides it. `symbol` is what the contract itself reports, so it is what wallets display.
+ * $Okxmoney on X Layer, live since `at`. `address` is the one official contract, shown across the site and used by the API
+ * unless OKXMONEY_TOKEN_ADDRESS overrides it.
  */
-export const TOKEN_LAUNCH: { at: string; label: string; chain: string; address: string; symbol: string } = {
+export const TOKEN_LAUNCH: { at: string; label: string; chain: string; address: string } = {
   at: '2026-12-28T16:30:41Z', label: '28 December 2026', chain: 'X Layer',
-  address: '0x03796087Fad40A22C25B3000e2284A90eBa1f204', symbol: 'okxmoney',
+  address: '0x03796087Fad40A22C25B3000e2284A90eBa1f204',
 };
 export const CLAIM_TTL_DAYS = 30;
 export const OTP = { ttlMinutes: 10, maxAttempts: 5, maxSendsPerHour: 3, length: 6 } as const;

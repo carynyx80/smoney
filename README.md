@@ -1,4 +1,4 @@
-# Okxmoney: Social Money ($OMY)
+# Okxmoney: Social Money ($Okxmoney)
 
 **Pay anyone by their @.** Paste a username like `jordanlee`, Okxmoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Okxmoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
 
@@ -18,11 +18,11 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
 | 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Okxmoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
-| 🔥 | **$OMY** (live on X Layer, contract `0x03796087Fad40A22C25B3000e2284A90eBa1f204`): 10% of fees buy back and burn $OMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
+| 🔥 | **$Okxmoney** (live on X Layer, contract `0x03796087Fad40A22C25B3000e2284A90eBa1f204`): 10% of fees buy back and burn $Okxmoney; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
 ### Network: X Layer only
-- **X Layer** (OKX's EVM L2, chain id 196, gas paid in OKB) is the only supported network: deposits and withdrawals in USDC and USDT0, linked 0x wallets, the company wallet, the $OMY ERC-20 token, buy-back and burn, and airdrop payouts in USDC.
+- **X Layer** (OKX's EVM L2, chain id 196, gas paid in OKB) is the only supported network: deposits and withdrawals in USDC and USDT0, linked 0x wallets, the company wallet, the $Okxmoney ERC-20 token, buy-back and burn, and airdrop payouts in USDC.
 - API requests that name another network get a `400`. Old records on networks we used to support stay readable. See DECISIONS.md.
 - The network is defined in `packages/shared/src/chains.ts`.
 
@@ -151,7 +151,7 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 7. **WhatsApp codes:** `OTP_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` (`whatsapp:+…` for WhatsApp).
 8. **X Layer:** set `RPC_XLAYER` and `COMPANY_WALLET_XLAYER`, and keep OKB (gas) plus USDC in the hot wallet. Native USDC and USDT0 contracts are built in. The public RPC reads logs in windows of 100 blocks; raise `LOG_RANGE_XLAYER` with a paid RPC.
    With `HD_MASTER_SEED` every user gets their own deposit address, swept to `COMPANY_WALLET_XLAYER`; without it users link a wallet and send straight to the company wallet.
-9. **Token:** the address lives in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`); set `RPC_XLAYER` to read supply on X Layer. Automatic buy-back needs a DEX pool and router for $OMY that do not exist yet; until then buy back and burn from the treasury wallet by hand.
+9. **Token:** the address lives in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`); set `RPC_XLAYER` to read supply on X Layer. Automatic buy-back needs a DEX pool and router for $Okxmoney that do not exist yet; until then buy back and burn from the treasury wallet by hand.
 
 Check Admin → Provider health after each step. Every switch can be rolled back by setting the provider back to `mock`.
 

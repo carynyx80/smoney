@@ -1,6 +1,6 @@
 /**
  * X Layer (OKX's EVM L2, chain 196, gas in OKB) is the ONLY network Okxmoney supports: deposits, withdrawals, linked
- * wallets, the company wallet, the $OMY token, the buy-back and burn, and airdrop payouts. See DECISIONS.md.
+ * wallets, the company wallet, the $Okxmoney token, the buy-back and burn, and airdrop payouts. See DECISIONS.md.
  */
 export type NetworkId = 'xlayer';
 export type TokenId = 'USDC' | 'USDT';

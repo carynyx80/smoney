@@ -4,7 +4,7 @@ import { createProviders, isEvmAddress } from './index';
 
 const base = { PAPER_MODE: true, APP_SECRET: 'test-secret' } as unknown as Parameters<typeof createProviders>[0];
 
-describe('$OMY contract', () => {
+describe('$Okxmoney contract', () => {
   it('is the official X Layer address unless the environment overrides it', () => {
     expect(isEvmAddress(TOKEN_LAUNCH.address)).toBe(true);
     expect(createProviders({ ...base }).token.address).toBe(TOKEN_LAUNCH.address);

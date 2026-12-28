@@ -1,5 +1,5 @@
 /**
- * $OMY: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
+ * $Okxmoney: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
  * Worker entry points: runBuyback(force?), distributeHolderRewards().
  * The app works 100% without the token.
  */
@@ -164,7 +164,7 @@ export async function distributeHolderRewards(opts: { force?: boolean; log?: Log
 
 /**
  * Buy back and burn when BURN_RESERVE ≥ threshold (default $100), once a day when anything is there, or when forced.
- * The reserve is moved BURN_RESERVE → COMPANY_FLOAT first (funds leave the books to buy $OMY on X Layer), so two
+ * The reserve is moved BURN_RESERVE → COMPANY_FLOAT first (funds leave the books to buy $Okxmoney on X Layer), so two
  * concurrent runs cannot spend the same money; a failed buy reverses the move.
  */
 export async function runBuyback(force = false, log?: Log) {

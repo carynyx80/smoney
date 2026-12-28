@@ -31,7 +31,7 @@ const usd = (v: unknown) => {
   return n > 1e9 ? n / 1e6 : n;
 };
 
-/** Shown when the API is unreachable: all zeros, never invented numbers, because $OMY is a real token. */
+/** Shown when the API is unreachable: all zeros, never invented numbers, because $Okxmoney is a real token. */
 export function emptyBurnOverview(): BurnOverview {
   const daily = Array.from({ length: 7 }, (_, i) => ({ date: new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10), burned: 0, usd: 0 }));
   return { live: false, tokenAddress: null, burnsActive: false, totalBurned: 0, totalUsdSpent: 0, holderRewardsPaid: 0, circulatingSupply: 0, daily, burns: [] };

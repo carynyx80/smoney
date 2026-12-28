@@ -58,7 +58,7 @@ describe('X Layer home chain', () => {
     expect((await new EvmChainWatcher('xlayer', env).poll([COMPANY], '1000')).cursor).toBe('2000');
   });
 
-  it('reads $OMY supply without the burned tokens', async () => {
+  it('reads $Okxmoney supply without the burned tokens', async () => {
     rpc((_m, [call]) => {
       if (call.data === '0x313ce567') return hex(18);
       if (call.data === '0x18160ddd') return hex(1_000_000_000n * 10n ** 18n);

@@ -15,7 +15,7 @@ export const FEE_CONFIG = {
 
 /** Fee split, must sum to 10000. Rounding remainder goes to OPS. */
 /**
- * Where every fee goes. BURN: buys back and burns $OMY (from token launch). OPS: the Okxmoney treasury,
+ * Where every fee goes. BURN: buys back and burns $Okxmoney (from token launch). OPS: the Okxmoney treasury,
  * which pays airdrops, marketing and running Okxmoney. HOLDER_REWARDS is kept for the ledger shape but gets nothing.
  */
 export const FEE_SPLIT_BPS = { BURN: 1000, HOLDER_REWARDS: 0, OPS: 9000 } as const;

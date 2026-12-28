@@ -1,4 +1,4 @@
-/** Public beta: test money, tasks for points, and the $OMY airdrop the points compete for. */
+/** Public beta: test money, tasks for points, and the $Okxmoney airdrop the points compete for. */
 
 export interface BetaTask { id: string; title: string; detail: string; points: number; href: string; required?: boolean }
 

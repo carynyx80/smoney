@@ -38,11 +38,11 @@ export class MockBuyback implements BuybackProvider {
 }
 
 /**
- * Mainnet buy-back on X Layer: swap USDC for $OMY on a DEX and burn it by sending it to BURN_ADDRESS (0x…dEaD).
+ * Mainnet buy-back on X Layer: swap USDC for $Okxmoney on a DEX and burn it by sending it to BURN_ADDRESS (0x…dEaD).
  *
- * Not automated yet: the swap needs the $OMY pool and a DEX router, which exist only once the token has launched.
+ * Not automated yet: the swap needs the $Okxmoney pool and a DEX router, which exist only once the token has launched.
  * Until then, run the buy-back by hand from the treasury wallet and keep BUYBACK_ENABLED=false.
- * Config it will use: RPC_XLAYER, OKXMONEY_TOKEN_ADDRESS (the $OMY ERC-20), XLAYER_BUYBACK_PRIVATE_KEY
+ * Config it will use: RPC_XLAYER, OKXMONEY_TOKEN_ADDRESS (the $Okxmoney ERC-20), XLAYER_BUYBACK_PRIVATE_KEY
  * (never commit; set it in the host's secret store).
  */
 export class XLayerBuyback implements BuybackProvider {
@@ -52,7 +52,7 @@ export class XLayerBuyback implements BuybackProvider {
 
   private notYet(): never {
     requireEnv(this.env, 'X Layer buy-back', ['RPC_XLAYER', 'OKXMONEY_TOKEN_ADDRESS']);
-    throw new Error('Automatic $OMY buy-back on X Layer is not implemented yet. Buy back and burn from the treasury wallet by hand.');
+    throw new Error('Automatic $Okxmoney buy-back on X Layer is not implemented yet. Buy back and burn from the treasury wallet by hand.');
   }
   async buy(_usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }> { return this.notYet(); }
   async burn(_tokens: bigint): Promise<{ txHash: string }> { return this.notYet(); }
@@ -70,13 +70,13 @@ export class MockTokenGateway implements TokenGateway {
   async circulatingSupply(): Promise<bigint> { return OKXMONEY_TOTAL_SUPPLY - this.burned(); }
 }
 
-/** Mainnet before $OMY launches: no balances, full fixed supply, address null ("coming soon"). */
+/** Mainnet before $Okxmoney launches: no balances, full fixed supply, address null ("coming soon"). */
 export class PrelaunchTokenGateway extends MockTokenGateway {
   override readonly name = 'token-prelaunch' as 'mock-token';
 }
 
 /**
- * Read-only $OMY reads on X Layer (ERC-20). Burned tokens sit at BURN_ADDRESS, so circulating supply is
+ * Read-only $Okxmoney reads on X Layer (ERC-20). Burned tokens sit at BURN_ADDRESS, so circulating supply is
  * totalSupply minus that balance. Decimals come from the contract. Whole tokens.
  */
 export class XLayerTokenGateway implements TokenGateway {

@@ -32,7 +32,7 @@ export function Hero() {
             <motion.div {...rise(0)}>
               <Link href="/token" className="chip transition-colors hover:border-[var(--line-strong)] hover:text-white">
                 <span className="status-dot" aria-hidden="true" />
-                $OMY is live on {TOKEN_LAUNCH.chain}
+                $Okxmoney is live on {TOKEN_LAUNCH.chain}
                 <span aria-hidden="true">→</span>
               </Link>
             </motion.div>

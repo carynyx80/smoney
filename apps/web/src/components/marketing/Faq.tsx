@@ -12,7 +12,7 @@ const FAQ = [
   { q: 'How much does it cost?', a: 'Joining is free. Sending to other Okxmoney users is free. Sending to someone new or cashing out costs 1% (minimum $0.10). The virtual card is free.' },
   { q: 'Is there a card?', a: 'Yes. Every verified member can get a free virtual Mastercard, add it to Apple Pay or Google Pay and spend their balance anywhere Mastercard works.' },
   { q: 'Is my money safe?', a: 'Every payment is checked with you before it moves, unclaimed money is refunded automatically, and you can freeze your card in one tap. Cash-out and cards are provided by licensed partners.' },
-  { q: 'What is $OMY?', a: 'It is the community token, live on X Layer. The official contract address is on the Token page. Once Okxmoney opens for real payments, 10% of every fee buys back and burns $OMY. You never need it to use Okxmoney.' },
+  { q: 'What is $Okxmoney?', a: 'It is the community token, live on X Layer. The official contract address is on the Token page. Once Okxmoney opens for real payments, 10% of every fee buys back and burns $Okxmoney. You never need it to use Okxmoney.' },
 ];
 
 /** FAQ (spec 4.11). */

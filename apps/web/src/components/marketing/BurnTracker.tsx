@@ -20,7 +20,7 @@ export function BurnTracker() {
   const today = data?.daily[data.daily.length - 1];
   const stats = data
     ? [
-        { k: 'Total burned', node: <CountUp value={data.totalBurned} suffix=" OMY" /> },
+        { k: 'Total burned', node: <CountUp value={data.totalBurned} suffix=" Okxmoney" /> },
         { k: 'Total USD spent', node: <CountUp value={data.totalUsdSpent} prefix="$" decimals={2} /> },
         { k: 'Holder rewards paid', node: <CountUp value={data.holderRewardsPaid} prefix="$" decimals={2} /> },
         { k: 'Circulating supply', node: <CountUp value={data.circulatingSupply} /> },
@@ -33,12 +33,12 @@ export function BurnTracker() {
       </Reveal>
       <Reveal delay={0.06}>
         <h1 className="mt-5 font-semibold text-white" style={{ fontSize: 'clamp(38px, 6vw, 64px)', lineHeight: 1.04, letterSpacing: '-0.02em' }}>
-          $OMY <span className="grad-text">burn</span> tracker
+          $Okxmoney <span className="grad-text">burn</span> tracker
         </h1>
       </Reveal>
       <Reveal delay={0.12}>
         <p className="mk-lead mt-5">
-          Once Okxmoney opens for real payments, 10% of every fee buys $OMY on {HOME_CHAIN.name} and burns it for good. Every burn will be public and link to the {HOME_CHAIN.name} explorer.
+          Once Okxmoney opens for real payments, 10% of every fee buys $Okxmoney on {HOME_CHAIN.name} and burns it for good. Every burn will be public and link to the {HOME_CHAIN.name} explorer.
         </p>
       </Reveal>
 
@@ -69,7 +69,7 @@ export function BurnTracker() {
             {data?.burns.slice(0, 8).map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="mono truncate text-[14px] text-white">{Math.round(b.tokensBurned).toLocaleString('en-US')} OMY</p>
+                  <p className="mono truncate text-[14px] text-white">{Math.round(b.tokensBurned).toLocaleString('en-US')} Okxmoney</p>
                   <p className="mono text-[12px] text-[var(--muted-2)]">${b.usdSpent.toFixed(2)} · {ago(b.createdAt)}</p>
                 </div>
                 {b.burnTxHash && txUrl(b.chain, b.burnTxHash) ? (

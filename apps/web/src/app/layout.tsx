@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import { Hanken_Grotesk, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 
-const body = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-body', display: 'swap' });
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
+// Fonts are bundled, not fetched from Google at build time, so a deploy never depends on that download.
+const body = localFont({ src: './fonts/hanken-grotesk-latin-wght-normal.woff2', weight: '100 900', variable: '--font-body', display: 'swap' });
+const serif = localFont({
+  src: [
+    { path: './fonts/instrument-serif-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/instrument-serif-latin-400-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-serif',
+  display: 'swap',
+});
 const geistMono = localFont({
   src: [
     { path: './fonts/geist-mono-latin-400-normal.woff2', weight: '400', style: 'normal' },

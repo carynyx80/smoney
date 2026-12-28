@@ -7,8 +7,8 @@ import { ContractAddress } from '@/components/marketing/TokenSection';
 import { TOKEN_LAUNCH } from '@okxmoney/shared';
 
 export const metadata: Metadata = {
-  title: `$OMY is live on ${TOKEN_LAUNCH.chain} · Okxmoney`,
-  description: `$OMY is live on ${TOKEN_LAUNCH.chain}. Official contract: ${TOKEN_LAUNCH.address}`,
+  title: `$Okxmoney is live on ${TOKEN_LAUNCH.chain} · Okxmoney`,
+  description: `$Okxmoney is live on ${TOKEN_LAUNCH.chain}. Official contract: ${TOKEN_LAUNCH.address}`,
 };
 
 const POINTS = [
@@ -30,10 +30,10 @@ export default function TokenPage() {
               <p className="mt-8 flex justify-center">
                 <span className="chip"><span className="status-dot" aria-hidden="true" />Live now</span>
               </p>
-              <h1 id="token-h" className="mk-h2 mt-5">$OMY is live on {TOKEN_LAUNCH.chain}</h1>
+              <h1 id="token-h" className="mk-h2 mt-5">$Okxmoney is live on {TOKEN_LAUNCH.chain}</h1>
               <div className="mx-auto mt-8 max-w-[620px]"><ContractAddress /></div>
               <p className="mk-lead mx-auto mt-5 max-w-[560px]">
-                $OMY is the Okxmoney community token. Once Okxmoney opens for real payments, 10% of every fee buys back and burns $OMY, and the other 90% funds airdrops, marketing and running Okxmoney. You will never need the token to send or receive money.
+                $Okxmoney is the Okxmoney community token. Once Okxmoney opens for real payments, 10% of every fee buys back and burns $Okxmoney, and the other 90% funds airdrops, marketing and running Okxmoney. You will never need the token to send or receive money.
               </p>
               <dl className="mx-auto mt-10 grid max-w-[620px] gap-3 text-left sm:grid-cols-2">
                 {POINTS.map((p) => (
@@ -44,7 +44,7 @@ export default function TokenPage() {
                 ))}
               </dl>
               <p className="mt-6 text-[13px] text-[var(--muted-2)]">
-                Check the full address above before you buy. Any other contract using this name is not ours. $OMY is a community token with no promise of value, and its price can fall to zero.
+                Check the full address above before you buy. Any other contract using this name is not ours. $Okxmoney is a community token with no promise of value, and its price can fall to zero.
               </p>
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link href="/signin" className="btn btn-primary btn-lg">Start using Okxmoney</Link>
