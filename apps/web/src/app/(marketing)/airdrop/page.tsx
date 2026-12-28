@@ -24,7 +24,7 @@ export default function AirdropPage() {
             <p className="mt-4 text-[14px] text-[var(--muted)]">The $OMY token launches on {TOKEN_LAUNCH.chain} on <span className="text-white">{TOKEN_LAUNCH.label}</span>.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signin" className="btn btn-primary btn-lg">Join the beta<span className="arrow" aria-hidden>→</span></Link>
-              <a href="https://x.com/smoneywork" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">Follow @smoneywork for updates</a>
+              <a href="https://x.com/okxmoneyink" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">Follow @okxmoneyink for updates</a>
             </div>
             <div className="mt-10"><AirdropPublic /></div>
           </div>

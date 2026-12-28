@@ -3,7 +3,7 @@ import { BETA_REQUIRED_TASKS, normalisePostUrl } from './index';
 
 describe('normalisePostUrl', () => {
   it('canonicalises X links and drops tracking', () => {
-    expect(normalisePostUrl('https://twitter.com/smoneywork/status/123456?s=20')).toEqual({ ok: true, url: 'https://x.com/smoneywork/status/123456', platform: 'x' });
+    expect(normalisePostUrl('https://twitter.com/okxmoneyink/status/123456?s=20')).toEqual({ ok: true, url: 'https://x.com/okxmoneyink/status/123456', platform: 'x' });
     expect(normalisePostUrl('x.com/a/status/9/')).toEqual({ ok: true, url: 'https://x.com/a/status/9', platform: 'x' });
     expect(normalisePostUrl('https://mobile.x.com/a/status/9')).toMatchObject({ ok: true, url: 'https://x.com/a/status/9' });
   });
@@ -15,7 +15,7 @@ describe('normalisePostUrl', () => {
     expect(normalisePostUrl('https://youtu.be/abc')).toMatchObject({ ok: true, platform: 'youtube' });
   });
   it('refuses profiles and unknown sites', () => {
-    expect(normalisePostUrl('https://x.com/smoneywork').ok).toBe(false);
+    expect(normalisePostUrl('https://x.com/okxmoneyink').ok).toBe(false);
     expect(normalisePostUrl('https://instagram.com/someone').ok).toBe(false);
     expect(normalisePostUrl('https://example.com/post/1').ok).toBe(false);
     expect(normalisePostUrl('not a link at all').ok).toBe(false);

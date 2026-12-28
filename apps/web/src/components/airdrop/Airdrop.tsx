@@ -105,7 +105,7 @@ const missingText = (m: string[]) =>
 
 interface Submission { id: string; url: string; platform: PostPlatform; status: 'PENDING' | 'APPROVED' | 'REJECTED'; note: string | null; createdAt: string; bonus: number }
 
-const SHARE_TEXT = 'I\'m testing @smoneywork, the first social money. Your @ is your account number: pay anyone on X, Instagram or TikTok. Beta is live: okxmoney.ink';
+const SHARE_TEXT = 'I\'m testing @okxmoneyink, the first social money. Your @ is your account number: pay anyone on X, Instagram or TikTok. Beta is live: okxmoney.ink';
 
 /** Post about Okxmoney, paste the link, repeat. First post finishes the task; each approved post adds a bonus. */
 function Submissions() {

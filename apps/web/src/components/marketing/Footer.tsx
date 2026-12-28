@@ -11,7 +11,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
     { label: 'Docs', href: '/docs' }, { label: 'API keys', href: '/app/developers' }, { label: 'OpenAPI', href: '/sm-api/openapi.json' }, { label: 'llms.txt', href: '/llms.txt' },
   ] },
   { title: 'Company', links: [
-    { label: 'Token', href: '/token' }, { label: 'FAQ', href: '/#faq' }, { label: 'Contact', href: 'https://x.com/smoneywork' },
+    { label: 'Token', href: '/token' }, { label: 'FAQ', href: '/#faq' }, { label: 'Contact', href: 'https://x.com/okxmoneyink' },
   ] },
   { title: 'Legal', links: [
     { label: 'Terms', href: '/docs#terms' }, { label: 'Privacy', href: '/docs#privacy' }, { label: 'Compliance', href: '/docs#compliance' },
@@ -19,7 +19,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
 ];
 
 const SOCIAL = [
-  { p: 'x' as const, label: 'Okxmoney on X (@smoneywork)', href: 'https://x.com/smoneywork' },
+  { p: 'x' as const, label: 'Okxmoney on X (@okxmoneyink)', href: 'https://x.com/okxmoneyink' },
 ];
 
 /** Footer (spec 4.13). */

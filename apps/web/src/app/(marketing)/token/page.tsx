@@ -45,7 +45,7 @@ export default function TokenComingSoonPage() {
                 ))}
               </dl>
               <p className="mt-6 text-[13px] text-[var(--muted-2)]">
-                There is no official contract address yet. It will be posted here and on x.com/smoneywork at launch. Ignore anyone selling $OMY before then.
+                There is no official contract address yet. It will be posted here and on x.com/okxmoneyink at launch. Ignore anyone selling $OMY before then.
               </p>
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link href="/signin" className="btn btn-primary btn-lg">Start using Okxmoney</Link>
