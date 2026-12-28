@@ -56,6 +56,8 @@ describe.skipIf(!process.env.DATABASE_URL)('X Layer only (db)', () => {
 
   it('offers X Layer and nothing else', async () => {
     expect((await call('GET', '/v1/deposits/addresses')).body.map((a: { network: string }) => a.network)).toEqual(['xlayer']);
+    // Test-money addresses belong to nobody, so they must never be shown.
+    expect((await call('GET', '/v1/deposits/addresses')).body.every((a: { address: string | null }) => a.address === null)).toBe(true);
     expect((await call('GET', '/v1/withdrawals/config')).body.networks).toEqual([{ network: 'xlayer', name: 'X Layer', tokens: ['USDC', 'USDT'] }]);
   });
 

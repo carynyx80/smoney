@@ -155,7 +155,8 @@ function FromCrypto() {
       {sel && (
         <>
           {sel.direct && <LinkedWallets compact />}
-          <Card className="flex flex-col items-center gap-4 text-center">
+          {!sel.address && <Notice tone="warn" className="flex w-full items-start gap-2 text-left"><IconAlert size={18} className="mt-0.5 shrink-0" /> <span><strong>This is test money. Do not send real crypto.</strong> There is no deposit address here, and anything you send would be lost. Use the button below to add test money.</span></Notice>}
+          {sel.address && <Card className="flex flex-col items-center gap-4 text-center">
             <p className="text-sm text-[var(--muted)]">{sel.direct ? `Okxmoney deposit address on ${chain.name}` : `Your ${chain.name} deposit address`}</p>
             <Qr value={sel.address} size={176} />
             <div className="w-full text-left"><CopyRow value={sel.address} /></div>
@@ -164,7 +165,7 @@ function FromCrypto() {
             {sel.direct
               ? <p className="text-[13px] text-[var(--muted-2)]">Send only from a wallet you linked above. It is added to your balance after {chain.confirmations} confirmations.</p>
               : <p className="text-[13px] text-[var(--muted-2)]">USDT is changed to USDC automatically (0.1%). Credited after {chain.confirmations} confirmations.</p>}
-          </Card>
+          </Card>}
           {sel.direct && <ClaimForm network={sel.network} networkName={chain.name} />}
           {me.paperMode && <SimulateDeposit network={sel.network} tokens={tokens} />}
         </>

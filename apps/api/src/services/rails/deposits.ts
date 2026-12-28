@@ -67,6 +67,13 @@ export async function listDepositAddresses(userId: string) {
       }];
     });
   }
+  if (providers.paperMode) {
+    // Test-money addresses belong to nobody: real crypto sent to one is lost for good, so never show it.
+    return activeChains().map((c) => ({
+      network: c.id, name: c.name, address: null, tokens: activeTokens(c), isHome: Boolean(c.isHome), confirmations: c.confirmations,
+      kind: c.kind, chainId: c.chainId ?? null, explorerAddress: null, testMoney: true,
+    }));
+  }
   const map = await ensureDepositAddresses(userId);
   return activeChains().map((c) => ({
     network: c.id,
