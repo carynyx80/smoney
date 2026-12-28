@@ -6,6 +6,7 @@ import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
 import { InlineError } from '@/components/app/primitives';
 import { betaAuth, demoLogin, safeNext } from '@/components/app/session';
+import { LaunchNote } from '@/components/marketing/LaunchNote';
 import { isPaperBuild, useConfig } from '@/lib/hooks';
 
 export default function SignInPage() {
@@ -106,6 +107,7 @@ export default function SignInPage() {
       <div className="flex flex-1 flex-col justify-center">
         <h1 className="text-[32px] font-semibold tracking-tight">Sign in to Okxmoney</h1>
         <p className="mt-2 text-[var(--muted)]">Use the account people already know you by. No passwords.</p>
+        <LaunchNote className="mt-5" />
         <div className="mt-8 flex flex-col gap-3">
           {cfg.loading && !features && !isPaperBuild() && <div className="h-14 animate-pulse rounded-2xl bg-[var(--surface-2)]" />}
           {features && platforms.length === 0 && !paper && (

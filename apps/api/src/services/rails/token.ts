@@ -51,7 +51,7 @@ export async function burnOverview() {
     tokenAddress: providers.token.address ?? null,
     chain: providers.token.chain,
     live: Boolean(providers.token.address),
-    burnsActive: !providers.paperMode,
+    burnsActive: !providers.paperMode && providers.features.buyback,
     totalBurned: (agg._sum.tokensBurned ?? 0n).toString(),
     totalUsdSpent: usd(agg._sum.usdSpent ?? 0n),
     burnCount: agg._count,

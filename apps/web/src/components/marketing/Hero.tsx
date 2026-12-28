@@ -6,6 +6,7 @@ import { EnterAppButton } from '@/components/intro/EnterAppButton';
 import { VirtualCard } from '@/components/ui/VirtualCard';
 import { TOKEN_LAUNCH } from '@okxmoney/shared';
 import { HeroDemo } from './HeroDemo';
+import { LaunchNote } from './LaunchNote';
 import { ContractAddress } from './TokenSection';
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -50,6 +51,7 @@ export function Hero() {
               <EnterAppButton size="lg" />
               <a href="#how-it-works" className="btn btn-ghost btn-lg">See how it works</a>
             </motion.div>
+            <motion.div {...rise(3)}><LaunchNote className="mt-6 max-w-[520px]" /></motion.div>
             <motion.div {...rise(4)} className="mt-8 max-w-[520px]"><ContractAddress /></motion.div>
             <motion.ul {...rise(4)} className="mono mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[12px] uppercase tracking-[0.08em] text-[var(--muted-2)]">
               {['0 wallets to set up', 'Dollars in, any bank out', 'Mastercard included'].map((p) => (
