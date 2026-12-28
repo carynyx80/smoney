@@ -40,6 +40,18 @@ function cookieBase() {
   return { path: '/', sameSite: 'lax' as const, secure: env.isProd, domain: env.COOKIE_DOMAIN || undefined };
 }
 
+const OAUTH_COOKIE = 'sm_oauth';
+
+/** Ties a social login to the browser that started it, so nobody can finish a login or link begun by someone else. */
+export function setOAuthCookie(reply: FastifyReply, state: string, maxAge: number) {
+  reply.setCookie(OAUTH_COOKIE, state, { ...cookieBase(), httpOnly: true, maxAge });
+}
+export function takeOAuthCookie(request: FastifyRequest, reply: FastifyReply): string | null {
+  const v = request.cookies?.[OAUTH_COOKIE] ?? null;
+  reply.clearCookie(OAUTH_COOKIE, cookieBase());
+  return v;
+}
+
 function setCookies(reply: FastifyReply, access: string, refresh: string) {
   reply.setCookie(COOKIE.access, access, { ...cookieBase(), httpOnly: true, maxAge: ACCESS_TTL_SEC });
   reply.setCookie(COOKIE.refresh, refresh, { ...cookieBase(), httpOnly: true, maxAge: REFRESH_TTL_SEC });

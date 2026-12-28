@@ -8,6 +8,7 @@ import { prisma } from '@okxmoney/db';
 import { HANDLE_RULES, LOOKUP, normaliseHandle, parseLookupQuery, profileUrl, type LookupResponse, type Platform, type ProfileMatch } from '@okxmoney/shared';
 import type { ProfileResolver, PublicProfile } from '@okxmoney/providers';
 import { AppError } from '../lib/errors';
+import { isProvenIdentity } from '../lib/identity';
 import { hitCounter, redis as defaultRedis, type RedisLike } from '../lib/redis';
 
 export interface OkxmoneyIdentityRow {
@@ -34,9 +35,10 @@ export interface LookupDeps {
 export async function prismaFindOkxmoneyIdentities(q: { handle: string; platform?: Platform }): Promise<OkxmoneyIdentityRow[]> {
   const rows = await prisma.identity.findMany({
     where: { handleNormalised: q.handle, platform: q.platform ?? { not: 'whatsapp' }, user: { status: { not: 'DELETED' } } },
+    orderBy: { createdAt: 'desc' },
     take: 20,
   });
-  return rows.map((r) => ({ userId: r.userId, platform: r.platform as Platform, platformUserId: r.platformUserId, handle: r.handle, displayName: r.displayName, avatarUrl: r.avatarUrl, followerCount: r.followerCount, verified: r.verified }));
+  return rows.filter((r) => isProvenIdentity(r.platform, r.platformUserId)).map((r) => ({ userId: r.userId, platform: r.platform as Platform, platformUserId: r.platformUserId, handle: r.handle, displayName: r.displayName, avatarUrl: r.avatarUrl, followerCount: r.followerCount, verified: r.verified }));
 }
 
 export async function prismaFindOkxmoneyUser(handle: string): Promise<OkxmoneyIdentityRow | null> {
@@ -184,7 +186,7 @@ export async function lookup(query: string, opts: { userId?: string; rateKey?: s
   if (parsed.kind === 'invalid') return { ...base, kind: 'invalid', matches: [] };
   if (parsed.kind === 'phone') return { ...base, kind: 'phone', matches: [], phone: parsed.phone };
 
-  const cacheKey = `lookup:v1:${parsed.kind}:${parsed.kind === 'profile' ? parsed.platform : ''}:${parsed.handle}`;
+  const cacheKey = `lookup:v2:${parsed.kind}:${parsed.kind === 'profile' ? parsed.platform : ''}:${parsed.handle}`;
   const hit = await deps.cache.get(cacheKey);
   if (hit) {
     const c = JSON.parse(hit) as LookupResponse;
@@ -205,10 +207,10 @@ export async function lookup(query: string, opts: { userId?: string; rateKey?: s
     });
     const [okxmoneyRows, pub] = await Promise.all([deps.findOkxmoneyIdentities({ handle, platform }), runResolvers(resolvers, handle, deps.providerTimeoutMs, deps.globalTimeoutMs)]);
     const known = rankMatches(dedupeMatches(okxmoneyRows.map(fromIdentity), pub.found.map(fromPublic)));
-    // Platforms we cannot look up: still offer the handle, marked unconfirmed, so it can be paid.
+    // Platforms we cannot look up (or X when it is down or out of credit): still offer the handle, marked unconfirmed, so it can be paid.
     const have = new Set(known.map((m) => m.platform));
     const unconfirmed = resolvers
-      .filter((r) => (r as { canConfirm?: boolean }).canConfirm === false && !have.has(r.platform))
+      .filter((r) => ((r as { canConfirm?: boolean }).canConfirm === false || (r.platform === 'x' && pub.failed.includes('x'))) && !have.has(r.platform))
       .map((r) => unconfirmedMatch(r.platform, handle));
     const matches = [...known, ...unconfirmed];
     result = { ...base, kind: parsed.kind, matches, failedProviders: pub.failed };

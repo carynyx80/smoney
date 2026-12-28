@@ -6,6 +6,7 @@
 import { prisma, type Escrow, type LedgerMode } from '@okxmoney/db';
 import { fromMicro, LIMITS, splitFee } from '@okxmoney/shared';
 import { audit } from '../lib/audit';
+import { isProvenIdentity } from '../lib/identity';
 import { AppError, notFound } from '../lib/errors';
 import { emitWebhookEvent, notify, pushBalance } from '../lib/events';
 import { sha256 } from '../lib/crypto';
@@ -85,7 +86,7 @@ export async function claimEscrow(token: string, userId: string, opts: { ip?: st
         const escrow = await lockEscrow(tx, { tokenHash });
         if (!escrow) throw notFound('Claim link');
         const identities = await tx.identity.findMany({ where: { userId }, select: { platform: true, platformUserId: true, handleNormalised: true, phoneHash: true } });
-        const decision = decideClaim(escrow, userId, identities);
+        const decision = decideClaim(escrow, userId, identities.filter((i) => isProvenIdentity(i.platform, i.platformUserId)));
         if (decision === 'already_yours') {
           const p = await tx.payment.findUnique({ where: { escrowId: escrow.id } });
           return { escrow, paymentId: p?.id ?? null, fresh: false };

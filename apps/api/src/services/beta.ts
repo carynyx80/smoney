@@ -47,6 +47,14 @@ function validate(rawHandle: string, passcode: string) {
   return handle;
 }
 
+/** $500 of test money for an account made with a social login. Once per account, however often it is called. */
+export async function grantBetaCredit(userId: string): Promise<void> {
+  requireBeta();
+  const had = await prisma.ledgerTransaction.findFirst({ where: { idempotencyKey: { in: [`beta-credit:${userId}`, `demo-credit:${userId}`] } }, select: { id: true } });
+  if (had) return;
+  await prisma.$transaction((tx) => creditUserFrom(tx, { userId, amount: BETA_STARTING_BALANCE, source: 'ONRAMP_CLEARING', type: 'DEMO_CREDIT', idempotencyKey: `beta-credit:${userId}`, metadata: { reason: 'beta starting balance' } }));
+}
+
 /** New beta account with $500 test money. */
 export async function betaJoin(rawHandle: string, passcode: string, opts: { ip?: string } = {}) {
   requireBeta();

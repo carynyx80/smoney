@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma, type Platform, type Prisma } from '@okxmoney/db';
+import { xLoginConfigured } from '@okxmoney/providers';
 import { LINKABLE_PLATFORMS, normaliseHandle, normalisePhone } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
@@ -8,6 +9,7 @@ import { requireSession } from '../lib/auth';
 import { hashPhone } from '../lib/crypto';
 import { AppError, conflict, notFound } from '../lib/errors';
 import { assertCountryAllowed, maskPhone, parse, RATE_LIMITS } from '../lib/http';
+import { providerEnv } from '../lib/providers';
 import { toJsonSafe } from '../lib/json';
 import { clearSessionCookies } from '../lib/session';
 import { getUserBalance } from '../services/ledger';
@@ -91,7 +93,7 @@ export async function meRoutes(app: FastifyInstance) {
   // ---- identities ----
   app.post('/v1/me/identities/:platform/link', { preHandler: [requireSession] }, async (request) => {
     const { platform } = parse(z.object({ platform: z.enum(LINKABLE_PLATFORMS) }), request.params);
-    if (!env.PAPER_MODE) {
+    if (!env.PAPER_MODE || (platform === 'x' && xLoginConfigured(providerEnv))) {
       return { redirectUrl: `${env.WEB_URL.replace(/\/$/, '')}/sm-api/v1/auth/${platform}/start?link=1&redirect=${encodeURIComponent('/app/settings')}` };
     }
     // Paper mode: instant mock link (stands in for completing that platform's OAuth).

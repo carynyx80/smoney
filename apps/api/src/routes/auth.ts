@@ -5,11 +5,12 @@ import { LINKABLE_PLATFORMS } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { requireSession, requireUser } from '../lib/auth';
-import { pkceChallenge, randomToken, sha256 } from '../lib/crypto';
+import { pkceChallenge, randomToken, safeEqual, sha256 } from '../lib/crypto';
 import { AppError } from '../lib/errors';
 import { parse, RATE_LIMITS, requestCountry } from '../lib/http';
 import { providers } from '../lib/providers';
-import { ACCESS_TTL_SEC, clearSessionCookies, COOKIE, issueSession, rotateSession, signAccessToken } from '../lib/session';
+import { ACCESS_TTL_SEC, clearSessionCookies, COOKIE, issueSession, rotateSession, setOAuthCookie, signAccessToken, takeOAuthCookie } from '../lib/session';
+import { grantBetaCredit } from '../services/beta';
 import { demoLogin, getMe, upsertOAuthIdentity } from '../services/users';
 
 const PlatformParam = z.object({ platform: z.enum(LINKABLE_PLATFORMS) });
@@ -50,6 +51,7 @@ export async function authRoutes(app: FastifyInstance) {
     await prisma.oAuthState.create({
       data: { state, codeVerifier, platform: platform as Platform, redirectTo: safeRedirectPath(q.redirect ?? (linking ? '/app/settings' : '/app')), linkUserId: linking ? request.user!.id : null, expiresAt: new Date(Date.now() + OAUTH_STATE_TTL_MS) },
     });
+    setOAuthCookie(reply, state, OAUTH_STATE_TTL_MS / 1000);
     const url = providers.oauth[platform].getAuthorizeUrl({ state, codeChallenge: pkceChallenge(codeVerifier), redirectUri: callbackUri(platform) });
     return reply.redirect(url, 302);
   });
@@ -58,8 +60,10 @@ export async function authRoutes(app: FastifyInstance) {
     const { platform } = parse(PlatformParam, request.params);
     const q = request.query as Record<string, string | undefined>;
     const fail = (code: string) => reply.redirect(webUrl(`/signin?error=${encodeURIComponent(code)}`), 302);
+    const startedHere = takeOAuthCookie(request, reply);
     if (q.error) return fail('cancelled');
     if (!q.code || !q.state) return fail('invalid_request');
+    if (!startedHere || !safeEqual(startedHere, q.state)) return fail('different_browser');
     const st = await prisma.oAuthState.findUnique({ where: { state: q.state } });
     // single use: whoever deletes it first wins
     const del = await prisma.oAuthState.deleteMany({ where: { state: q.state } });
@@ -76,6 +80,7 @@ export async function authRoutes(app: FastifyInstance) {
         { platform: platform as Platform, platformUserId: profile.platformUserId, handle: profile.handle, displayName: profile.displayName, avatarUrl: profile.avatarUrl, followerCount: profile.followerCount, verified: profile.verified },
         { linkUserId: st.linkUserId, country: requestCountry(request), ip: request.ip },
       );
+      if (!st.linkUserId && env.PAPER_MODE) await grantBetaCredit(user.id);
       if (!st.linkUserId) await issueSession(request, reply, user.id);
     } catch (err) {
       if (err instanceof AppError) return fail(err.code);

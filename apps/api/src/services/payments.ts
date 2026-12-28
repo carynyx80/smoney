@@ -8,6 +8,7 @@ import { prisma, type Escrow, type LedgerMode, type Payment, type PaymentType, t
 import { CLAIM_TTL_DAYS, fromMicro, getTier, HANDLE_RULES, LIMITS, normaliseHandle, normalisePhone, quoteSend, toMicro, type PaymentObject, type Recipient, type TierId } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
+import { isProvenIdentity } from '../lib/identity';
 import { AppError, notFound } from '../lib/errors';
 import { emitWebhookEvent, notify, pushBalance } from '../lib/events';
 import { hashPhone, randomToken, sha256 } from '../lib/crypto';
@@ -50,7 +51,7 @@ export async function resolveRecipient(db: Db, to: Recipient): Promise<ResolvedR
   if (!rule || !rule.test(handle)) throw new AppError(400, 'invalid_recipient', `That is not a valid ${platform} username.`);
   const ident = to.platformUserId
     ? await db.identity.findUnique({ where: { platform_platformUserId: { platform, platformUserId: to.platformUserId } }, include: { user: true } })
-    : await db.identity.findFirst({ where: { platform, handleNormalised: handle }, orderBy: { createdAt: 'desc' }, include: { user: true } });
+    : (await db.identity.findMany({ where: { platform, handleNormalised: handle }, orderBy: { createdAt: 'desc' }, take: 20, include: { user: true } })).find((i) => isProvenIdentity(platform, i.platformUserId)) ?? null;
   const userId = ident && ident.user.status !== 'DELETED' ? ident.userId : null;
   return {
     userId,

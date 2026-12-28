@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFeatures } from './index';
+import { computeFeatures, createOAuth, createResolvers, XOAuth } from './index';
 import { depositAccount, hotWallet, looksLikeMnemonic, toRawUnits } from './chains/wallet';
 
 // The well-known public development mnemonic (never holds real funds).
@@ -37,6 +37,20 @@ describe('mainnet features', () => {
     expect(f.demoLogin).toBe(false);
     expect(computeFeatures({ ALLOW_DEMO_LOGIN: 'true' }, true).demoLogin).toBe(true);
     expect(f.networks.length).toBeGreaterThan(0);
+  });
+
+  it('paper mode uses real X only when its keys are set', () => {
+    const env = { X_CLIENT_ID: 'id', X_CLIENT_SECRET: 'secret', X_BEARER_TOKEN: 'b' };
+    expect(computeFeatures({}, true).signIn).toEqual([]);
+    expect(computeFeatures({ X_CLIENT_ID: 'id' }, true).signIn).toEqual([]);
+    const f = computeFeatures(env, true);
+    expect(f.signIn).toEqual(['x']);
+    expect(f.demoLogin).toBe(false);
+    expect(createOAuth(env, true).x).toBeInstanceOf(XOAuth);
+    expect(createOAuth({}, true).x).not.toBeInstanceOf(XOAuth);
+    const live = (e: Record<string, string>) => createResolvers(e, true).filter((r) => r.mode === 'live').map((r) => r.platform);
+    expect(live(env)).toEqual(['x']);
+    expect(live({})).toEqual([]);
   });
 
   it('turns features on only when their keys are set', () => {

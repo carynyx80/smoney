@@ -140,7 +140,7 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 
 ## 6. From paper mode to real keys, one provider at a time
 
-`PAPER_MODE=true` forces every adapter to its mock regardless of other settings. To go live gradually:
+`PAPER_MODE=true` forces every adapter to its mock regardless of other settings, except X: with `X_CLIENT_ID` + `X_CLIENT_SECRET` (login) and `X_BEARER_TOKEN` (lookup) set, the test-money app uses the real X. Neither moves money. To go live gradually:
 
 1. Set `PAPER_MODE=false` on a **staging** API + worker with real `SESSION_SECRET`, `APP_ENCRYPTION_KEY`, `PHONE_HASH_PEPPER`. Leave every `*_PROVIDER=mock`; those keep using mocks.
 2. **Social login:** create apps on X, Instagram, TikTok, Facebook (and optionally Telegram, Google/YouTube, GitHub); set callback `https://<web>/sm-api/v1/auth/<platform>/callback`; fill `X_CLIENT_ID`/`X_CLIENT_SECRET` etc.

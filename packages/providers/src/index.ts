@@ -10,7 +10,7 @@ import type {
 } from './types';
 import { envStr, type EnvBag } from './util';
 import { createResolvers } from './resolvers';
-import { createOAuth, type OAuthPlatform } from './oauth';
+import { createOAuth, xLoginConfigured, type OAuthPlatform } from './oauth';
 import { MockOnRamp } from './onramp/mock';
 import { StripeOnRamp } from './onramp/stripe';
 import { CoinbaseOnRamp } from './onramp/coinbase';
@@ -136,7 +136,8 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
       networks: CHAINS.map((c) => c.id), tokens: Object.fromEntries(CHAINS.map((c) => [c.id, c.tokens])),
       deposits: true, depositMode: 'hd', withdrawals: true, withdrawNetworks: CHAINS.map((c) => c.id), onramp: true, cashout: true, card: true, kyc: true, phone: true, buyback: true,
       // Public beta: mock sign-in would let anyone pose as any handle, so it is off unless ALLOW_DEMO_LOGIN.
-      signIn: (envStr(env, 'ALLOW_DEMO_LOGIN') === 'true' ? [...OAUTH_PLATFORMS] : []) as OAuthPlatform[],
+      // Real X login needs only its keys; it proves the handle, so it is safe on the public beta.
+      signIn: (envStr(env, 'ALLOW_DEMO_LOGIN') === 'true' ? [...OAUTH_PLATFORMS] : xLoginConfigured(env) ? ['x'] : []) as OAuthPlatform[],
       demoLogin: envStr(env, 'ALLOW_DEMO_LOGIN') === 'true', betaLogin: true,
     };
   }

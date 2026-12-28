@@ -28,7 +28,7 @@ export default function SignInPage() {
     const p = new URLSearchParams(window.location.search);
     setNext(safeNext(p.get('next') ?? p.get('redirect')));
     const e = p.get('error');
-    if (e) setErr(e === 'access_denied' ? 'Sign-in was cancelled.' : e.endsWith('_unavailable') ? `Sign-in with ${PLATFORM_LABEL[e.replace(/_unavailable$/, '') as keyof typeof PLATFORM_LABEL] ?? 'that platform'} is not available yet.` : "We couldn't sign you in. Please try again.");
+    if (e) setErr(e === 'access_denied' || e === 'cancelled' ? 'Sign-in was cancelled.' : e.endsWith('_unavailable') ? `Sign-in with ${PLATFORM_LABEL[e.replace(/_unavailable$/, '') as keyof typeof PLATFORM_LABEL] ?? 'that platform'} is not available yet.` : e === 'different_browser' ? 'That sign-in finished in a different browser. Start and finish it in the same one.' : "We couldn't sign you in. Please try again.");
   }, []);
 
   const demo = async (e?: React.FormEvent) => {
@@ -64,6 +64,17 @@ export default function SignInPage() {
           <p className="mono-label">Public beta · test money</p>
           <h1 className="mt-2 text-[34px] tracking-tight">{mode === 'join' ? 'Join the Okxmoney beta' : 'Welcome back'}</h1>
           <p className="mt-2 text-[var(--muted)]">{mode === 'join' ? 'Get $500 of test money, try every feature, and finish tasks to compete for the $10,000 airdrop.' : 'Log in with your beta username and passcode.'}</p>
+          {platforms.length > 0 && (
+            <div className="mt-6 flex flex-col gap-3">
+              {platforms.map((p) => (
+                <a key={p} href={oauthStartUrl(p, next)} className="btn btn-primary btn-lg w-full !gap-3" data-testid={`continue-${p}`}>
+                  <PlatformIcon platform={p} size={18} className="text-[var(--ink)]" /> Continue with {PLATFORM_LABEL[p]}
+                </a>
+              ))}
+              <p className="text-center text-xs text-[var(--muted-2)]">Proves the username is yours, so money sent to it reaches you. We never post for you.</p>
+              <p className="text-center text-[13px] text-[var(--muted)]">or use a beta username</p>
+            </div>
+          )}
           <div className="mt-6 grid grid-cols-2 rounded-xl border border-[var(--line)] p-1" role="tablist">
             {(['join', 'login'] as const).map((m) => (
               <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErr(null); }}
