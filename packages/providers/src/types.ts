@@ -105,9 +105,9 @@ export interface CardIssuer extends BaseProvider {
 
 // ---------- Token ----------
 export interface BuybackProvider extends BaseProvider {
-  /** buy $SMY with USDC on Solana */
+  /** buy $SMY with USDC on X Layer */
   buy(usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }>;
-  /** burn on Solana (SPL Burn: removes the tokens from supply) */
+  /** burn on X Layer (transfer to BURN_ADDRESS) */
   burn(tokens: bigint): Promise<{ txHash: string }>;
 }
 export interface TokenGateway extends BaseProvider {

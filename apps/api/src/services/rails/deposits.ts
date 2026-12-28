@@ -26,7 +26,7 @@ export function directAddress(network: string): string | null {
 
 type Log = { warn: (o: object, m: string) => void; info?: (o: object, m: string) => void };
 
-/** Networks deposits are offered on right now (paper: all; mainnet: configured EVM networks). Home chain first. */
+/** Networks deposits are offered on right now (paper: all; mainnet: configured networks). Home chain first. */
 export function activeChains(): ChainConfig[] {
   return providers.features.networks.map((n) => getChain(n)!).filter(Boolean);
 }
@@ -53,7 +53,7 @@ export async function ensureDepositAddresses(userId: string) {
   return have;
 }
 
-/** Deposit networks with the user's address. Solana (home) first, as in CHAINS. */
+/** Deposit networks with the user's address. X Layer (home) first, as in CHAINS. */
 export async function listDepositAddresses(userId: string) {
   if (!providers.features.deposits) return [];
   if (isDirect()) {

@@ -5,7 +5,7 @@ import { BurnTracker } from '@/components/marketing/BurnTracker';
 
 export const metadata: Metadata = {
   title: '$SMY burn tracker · Smoney',
-  description: 'Live $SMY buy-back and burn: total burned, USD spent, 7-day chart and every burn on Solana with Solscan links.',
+  description: 'Live $SMY buy-back and burn: total burned, USD spent, 7-day chart and every burn on X Layer with explorer links.',
 };
 
 export default function BurnPage() {

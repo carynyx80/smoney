@@ -28,12 +28,12 @@ const usd = (v: unknown) => {
   return n > 1e9 ? n / 1e6 : n;
 };
 
-const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-/** Fake Solana transaction signature (88 base58 chars) for demo rows. */
+const HEX = '0123456789abcdef';
+/** Fake X Layer transaction hash for demo rows. */
 function hash(seed: number) {
   let h = seed * 2654435761;
-  let out = '';
-  for (let i = 0; i < 88; i++) { h = (h * 1103515245 + 12345) >>> 0; out += B58[h % 58]; }
+  let out = '0x';
+  for (let i = 0; i < 64; i++) { h = (h * 1103515245 + 12345) >>> 0; out += HEX[(h >>> 16) % 16]; }
   return out;
 }
 
@@ -55,7 +55,7 @@ export function demoBurnOverview(): BurnOverview {
       price,
       tokensBurned: Math.round(usdSpent / price),
       burnTxHash: hash(i + 7),
-      chain: 'solana',
+      chain: 'xlayer',
       createdAt: new Date(Date.now() - (i * 3 + 1) * 3_600_000).toISOString(),
     };
   });
@@ -80,7 +80,7 @@ export function normaliseBurn(raw: any): BurnOverview {
         usdSpent: usd(b.usdSpent),
         price: num(b.price),
         burnTxHash: String(b.burnTxHash ?? b.txHash ?? ''),
-        chain: String(b.chain ?? 'solana'),
+        chain: String(b.chain ?? 'xlayer'),
         createdAt: String(b.createdAt ?? new Date().toISOString()),
       }))
     : [];

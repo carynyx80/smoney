@@ -1,7 +1,12 @@
 export const APP_NAME = 'Smoney';
 export const TICKER = '$SMY';
-/** Smoney mainnet and the $SMY token go live together on Solana. */
-export const TOKEN_LAUNCH = { at: '2026-12-14T14:00:00Z', label: '14 December 2026, 2:00 PM UTC', short: 'Dec 14 · 2:00 PM UTC', chain: 'Solana' } as const;
+/**
+ * $SMY launch on X Layer. `at: null` = no date announced yet: the site then says "date to be announced" and never "live".
+ * To announce one, set all three, e.g. at: '2027-02-01T14:00:00Z', label: '1 February 2027, 2:00 PM UTC', short: 'Feb 1 · 2:00 PM UTC'.
+ */
+export const TOKEN_LAUNCH: { at: string | null; label: string; short: string; chain: string } = {
+  at: null, label: 'a date to be announced', short: 'Date to be announced', chain: 'X Layer',
+};
 export const CLAIM_TTL_DAYS = 30;
 export const OTP = { ttlMinutes: 10, maxAttempts: 5, maxSendsPerHour: 3, length: 6 } as const;
 export const LOOKUP = { providerTimeoutMs: 1800, globalTimeoutMs: 2500, cacheTtlSeconds: 600, perUserPerMinute: 30, debounceMs: 250 } as const;

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { TOKEN_LAUNCH, TICKER, TIERS, formatUsd, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
+import { TOKEN_LAUNCH, TICKER, TIERS, formatUsd, getChain, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
 import { useShell } from '@/components/app/AppShell';
 import { Card, CopyRow, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, Tabs, useToast, cx } from '@/components/app/primitives';
 import { IconExternal, IconFlame } from '@/components/app/icons';
@@ -89,13 +89,13 @@ export default function TokenPage() {
                 ))}
               </ul>
             )}
-            <p className="text-[13px] text-[var(--muted)]">{TICKER} and Smoney mainnet go live on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on Solana and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
+            <p className="text-[13px] text-[var(--muted)]">{TICKER} launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on X Layer and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
           </Card>
 
           <Card className="flex flex-col gap-3">
             <SectionTitle>Contract</SectionTitle>
-            {d.tokenAddress ? <CopyRow value={d.tokenAddress} label={`${TICKER} on Solana`} /> : <p className="text-sm">Not live yet. Staking works in paper mode until the token launches.</p>}
-            <p className="text-[13px] text-[var(--muted)]">The token is an SPL token on Solana mainnet. Buy-backs and burns happen on Solana. Smoney works fully without holding any token.</p>
+            {d.tokenAddress ? <CopyRow value={d.tokenAddress} label={`${TICKER} on ${getChain(d.chain)?.name ?? TOKEN_LAUNCH.chain}`} /> : <p className="text-sm">Not live yet. Staking works in paper mode until the token launches.</p>}
+            <p className="text-[13px] text-[var(--muted)]">The token is an ERC-20 token on X Layer mainnet. Buy-backs and burns happen on X Layer. Smoney works fully without holding any token.</p>
           </Card>
         </>
       )}

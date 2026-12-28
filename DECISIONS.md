@@ -2,18 +2,19 @@
 
 Choices made where the brief was unclear. Each is the simplest sensible option.
 
-## Chains: Solana is home (December 2026)
-- Smoney moved its home chain from Elysium to **Solana** before mainnet. Reason: Solana is where stablecoins move. It carries
-  roughly a third of all adjusted stablecoin transfer volume in 2026, with sub-cent fees and sub-second finality.
-- **Solana is Smoney's mainnet home chain.** The company wallet, settlement, the $SMY SPL token, the buy-back and burn, and
-  airdrop prize payouts (USDC) live on Solana (`SMONEY_TOKEN_CHAIN=solana`). It is listed first and marked "Home".
-- Burns use the SPL Token `Burn` instruction, so burned $SMY leaves the supply (`getTokenSupply` reads it directly).
-- Ethereum, Base, BNB Chain, Tron and Hyperliquid (HyperEVM) stay as deposit networks. Elysium was removed.
-- Not automated yet: live Solana signing (deposit sweeps, withdrawals, the Jupiter buy-back). `SolanaBuyback` refuses with a
-  clear error; run buy-backs from the treasury wallet by hand until a Solana signer is added. Reads (token supply, USDC
-  balance of the airdrop fund) work over plain JSON-RPC.
-- Prize wallets are Solana wallets (ed25519 `signMessage`, verified with node:crypto). EVM wallets can still be linked for
-  direct deposits but do not count for the airdrop.
+## Chains: X Layer is home (end of December 2026)
+- Smoney moved its home chain from Solana to **X Layer** (OKX's EVM L2, chain id 196, gas in OKB). The company wallet, settlement,
+  the $SMY ERC-20, the buy-back and burn, and airdrop prize payouts (USDC) live there (`SMONEY_TOKEN_CHAIN=xlayer`).
+- X Layer reuses the EVM adapter, so per-user deposit addresses, sweeps and withdrawals work with the existing EVM keys.
+- Stablecoins: Circle's **native USDC** and **USDT0**. The bridged USDC.e and the legacy bridged USDC are not credited.
+- **Solana stays as a normal deposit and withdrawal network**, so linked wallets, late deposits and pending withdrawals keep
+  working. To switch it off, unset `RPC_SOLANA` once nothing is pending. Ethereum, Base, BNB Chain, Tron and Hyperliquid are unchanged.
+- Burns send $SMY to `BURN_ADDRESS` (0x…dEaD); circulating supply is totalSupply minus that balance.
+- `SMONEY_TOKEN_CHAIN=solana` still reads a Solana mint, in case one is live. A token cannot be moved between chains by config.
+- Not automated: the live buy-back (`XLayerBuyback` refuses with a clear error) until $SMY has a DEX pool.
+- Prize wallets are 0x wallets (`personal_sign`). Solana wallets can still be linked for deposits but do not count for the
+  airdrop, so testers who linked only a Solana wallet must link a 0x wallet to be eligible again.
+- The launch date is unset (`TOKEN_LAUNCH.at = null`): the site never says "live" on X Layer before a date is announced.
 
 ## Runtime
 - API and worker run TypeScript directly with `tsx` in production (no separate compile step). Simpler monorepo, same code paths in dev and prod.

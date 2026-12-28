@@ -16,6 +16,8 @@ interface TokenContract { address: string; decimals: number }
  * `TOKEN_DECIMALS_<NETWORK>_<TOKEN>` (default 6). Env always overrides this table.
  */
 export const KNOWN_TOKENS: Partial<Record<NetworkId, Partial<Record<TokenId, TokenContract>>>> = {
+  // Native Circle USDC (not the bridged USDC.e 0xA8CE… or legacy 0x74b7…) and USDT0, the only USDT OKX still supports there.
+  xlayer: { USDC: { address: '0xB6CEceAB302E2E4948951eE7843FC24E92933061', decimals: 6 }, USDT: { address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736', decimals: 6 } },
   ethereum: { USDC: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 }, USDT: { address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6 } },
   base: { USDC: { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', decimals: 6 } },
   bnb: { USDC: { address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', decimals: 18 }, USDT: { address: '0x55d398326f99059fF775485246999027B3197955', decimals: 18 } },
@@ -29,6 +31,12 @@ export function tokenContract(env: EnvBag, network: NetworkId, token: TokenId): 
   if (addr) return { address: addr, decimals: dec ? Number(dec) : known?.decimals ?? 6 };
   return known ?? null;
 }
+
+/**
+ * eth_getLogs limits: blocks per request, and requests per token in one poll. X Layer makes a block about every second and
+ * its public RPC only accepts small ranges, so it reads several small windows per poll. LOG_RANGE_<NETWORK> overrides the size.
+ */
+const LOG_WINDOWS: Partial<Record<NetworkId, { range: number; perPoll: number }>> = { xlayer: { range: 100, perPoll: 10 } };
 
 const pad32 = (addr: string) => `0x${addr.toLowerCase().replace(/^0x/, '').padStart(64, '0')}`;
 const topicToAddr = (topic: string) => `0x${topic.slice(-40)}`;
@@ -47,7 +55,7 @@ export class JsonRpc {
 
 /**
  * ERC-20 deposit watcher over JSON-RPC (`eth_getLogs` for Transfer events to watched addresses).
- * Shared by ethereum, base, bnb and hyperliquid (HyperEVM). Cursor = last scanned block.
+ * Shared by xlayer, ethereum, base, bnb and hyperliquid (HyperEVM). Cursor = last scanned block.
  * Amounts are normalised to 6-decimal micro units. Sweeps are signed with the deposit address key
  * derived from HD_MASTER_SEED (see wallet.ts).
  */
@@ -55,9 +63,12 @@ export class EvmChainWatcher implements ChainWatcher {
   readonly mode = 'live' as const;
   readonly name: string;
   private readonly maxRange: number;
+  private readonly windows: number;
   constructor(readonly network: NetworkId, private readonly env: EnvBag, opts: { maxRange?: number } = {}) {
     this.name = `chain-${network}`;
-    this.maxRange = opts.maxRange ?? 2000;
+    const envRange = Number(envStr(env, `LOG_RANGE_${network.toUpperCase()}`));
+    this.maxRange = opts.maxRange ?? (Number.isInteger(envRange) && envRange > 0 ? envRange : LOG_WINDOWS[network]?.range ?? 2000);
+    this.windows = LOG_WINDOWS[network]?.perPoll ?? 1;
   }
 
   private rpc(): JsonRpc {
@@ -79,14 +90,18 @@ export class EvmChainWatcher implements ChainWatcher {
     const head = Number(BigInt(await rpc.call<string>('eth_blockNumber', [])));
     const start = cursor ? Number(cursor) + 1 : Math.max(0, head - 1000);
     if (start > head || !addresses.length) return { deposits: [], cursor: String(Math.max(head, start - 1)) };
-    const end = Math.min(head, start + this.maxRange - 1);
+    const end = Math.min(head, start + this.maxRange * this.windows - 1);
     const out: ObservedDeposit[] = [];
     for (const { token, c } of this.tokens()) {
       for (let i = 0; i < addresses.length; i += 100) {
         const chunk = addresses.slice(i, i + 100).map(pad32);
-        const logs = await rpc.call<{ transactionHash: string; blockNumber: string; logIndex: string; data: string; topics: string[] }[]>('eth_getLogs', [{
-          fromBlock: `0x${start.toString(16)}`, toBlock: `0x${end.toString(16)}`, address: c.address, topics: [ERC20_TRANSFER_TOPIC, null, chunk],
-        }]);
+        const logs: { transactionHash: string; blockNumber: string; logIndex: string; data: string; topics: string[] }[] = [];
+        for (let from = start; from <= end; from += this.maxRange) {
+          const to = Math.min(end, from + this.maxRange - 1);
+          logs.push(...await rpc.call<typeof logs>('eth_getLogs', [{
+            fromBlock: `0x${from.toString(16)}`, toBlock: `0x${to.toString(16)}`, address: c.address, topics: [ERC20_TRANSFER_TOPIC, null, chunk],
+          }]));
+        }
         for (const l of logs) {
           const block = Number(BigInt(l.blockNumber));
           out.push({
@@ -229,6 +244,12 @@ export async function erc20BalanceOf(rpc: JsonRpc, token: string, owner: string)
   const data = `0x70a08231${owner.toLowerCase().replace(/^0x/, '').padStart(64, '0')}`;
   const res = await rpc.call<string>('eth_call', [{ to: token, data }, 'latest']);
   return res && res !== '0x' ? BigInt(res) : 0n;
+}
+/** decimals() selector 0x313ce567 */
+export async function erc20Decimals(rpc: JsonRpc, token: string): Promise<number> {
+  const res = await rpc.call<string>('eth_call', [{ to: token, data: '0x313ce567' }, 'latest']);
+  if (!res || res === '0x') throw new Error(`${token} is not an ERC-20 token`);
+  return Number(BigInt(res));
 }
 /** totalSupply() selector 0x18160ddd */
 export async function erc20TotalSupply(rpc: JsonRpc, token: string): Promise<bigint> {

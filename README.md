@@ -13,17 +13,17 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 | 🔎 | **Magic lookup**: bare username, profile link (`x.com/…`, `tiktok.com/@…`, `instagram.com/…`, `t.me/…`, `youtube.com/@…`, `github.com/…`, `facebook.com/…`), phone / `wa.me` link, or `smoney.app/@name`. Smoney users first, then public profiles from 7 platforms in parallel, each with a 1.8s timeout. |
 | 💸 | **Send to anyone**: instant and free between Smoney users; about 1% to people not on Smoney yet (held for 30 days, then refunded automatically). Slide to send. |
 | 📩 | **Claim links**: the recipient signs in with the matching social account (or a WhatsApp code for phone numbers) and the money lands in their balance. |
-| ➕ | **Add money**: Apple Pay, Google Pay, card or bank transfer through licensed partners, plus crypto deposits on Solana (home chain), Ethereum, Base, BNB Chain, Tron and Hyperliquid. USDT is converted to USDC automatically. |
+| ➕ | **Add money**: Apple Pay, Google Pay, card or bank transfer through licensed partners, plus crypto deposits on X Layer (home chain), Solana, Ethereum, Base, BNB Chain, Tron and Hyperliquid. USDT is converted to USDC automatically. |
 | 🏦 | **Cash out** to local banks and mobile money in Nigeria, Ghana, Kenya, South Africa, the US, UK, Germany, France, Spain, Mexico, Brazil, India and the Philippines, with a locked quote and a countdown. |
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
 | 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Smoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
-| 🔥 | **$SMY** (mainnet + token live on Solana, 14 Dec 2026, 14:00 UTC): 10% of fees buy back and burn $SMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
+| 🔥 | **$SMY** (launching on X Layer, date to be announced): 10% of fees buy back and burn $SMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
-### Chains: Solana is home
-- **Solana is Smoney's mainnet home chain**: the company wallet, settlement, the $SMY SPL token, buy-back and burn, and airdrop payouts in USDC (`SMONEY_TOKEN_CHAIN=solana`). Why Solana: it is where stablecoins move (about a third of all stablecoin transfer volume in 2026), with sub-cent fees.
-- Ethereum, Base, BNB Chain, Tron and Hyperliquid (HyperEVM) are supported deposit networks. See DECISIONS.md.
+### Chains: X Layer is home
+- **X Layer is Smoney's mainnet home chain** (OKX's EVM L2, chain id 196, gas paid in OKB): the company wallet, settlement, the $SMY ERC-20 token, buy-back and burn, and airdrop payouts in USDC (`SMONEY_TOKEN_CHAIN=xlayer`).
+- Solana, Ethereum, Base, BNB Chain, Tron and Hyperliquid (HyperEVM) are supported deposit networks. See DECISIONS.md.
 - Both run through the same `ChainWatcher` / `BuybackProvider` interfaces, so changing venue is a config change. The network list lives in one file: `packages/shared/src/chains.ts`.
 
 ### Repo layout
@@ -127,13 +127,13 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 | Social login | `OAuthProvider` | `oauth/mock.ts` | `oauth/real.ts`: X (PKCE), Instagram, TikTok, Facebook, Telegram Login, YouTube (Google), GitHub | paper → mock |
 | On-ramp | `OnRampProvider` | `onramp/mock.ts` | `stripe.ts`, `coinbase.ts`, `moonpay.ts`, `transak.ts` | `ONRAMP_PROVIDER` |
 | Cash-out | `OffRampProvider` | `offramp/mock.ts` (+ `data.ts`) | `yellowcard.ts` (Africa), `bridge.ts` (US/EU/UK/MX) | `OFFRAMP_PROVIDER` |
-| Chain watcher | `ChainWatcher` | `chains/mock.ts` (`injectDeposit`) | `chains/evm.ts` (eth_getLogs, shared by Ethereum, Base, BNB, Hyperliquid), `solana.ts`, `tron.ts` | paper → mock |
+| Chain watcher | `ChainWatcher` | `chains/mock.ts` (`injectDeposit`) | `chains/evm.ts` (eth_getLogs, shared by X Layer, Ethereum, Base, BNB, Hyperliquid), `solana.ts`, `tron.ts` | paper → mock |
 | Deposit addresses | `DepositAddressProvider` | `chains/addresses.ts` (sha256) | `HdDepositAddressProvider` (BIP-44 paths documented; HD seed / KMS) | paper → mock |
 | Swap / gas | `SwapProvider`, `GasStation` | `chains/mock.ts` | — | — |
 | KYC | `KycProvider` | `kyc/index.ts` `MockKyc` | `SumsubKyc`, `PersonaKyc` | `KYC_PROVIDER` |
 | Card (Mastercard only) | `CardIssuer` | `card/index.ts` `MockCardIssuer` | `StablecoinCardIssuer` | `CARD_ISSUER` |
 | OTP / email / push / social | `OtpSender`, … | `notify/index.ts` | `TwilioOtpSender` | `OTP_PROVIDER` |
-| Buy-back / token | `BuybackProvider`, `TokenGateway` | `token/index.ts` `MockBuyback`, `MockTokenGateway` | `SolanaBuyback` (manual for now), `SolanaTokenGateway` | paper → mock; token needs `SMONEY_TOKEN_ADDRESS` |
+| Buy-back / token | `BuybackProvider`, `TokenGateway` | `token/index.ts` `MockBuyback`, `MockTokenGateway` | `XLayerBuyback` (manual for now), `XLayerTokenGateway`, `SolanaTokenGateway` | paper → mock; token needs `SMONEY_TOKEN_ADDRESS` |
 
 **Add or swap a provider**
 1. Copy the mock next to it (e.g. `onramp/mock.ts` → `onramp/acme.ts`), implement the interface, read keys with `requireEnv(env, 'Acme', ['ACME_API_KEY'])`, verify webhook signatures in `handleWebhook`.
@@ -154,8 +154,9 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 5. **Cash-out:** `YELLOWCARD_API_KEY` + `YELLOWCARD_SECRET` (`OFFRAMP_PROVIDER=yellowcard`) and/or `BRIDGE_API_KEY` + `BRIDGE_CUSTOMER_ID` + `BRIDGE_WEBHOOK_SECRET`.
 6. **KYC → card:** `KYC_PROVIDER=sumsub` (`SUMSUB_APP_TOKEN`, `SUMSUB_SECRET_KEY`) or `persona` (`PERSONA_API_KEY`, `PERSONA_TEMPLATE_ID`, `PERSONA_WEBHOOK_SECRET`); then `CARD_ISSUER=stablecard` with `CARD_ISSUER_API_URL`, `CARD_ISSUER_API_KEY`, `CARD_ISSUER_WEBHOOK_SECRET`.
 7. **WhatsApp codes:** `OTP_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` (`whatsapp:+…` for WhatsApp).
-8. **Chains:** set `RPC_<NETWORK>` URLs, `COMPANY_WALLET_<NETWORK>` addresses and `HD_MASTER_SEED` or (better) `KMS_KEY_REF`. Deposit-address derivation and sweep signing need a key library/KMS adapter wired into `HdDepositAddressProvider` and the watchers' `sweep()`; until then those calls throw instead of guessing.
-9. **Token:** set `SMONEY_TOKEN_ADDRESS` (the $SMY mint) and `RPC_SOLANA` to read supply on Solana. Automatic buy-back needs a Solana signer that is not built yet; until then buy back and burn from the treasury wallet by hand.
+8. **X Layer (home chain):** set `RPC_XLAYER` and `COMPANY_WALLET_XLAYER`, add `xlayer` to `LIVE_NETWORKS` if you use it, and keep OKB (gas) plus USDC in the hot wallet. Native USDC and USDT0 contracts are built in. The public RPC reads logs in windows of 100 blocks; raise `LOG_RANGE_XLAYER` with a paid RPC.
+   **Other chains:** set `RPC_<NETWORK>` URLs, `COMPANY_WALLET_<NETWORK>` addresses and `HD_MASTER_SEED` or (better) `KMS_KEY_REF`. Deposit-address derivation and sweep signing need a key library/KMS adapter wired into `HdDepositAddressProvider` and the watchers' `sweep()`; until then those calls throw instead of guessing.
+9. **Token:** set `SMONEY_TOKEN_ADDRESS` (the $SMY ERC-20) and `RPC_XLAYER` to read supply on X Layer, and announce the date in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`). Automatic buy-back needs a DEX pool and router for $SMY that do not exist yet; until then buy back and burn from the treasury wallet by hand.
 
 Check Admin → Provider health after each step. Every switch can be rolled back by setting the provider back to `mock`.
 

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { BETA_TOPUP_MAX_USD, CHAINS, getChain, quoteOnRamp, toMicro, type NetworkId } from '@smoney/shared';
+import { BETA_TOPUP_MAX_USD, CHAINS, getChain, HOME_CHAIN, quoteOnRamp, toMicro, type NetworkId } from '@smoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';
@@ -142,7 +142,7 @@ function FromCrypto() {
   const q = useApi<any>('/v1/deposits/addresses');
   const order = CHAINS.map((c) => c.id);
   const addresses = asList<any>(q.data, 'addresses').slice().sort((a, b) => order.indexOf(a.network) - order.indexOf(b.network));
-  const [network, setNetwork] = useState<NetworkId>('solana');
+  const [network, setNetwork] = useState<NetworkId>(HOME_CHAIN.id);
   const sel = addresses.find((a) => a.network === network) ?? addresses[0];
   const chain = getChain(sel?.network ?? network);
   const tokens: string[] = sel?.tokens ?? chain?.tokens ?? ['USDC'];
@@ -281,7 +281,7 @@ function RecentDeposits() {
 }
 
 function RecoverForm() {
-  const [network, setNetwork] = useState<string>('solana');
+  const [network, setNetwork] = useState<string>(HOME_CHAIN.id);
   const [txHash, setTxHash] = useState('');
   const [token, setToken] = useState('USDC');
   const [amount, setAmount] = useState('');

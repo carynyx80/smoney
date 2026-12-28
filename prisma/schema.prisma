@@ -458,7 +458,7 @@ model LinkedWallet {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id])
-  /// lowercase 0x address, same on every EVM network
+  /// lowercase 0x address (same on every EVM network, X Layer included) or a Solana address as is
   address   String   @unique
   label     String?
   createdAt DateTime @default(now())
@@ -770,7 +770,7 @@ model BurnRecord {
   price        Float
   buyTxHash    String
   burnTxHash   String
-  chain        String   @default("solana")
+  chain        String   @default("xlayer")
   createdAt    DateTime @default(now())
 }
 

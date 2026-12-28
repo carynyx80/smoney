@@ -1,13 +1,14 @@
+import { BURN_ADDRESS } from '@smoney/shared';
 import type { BuybackProvider, TokenGateway } from '../types';
-import { JsonRpc } from '../chains/evm';
+import { erc20BalanceOf, erc20Decimals, erc20TotalSupply, JsonRpc } from '../chains/evm';
 import { mockTxHash } from '../chains/mock';
-import { envStr, requireEnv, type EnvBag } from '../util';
+import { requireEnv, type EnvBag } from '../util';
 
 /** Token amounts at this layer are WHOLE tokens (bigint), matching StakePosition/BurnRecord. */
 export const SMONEY_TOTAL_SUPPLY = 1_000_000_000n;
 
 /**
- * Paper buy-back: deterministic price that drifts slightly up with each buy; fake Solana tx signatures.
+ * Paper buy-back: deterministic price that drifts slightly up with each buy; fake X Layer tx hashes.
  * Tracks total burned for the mock gateway.
  */
 export class MockBuyback implements BuybackProvider {
@@ -26,33 +27,32 @@ export class MockBuyback implements BuybackProvider {
     const price = this.price();
     this.buys += 1;
     const tokensBought = BigInt(Math.floor(Number(usdc) / 1e6 / price));
-    return { tokensBought, price, txHash: mockTxHash('solana', `buyback:${usdc}:${this.buys}`) };
+    return { tokensBought, price, txHash: mockTxHash('xlayer', `buyback:${usdc}:${this.buys}`) };
   }
 
   async burn(tokens: bigint): Promise<{ txHash: string }> {
     if (tokens <= 0n) throw new Error('tokens must be positive');
     this.burned += tokens;
-    return { txHash: mockTxHash('solana', `burn:${tokens}:${this.burned}`) };
+    return { txHash: mockTxHash('xlayer', `burn:${tokens}:${this.burned}`) };
   }
 }
 
 /**
- * Mainnet buy-back on Solana: swap USDC for $SMY (Jupiter) and burn it with the SPL Token `Burn`
- * instruction, which removes it from the supply for good.
+ * Mainnet buy-back on X Layer: swap USDC for $SMY on a DEX and burn it by sending it to BURN_ADDRESS (0x…dEaD).
  *
- * Not automated yet: both steps need a Solana transaction signer, which this package does not ship.
- * Until one is added, run the buy-back by hand from the treasury wallet and keep BUYBACK_ENABLED=false.
- * Config it will use: RPC_SOLANA, SMONEY_TOKEN_ADDRESS (the $SMY mint), SOLANA_BUYBACK_SECRET_KEY
+ * Not automated yet: the swap needs the $SMY pool and a DEX router, which exist only once the token has launched.
+ * Until then, run the buy-back by hand from the treasury wallet and keep BUYBACK_ENABLED=false.
+ * Config it will use: RPC_XLAYER, SMONEY_TOKEN_ADDRESS (the $SMY ERC-20), XLAYER_BUYBACK_PRIVATE_KEY
  * (never commit; set it in the host's secret store).
  */
-export class SolanaBuyback implements BuybackProvider {
-  readonly name = 'solana-buyback';
+export class XLayerBuyback implements BuybackProvider {
+  readonly name = 'xlayer-buyback';
   readonly mode = 'live' as const;
   constructor(private readonly env: EnvBag) {}
 
   private notYet(): never {
-    requireEnv(this.env, 'Solana buy-back', ['RPC_SOLANA', 'SMONEY_TOKEN_ADDRESS']);
-    throw new Error('Automatic $SMY buy-back on Solana is not implemented yet. Buy back and burn from the treasury wallet by hand.');
+    requireEnv(this.env, 'X Layer buy-back', ['RPC_XLAYER', 'SMONEY_TOKEN_ADDRESS']);
+    throw new Error('Automatic $SMY buy-back on X Layer is not implemented yet. Buy back and burn from the treasury wallet by hand.');
   }
   async buy(_usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }> { return this.notYet(); }
   async burn(_tokens: bigint): Promise<{ txHash: string }> { return this.notYet(); }
@@ -63,7 +63,7 @@ export class MockTokenGateway implements TokenGateway {
   readonly name = 'mock-token';
   readonly mode = 'mock' as const;
   readonly address: string | null;
-  constructor(readonly chain: string = 'solana', address?: string | null, private readonly burned: () => bigint = () => 0n) {
+  constructor(readonly chain: string = 'xlayer', address?: string | null, private readonly burned: () => bigint = () => 0n) {
     this.address = address ?? null;
   }
   async balanceOf(_address: string): Promise<bigint> { return 0n; }
@@ -76,7 +76,32 @@ export class PrelaunchTokenGateway extends MockTokenGateway {
 }
 
 /**
- * Read-only $SMY reads on Solana via JSON-RPC. Burns use the SPL `Burn` instruction, so the mint's
+ * Read-only $SMY reads on X Layer (ERC-20). Burned tokens sit at BURN_ADDRESS, so circulating supply is
+ * totalSupply minus that balance. Decimals come from the contract. Whole tokens.
+ */
+export class XLayerTokenGateway implements TokenGateway {
+  readonly name = 'xlayer-token';
+  readonly mode = 'live' as const;
+  readonly chain = 'xlayer';
+  readonly address: string;
+  constructor(private readonly env: EnvBag) {
+    this.address = requireEnv(env, 'X Layer token gateway', ['SMONEY_TOKEN_ADDRESS']).SMONEY_TOKEN_ADDRESS;
+  }
+  private rpc() { return new JsonRpc(requireEnv(this.env, 'X Layer token gateway', ['RPC_XLAYER']).RPC_XLAYER, 'X Layer'); }
+  async balanceOf(owner: string): Promise<bigint> {
+    const rpc = this.rpc();
+    const [raw, dec] = await Promise.all([erc20BalanceOf(rpc, this.address, owner), erc20Decimals(rpc, this.address)]);
+    return raw / 10n ** BigInt(dec);
+  }
+  async circulatingSupply(): Promise<bigint> {
+    const rpc = this.rpc();
+    const [total, burned, dec] = await Promise.all([erc20TotalSupply(rpc, this.address), erc20BalanceOf(rpc, this.address, BURN_ADDRESS), erc20Decimals(rpc, this.address)]);
+    return (total - burned) / 10n ** BigInt(dec);
+  }
+}
+
+/**
+ * Read-only $SMY reads on Solana, used only with SMONEY_TOKEN_CHAIN=solana (a mint from before the move to X Layer). Burns use the SPL `Burn` instruction, so the mint's
  * supply already excludes burned tokens. Whole tokens.
  */
 export class SolanaTokenGateway implements TokenGateway {
@@ -101,6 +126,3 @@ export class SolanaTokenGateway implements TokenGateway {
     return BigInt(res.value.amount) / 10n ** BigInt(res.value.decimals);
   }
 }
-
-/** Decimals of the $SMY mint (pump.fun-style mints use 6). */
-export function tokenDecimals(env: EnvBag): number { return Number(envStr(env, 'SMONEY_TOKEN_DECIMALS') ?? '6'); }

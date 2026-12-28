@@ -82,7 +82,7 @@ Renders a "Tip with Smoney" button that opens `https://www.smoney.work/tip/{hand
 
 ## $SMY
 
-Community SPL token on Solana. Smoney mainnet and $SMY go live on Solana on 14 December 2026 at 14:00 UTC. 10% of fees buy back $SMY on Solana and burn it; 90% go to the Smoney treasury (airdrops, marketing, operations). Not required to use Smoney.
+Community ERC-20 token on X Layer. Launch date to be announced; there is no official contract address yet. 10% of fees buy back $SMY on X Layer and burn it; 90% go to the Smoney treasury (airdrops, marketing, operations). Not required to use Smoney.
 
 ## Notes
 

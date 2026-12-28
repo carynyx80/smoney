@@ -22,13 +22,13 @@ import { YellowCardOffRamp } from './offramp/yellowcard';
 import { BridgeOffRamp } from './offramp/bridge';
 import { OffRampRouter, type OffRampWithCoverage } from './offramp/router';
 import {
-  companyWallet, createChainWatchers, EvmGasStation, hasSolanaHotWallet, HdDepositAddressProvider, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
+  companyWallet, createChainWatchers, EvmGasStation, hasSolanaHotWallet, HdDepositAddressProvider, isEvmAddress, isSolanaAddress, liveNetworks, liveTokens, MockDepositAddressProvider, MockGasStation, MockSwapProvider, TreasurySwapProvider,
 } from './chains';
 import { OAUTH_PLATFORMS } from './oauth';
 import { createKyc } from './kyc';
 import { createCardIssuer } from './card';
 import { createOtp, MockEmailSender, MockPushSender, MockSocialNotifier } from './notify';
-import { MockBuyback, MockTokenGateway, PrelaunchTokenGateway, SolanaBuyback, SolanaTokenGateway } from './token';
+import { MockBuyback, MockTokenGateway, PrelaunchTokenGateway, SolanaTokenGateway, XLayerBuyback, XLayerTokenGateway } from './token';
 
 export * from './types';
 export * from './util';
@@ -161,7 +161,7 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
     card: String(env.CARD_ISSUER ?? '').toLowerCase() === 'stablecard' && has('CARD_ISSUER_API_KEY'),
     kyc: (kycProvider === 'sumsub' && has('SUMSUB_APP_TOKEN')) || (kycProvider === 'persona' && has('PERSONA_API_KEY')),
     phone: String(env.OTP_PROVIDER ?? '').toLowerCase() === 'twilio' && has('TWILIO_ACCOUNT_SID'),
-    buyback: String(env.BUYBACK_ENABLED ?? '').toLowerCase() === 'true' && has('SMONEY_TOKEN_ADDRESS') && has('RPC_SOLANA') && has('SOLANA_BUYBACK_SECRET_KEY'),
+    buyback: String(env.BUYBACK_ENABLED ?? '').toLowerCase() === 'true' && has('SMONEY_TOKEN_ADDRESS') && has('RPC_XLAYER') && has('XLAYER_BUYBACK_PRIVATE_KEY'),
     signIn: (OAUTH_PLATFORMS as readonly OAuthPlatform[]).filter((p) => OAUTH_KEYS[p].every(has)),
     demoLogin: false,
     betaLogin: false,
@@ -214,8 +214,11 @@ export function createProviders(env: ProvidersEnv): Providers {
   const instrumentedOAuth = Object.fromEntries(Object.entries(oauth).map(([k, p]) => [k, I(p)])) as Record<OAuthPlatform, OAuthProvider>;
 
   const tokenAddress = envStr(env, 'SMONEY_TOKEN_ADDRESS') ?? null;
-  const tokenChain = envStr(env, 'SMONEY_TOKEN_CHAIN') ?? 'solana';
-  const token: TokenGateway = !paper && tokenAddress && envStr(env, 'RPC_SOLANA') ? new SolanaTokenGateway(env) : paper ? new MockTokenGateway(tokenChain, tokenAddress) : new PrelaunchTokenGateway(tokenChain, null);
+  const tokenChain = envStr(env, 'SMONEY_TOKEN_CHAIN') ?? 'xlayer';
+  const token: TokenGateway = paper ? new MockTokenGateway(tokenChain, tokenAddress)
+    : tokenChain === 'xlayer' && isEvmAddress(tokenAddress ?? '') && envStr(env, 'RPC_XLAYER') ? new XLayerTokenGateway(env)
+    : tokenChain === 'solana' && isSolanaAddress(tokenAddress ?? '') && envStr(env, 'RPC_SOLANA') ? new SolanaTokenGateway(env)
+    : new PrelaunchTokenGateway(tokenChain, null);
 
   return {
     paperMode: paper,
@@ -234,7 +237,7 @@ export function createProviders(env: ProvidersEnv): Providers {
     email: I(new MockEmailSender()),
     push: I(new MockPushSender()),
     social: I(new MockSocialNotifier()),
-    buyback: I(paper ? new MockBuyback() : new SolanaBuyback(env)),
+    buyback: I(paper ? new MockBuyback() : new XLayerBuyback(env)),
     token: I(token),
     health: () => tracker.all(),
     setDisabled: (name, disabled) => tracker.setDisabled(name, disabled),

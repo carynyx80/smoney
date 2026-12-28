@@ -1,6 +1,6 @@
 /**
- * Linked wallets: a user proves they own a wallet by signing a one-time message. Solana wallets (ed25519
- * signMessage) are the airdrop prize wallets; EVM wallets (personal_sign) also credit direct USDC deposits.
+ * Linked wallets: a user proves they own a wallet by signing a one-time message. EVM wallets (personal_sign) are the
+ * airdrop prize wallets (paid on X Layer); both EVM and Solana wallets (ed25519 signMessage) credit direct USDC deposits.
  */
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@smoney/db';
@@ -19,7 +19,7 @@ const key = (userId: string, address: string) => `wallet-link:${userId}:${addres
 function normalise(address: string): string {
   const a = address.trim();
   if (isSolanaAddress(a)) return a; // base58 is case-sensitive
-  if (!isEvmAddress(a)) throw new AppError(400, 'invalid_address', 'That does not look like a wallet address. Paste your Solana address.');
+  if (!isEvmAddress(a)) throw new AppError(400, 'invalid_address', 'That does not look like a wallet address. Paste your X Layer (0x…) address.');
   return a.toLowerCase();
 }
 

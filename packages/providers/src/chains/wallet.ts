@@ -1,5 +1,5 @@
 /**
- * Live EVM wallet layer (Ethereum, Base, BNB Chain, Hyperliquid/HyperEVM: every EVM network in CHAINS).
+ * Live EVM wallet layer (X Layer, Ethereum, Base, BNB Chain, Hyperliquid/HyperEVM: every EVM network in CHAINS).
  *
  * Keys come from ONE secret, HD_MASTER_SEED: a BIP-39 mnemonic (12-24 words) or a 0x hex seed.
  *   deposit address of user N : m/44'/60'/0'/0/N   (same address on every EVM chain)
@@ -24,6 +24,7 @@ export const DEPOSIT_PATH = (index: number): EvmPath => `m/44'/60'/0'/0/${index}
 export const HOT_WALLET_PATH: EvmPath = `m/44'/60'/1'/0/0`;
 
 const NATIVE: Partial<Record<NetworkId, { name: string; symbol: string }>> = {
+  xlayer: { name: 'OKB', symbol: 'OKB' },
   hyperliquid: { name: 'HYPE', symbol: 'HYPE' },
   ethereum: { name: 'Ether', symbol: 'ETH' },
   base: { name: 'Ether', symbol: 'ETH' },

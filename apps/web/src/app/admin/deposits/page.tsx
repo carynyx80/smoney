@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { CHAINS, getChain } from '@smoney/shared';
+import { CHAINS, getChain, HOME_CHAIN } from '@smoney/shared';
 import { AdminTable, Mono } from '@/components/app/admin';
 import { Card, InlineError, SectionTitle, StatusChip, Tabs, TextField, useToast } from '@/components/app/primitives';
 import { api } from '@/lib/api';
@@ -39,7 +39,7 @@ export default function AdminDeposits() {
 
 function SimulateDeposit() {
   const [handle, setHandle] = useState('');
-  const [network, setNetwork] = useState('solana');
+  const [network, setNetwork] = useState<string>(HOME_CHAIN.id);
   const [token, setToken] = useState('USDC');
   const [amount, setAmount] = useState('100');
   const [reason, setReason] = useState('');
