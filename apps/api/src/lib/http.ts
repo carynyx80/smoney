@@ -1,8 +1,12 @@
 import type { FastifyRequest } from 'fastify';
 import type { z, ZodTypeAny } from 'zod';
-import { BLOCKED_COUNTRIES } from '@smoney/shared';
+// @ts-expect-error the package ships no types
+import geoipData from 'geoip-country';
+import { BLOCKED_COUNTRIES } from '@okxmoney/shared';
 import { env } from '../env';
 import { AppError } from './errors';
+
+const geoip = geoipData as { lookup(ip: string): { country: string } | null };
 
 /** Zod parse; a ZodError becomes a 400 `validation_error` in the error handler. */
 export function parse<T extends ZodTypeAny>(schema: T, data: unknown): z.infer<T> {
@@ -34,11 +38,12 @@ export function assertCountryAllowed(country: string | null | undefined): void {
   if (isBlockedCountry(country)) throw new AppError(403, 'country_blocked', 'Okxmoney is not available in your country.');
 }
 
-/** Country hint from common CDN headers (Vercel / Cloudflare). */
-export function requestCountry(request: FastifyRequest): string | null {
-  const h = request.headers['x-vercel-ip-country'] ?? request.headers['cf-ipcountry'];
-  const v = Array.isArray(h) ? h[0] : h;
-  return v && /^[A-Z]{2}$/i.test(v) ? v.toUpperCase() : null;
+/**
+ * Country of the caller's IP, from the bundled GeoLite2 data (created by MaxMind, https://www.maxmind.com).
+ * Railway sends no country header, and one sent by the client could be faked, so headers are not used.
+ */
+export function requestCountry(request: Pick<FastifyRequest, 'ip'>): string | null {
+  return geoip.lookup(request.ip)?.country || null;
 }
 
 export function maskHandle(handle: string): string {

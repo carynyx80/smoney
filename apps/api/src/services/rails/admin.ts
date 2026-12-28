@@ -1,5 +1,5 @@
 /** Admin read models and mutations. Every mutation writes an AuditLog row with before/after. */
-import { prisma, type Prisma, type RiskStatus, type UserStatus } from '@smoney/db';
+import { prisma, type Prisma, type RiskStatus, type UserStatus } from '@okxmoney/db';
 import { providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';
 import { audit } from '../../lib/audit';

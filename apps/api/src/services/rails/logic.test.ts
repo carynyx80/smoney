@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toMicro } from '@smoney/shared';
+import { toMicro } from '@okxmoney/shared';
 import {
   checkQuoteUsable, quoteExpiry, requiredKycForCashout, kycSatisfies, isBlockedCountry,
   decideAuthorization, defaultCardLimits, limitsFromJson, limitsToJson, generate3dsCode,

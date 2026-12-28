@@ -1,9 +1,9 @@
 /**
  * Thin, defensive access to provider routers so rails code depends on one place.
- * Router shapes come from @smoney/providers (`pick`, `listCountries`, `health`).
+ * Router shapes come from @okxmoney/providers (`pick`, `listCountries`, `health`).
  */
-import type { ChainWatcher, OffRampProvider, OnRampMethod, OnRampProvider } from '@smoney/providers';
-import type { NetworkId } from '@smoney/shared';
+import type { ChainWatcher, OffRampProvider, OnRampMethod, OnRampProvider } from '@okxmoney/providers';
+import type { NetworkId } from '@okxmoney/shared';
 import { providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';
 

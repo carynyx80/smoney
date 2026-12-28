@@ -1,4 +1,4 @@
-import { RESOLVER_PLATFORMS } from '@smoney/shared';
+import { RESOLVER_PLATFORMS } from '@okxmoney/shared';
 import type { ProfileResolver } from '../types';
 import type { EnvBag } from '../util';
 import { MockProfileResolver } from './mock';

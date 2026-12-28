@@ -1,17 +1,17 @@
 /**
- * @smoney/sdk: official JavaScript/TypeScript client for the Okxmoney API.
+ * @okxmoney/sdk: official JavaScript/TypeScript client for the Okxmoney API.
  *
- *   import { Smoney } from '@smoney/sdk';
- *   const smoney = new Smoney(process.env.SMONEY_API_KEY!);
- *   const payment = await smoney.payments.create({ to: { platform: 'tiktok', handle: 'maria.lopez' }, amount: '25.00', idempotencyKey: crypto.randomUUID() });
+ *   import { Okxmoney } from '@okxmoney/sdk';
+ *   const okxmoney = new Okxmoney(process.env.OKXMONEY_API_KEY!);
+ *   const payment = await okxmoney.payments.create({ to: { platform: 'tiktok', handle: 'maria.lopez' }, amount: '25.00', idempotencyKey: crypto.randomUUID() });
  *
- * Zero dependencies. Works in Node 18+ (uses global fetch). `Smoney.webhooks.verify` needs node:crypto.
+ * Zero dependencies. Works in Node 18+ (uses global fetch). `Okxmoney.webhooks.verify` needs node:crypto.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const DEFAULT_BASE_URL = 'https://www.okxmoney.ink/sm-api/v1';
 
-export type Platform = 'x' | 'instagram' | 'tiktok' | 'facebook' | 'telegram' | 'youtube' | 'github' | 'whatsapp' | 'smoney';
+export type Platform = 'x' | 'instagram' | 'tiktok' | 'facebook' | 'telegram' | 'youtube' | 'github' | 'whatsapp' | 'okxmoney';
 export interface Recipient { platform: Platform; handle: string; platformUserId?: string }
 export type PaymentStatus = 'completed' | 'pending_claim' | 'claimed' | 'refunded' | 'cancelled' | 'failed';
 
@@ -44,9 +44,9 @@ export interface List<T> { data: T[]; next_cursor: string | null; [k: string]: u
 
 export interface ProfileMatch {
   id: string; platform: Platform; platformUserId: string | null; handle: string; displayName: string; avatarUrl: string | null;
-  followerCount: number | null; verified: boolean; onSmoney: boolean; smoneyUserId: string | null;
+  followerCount: number | null; verified: boolean; onOkxmoney: boolean; okxmoneyUserId: string | null;
 }
-export interface LookupResult { query: string; kind: 'handle' | 'profile' | 'phone' | 'smoney' | 'invalid'; matches: ProfileMatch[]; failedProviders: Platform[]; phone: string | null; cached: boolean }
+export interface LookupResult { query: string; kind: 'handle' | 'profile' | 'phone' | 'okxmoney' | 'invalid'; matches: ProfileMatch[]; failedProviders: Platform[]; phone: string | null; cached: boolean }
 
 export interface CreatePaymentLinkParams { type: 'FIXED' | 'OPEN' | 'TIP'; amount?: string; suggestedAmounts?: string[]; note?: string; expiresAt?: string }
 export interface PaymentLink { id: string; slug: string; url: string; type: 'FIXED' | 'OPEN' | 'TIP'; amount: string | null; [k: string]: unknown }
@@ -61,7 +61,7 @@ export interface CreateWebhookParams { url: string; events?: WebhookEventType[] 
 export interface WebhookEndpoint { id: string; url: string; events: WebhookEventType[]; secret?: string; [k: string]: unknown }
 export interface WebhookEvent<T = Record<string, unknown>> { id: string; type: WebhookEventType; created_at: string; data: T }
 
-export interface SmoneyOptions {
+export interface OkxmoneyOptions {
   /** Default https://www.okxmoney.ink/sm-api/v1 */
   baseUrl?: string;
   /** Request timeout in ms (default 30000). */
@@ -70,25 +70,25 @@ export interface SmoneyOptions {
   fetch?: typeof fetch;
 }
 
-/** Every non-2xx response becomes a SmoneyError with the API's `{ error: { code, message } }`. */
-export class SmoneyError extends Error {
+/** Every non-2xx response becomes a OkxmoneyError with the API's `{ error: { code, message } }`. */
+export class OkxmoneyError extends Error {
   readonly status: number;
   readonly code: string;
   readonly retryAfter?: number;
   constructor(status: number, code: string, message: string, retryAfter?: number) {
     super(message);
-    this.name = 'SmoneyError';
+    this.name = 'OkxmoneyError';
     this.status = status;
     this.code = code;
     this.retryAfter = retryAfter;
   }
 }
 
-/** Thrown by Smoney.webhooks.verify when a signature is missing, wrong or too old. */
-export class SmoneySignatureError extends Error {
+/** Thrown by Okxmoney.webhooks.verify when a signature is missing, wrong or too old. */
+export class OkxmoneySignatureError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'SmoneySignatureError';
+    this.name = 'OkxmoneySignatureError';
   }
 }
 
@@ -110,8 +110,8 @@ function hmacHex(secret: string, payload: string): string {
 }
 
 function verifySignature(secret: string, signatureHeader: string | null | undefined, rawBody: string | Uint8Array, toleranceSec = 300, nowMs = Date.now()): true {
-  if (!secret) throw new SmoneySignatureError('Missing webhook secret');
-  if (!signatureHeader) throw new SmoneySignatureError('Missing Smoney-Signature header');
+  if (!secret) throw new OkxmoneySignatureError('Missing webhook secret');
+  if (!signatureHeader) throw new OkxmoneySignatureError('Missing Okxmoney-Signature header');
   const parts: Record<string, string[]> = {};
   for (const p of signatureHeader.split(',')) {
     const i = p.indexOf('=');
@@ -121,19 +121,19 @@ function verifySignature(secret: string, signatureHeader: string | null | undefi
   }
   const t = Number(parts.t?.[0]);
   const sigs = parts.v1 ?? [];
-  if (!Number.isFinite(t) || t <= 0 || !sigs.length) throw new SmoneySignatureError('Malformed Smoney-Signature header');
-  if (Math.abs(nowMs / 1000 - t) > toleranceSec) throw new SmoneySignatureError('Webhook timestamp outside the tolerance window');
+  if (!Number.isFinite(t) || t <= 0 || !sigs.length) throw new OkxmoneySignatureError('Malformed Okxmoney-Signature header');
+  if (Math.abs(nowMs / 1000 - t) > toleranceSec) throw new OkxmoneySignatureError('Webhook timestamp outside the tolerance window');
   const body = typeof rawBody === 'string' ? rawBody : Buffer.from(rawBody).toString('utf8');
   const expected = Buffer.from(hmacHex(secret, `${t}.${body}`), 'utf8');
   const ok = sigs.some((s) => {
     const given = Buffer.from(s, 'utf8');
     return given.length === expected.length && timingSafeEqual(given, expected);
   });
-  if (!ok) throw new SmoneySignatureError('Webhook signature mismatch');
+  if (!ok) throw new OkxmoneySignatureError('Webhook signature mismatch');
   return true;
 }
 
-export class Smoney {
+export class Okxmoney {
   readonly baseUrl: string;
   private readonly apiKey: string;
   private readonly timeoutMs: number;
@@ -142,8 +142,8 @@ export class Smoney {
   /** Static webhook helpers (no API key needed). */
   static readonly webhooks = {
     /**
-     * Verify a `Smoney-Signature: t=<unix>,v1=<hex>` header. v1 = HMAC-SHA256(secret, `${t}.${rawBody}`).
-     * Pass the RAW request body (not re-serialised JSON). Throws SmoneySignatureError on failure, returns true on success.
+     * Verify a `Okxmoney-Signature: t=<unix>,v1=<hex>` header. v1 = HMAC-SHA256(secret, `${t}.${rawBody}`).
+     * Pass the RAW request body (not re-serialised JSON). Throws OkxmoneySignatureError on failure, returns true on success.
      */
     verify: verifySignature,
     /** Verify and parse in one step. */
@@ -157,7 +157,7 @@ export class Smoney {
     },
   };
 
-  constructor(apiKey: string, options: SmoneyOptions = {}) {
+  constructor(apiKey: string, options: OkxmoneyOptions = {}) {
     if (!apiKey) throw new Error('Okxmoney: an API key is required (sm_test_... or sm_live_...)');
     this.apiKey = apiKey;
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
@@ -173,7 +173,7 @@ export class Smoney {
   }
 
   async request<T>(method: Method, path: string, opts: { body?: unknown; query?: Record<string, unknown>; idempotencyKey?: string } = {}): Promise<T> {
-    const headers: Record<string, string> = { authorization: `Bearer ${this.apiKey}`, accept: 'application/json', 'user-agent': 'smoney-sdk-js/0.1.0' };
+    const headers: Record<string, string> = { authorization: `Bearer ${this.apiKey}`, accept: 'application/json', 'user-agent': 'okxmoney-sdk-js/0.1.0' };
     if (opts.body !== undefined) headers['content-type'] = 'application/json';
     if (opts.idempotencyKey) headers['idempotency-key'] = opts.idempotencyKey;
     const ctrl = new AbortController();
@@ -182,7 +182,7 @@ export class Smoney {
     try {
       res = await this.fetchImpl(`${this.baseUrl}${path}${qs(opts.query)}`, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: ctrl.signal });
     } catch (e) {
-      throw new SmoneyError(0, (e as Error).name === 'AbortError' ? 'timeout' : 'network_error', (e as Error).message);
+      throw new OkxmoneyError(0, (e as Error).name === 'AbortError' ? 'timeout' : 'network_error', (e as Error).message);
     } finally {
       clearTimeout(timer);
     }
@@ -194,7 +194,7 @@ export class Smoney {
     if (!res.ok) {
       const err = (json as { error?: { code?: string; message?: string } } | undefined)?.error;
       const ra = res.headers.get('retry-after');
-      throw new SmoneyError(res.status, err?.code ?? `http_${res.status}`, err?.message ?? (text || res.statusText), ra ? Number(ra) : undefined);
+      throw new OkxmoneyError(res.status, err?.code ?? `http_${res.status}`, err?.message ?? (text || res.statusText), ra ? Number(ra) : undefined);
     }
     return json as T;
   }
@@ -241,4 +241,4 @@ export class Smoney {
   };
 }
 
-export default Smoney;
+export default Okxmoney;

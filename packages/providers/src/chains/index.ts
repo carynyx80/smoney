@@ -1,4 +1,4 @@
-import { CHAINS, type NetworkId } from '@smoney/shared';
+import { CHAINS, type NetworkId } from '@okxmoney/shared';
 import type { ChainWatcher } from '../types';
 import type { EnvBag } from '../util';
 import { EvmChainWatcher } from './evm';

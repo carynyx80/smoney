@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { PLATFORM_LABEL, normalisePhone, type Platform } from '@smoney/shared';
+import { PLATFORM_LABEL, normalisePhone, type Platform } from '@okxmoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
 import { Avatar, ErrorState, InlineError, Notice, Skeleton } from '@/components/app/primitives';

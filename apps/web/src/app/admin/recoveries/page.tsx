@@ -1,5 +1,5 @@
 'use client';
-import { getChain } from '@smoney/shared';
+import { getChain } from '@okxmoney/shared';
 import { ActionButton, AdminTable, Mono } from '@/components/app/admin';
 import { StatusChip } from '@/components/app/primitives';
 import { dateTime, shortAddr, usd } from '@/lib/format';

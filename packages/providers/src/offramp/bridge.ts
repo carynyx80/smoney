@@ -1,4 +1,4 @@
-import { quoteCashOut } from '@smoney/shared';
+import { quoteCashOut } from '@okxmoney/shared';
 import type { Bank, Beneficiary, Country, OffRampProvider, OffRampQuote, PayoutEvent, RequiredField } from '../types';
 import { envStr, headerValue, httpJson, makeId, requireEnv, verifyTimestampedHmac, type EnvBag } from '../util';
 import { MOCK_COUNTRIES, MOCK_FX, countryInfo, toCountry } from './data';
@@ -65,7 +65,7 @@ export class BridgeOffRamp implements OffRampProvider {
     const { BRIDGE_CUSTOMER_ID, COMPANY_WALLET_BASE } = requireEnv(this.env, 'Bridge', ['BRIDGE_CUSTOMER_ID', 'COMPANY_WALLET_BASE']);
     const r = RAIL[b.country.toUpperCase()];
     if (!r) throw new Error(`Bridge does not pay out to ${b.country}`);
-    const idem = makeId('smoney_br');
+    const idem = makeId('okxmoney_br');
     const account = r.rail === 'ach'
       ? { account_type: 'us', account: { routing_number: b.fields.routingNumber, account_number: b.fields.accountNumber, checking_or_savings: 'checking' } }
       : r.rail === 'sepa' ? { account_type: 'iban', iban: { account_number: b.fields.iban, country: b.country } }

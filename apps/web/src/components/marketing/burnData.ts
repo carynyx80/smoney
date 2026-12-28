@@ -124,4 +124,4 @@ export function useBurnOverview(pollMs = 0) {
   return data;
 }
 
-export const TOKEN_ADDRESS = process.env.NEXT_PUBLIC_SMONEY_TOKEN_ADDRESS ?? '';
+export const TOKEN_ADDRESS = process.env.NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS ?? '';

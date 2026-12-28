@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CARD_REVEAL_SECONDS, COMPLIANCE_NOTE } from '@smoney/shared';
+import { CARD_REVEAL_SECONDS, COMPLIANCE_NOTE } from '@okxmoney/shared';
 import { VirtualCard } from '@/components/ui/VirtualCard';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';

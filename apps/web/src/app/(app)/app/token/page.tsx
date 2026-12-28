@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { TOKEN_LAUNCH, TICKER, TIERS, formatUsd, getChain, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
+import { TOKEN_LAUNCH, TICKER, TIERS, formatUsd, getChain, getTier, tierForStake, type TierId, FEE_SPLIT_BPS } from '@okxmoney/shared';
 import { useShell } from '@/components/app/AppShell';
 import { Card, CopyRow, ErrorState, InlineError, KV, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, Tabs, useToast, cx } from '@/components/app/primitives';
 import { IconExternal, IconFlame } from '@/components/app/icons';

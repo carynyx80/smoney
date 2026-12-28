@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFee, quoteSend, toMicro } from '@smoney/shared';
+import { computeFee, quoteSend, toMicro } from '@okxmoney/shared';
 import { decideClaim, dueReminders, identityMatchesEscrow } from './escrow';
 import { decideOtp, generateOtpCode, hashOtp } from './otp';
 import { limitViolation } from './payments';

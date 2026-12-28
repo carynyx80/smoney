@@ -1,7 +1,7 @@
 /** /health, /ready, /openapi.json and the realtime WebSocket. */
 import type { FastifyInstance } from 'fastify';
-import { prisma } from '@smoney/db';
-import { fromMicro } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { fromMicro } from '@okxmoney/shared';
 import { env } from '../env';
 import { userFromAccessToken } from '../lib/auth';
 import { registerSocket } from '../lib/events';
@@ -13,7 +13,7 @@ import { providers } from '../lib/providers';
 import { withdrawalConfig } from '../services/rails/withdrawals';
 
 export async function systemRoutes(app: FastifyInstance) {
-  app.get('/health', { config: { rateLimit: false } }, async () => ({ ok: true, service: 'smoney-api', paperMode: env.PAPER_MODE, mode: env.PAPER_MODE ? 'paper' : 'mainnet', time: new Date().toISOString() }));
+  app.get('/health', { config: { rateLimit: false } }, async () => ({ ok: true, service: 'okxmoney-api', paperMode: env.PAPER_MODE, mode: env.PAPER_MODE ? 'paper' : 'mainnet', time: new Date().toISOString() }));
 
   /** Public: what is switched on, so the web app only shows what works. No secrets. */
   app.get('/v1/config', async () => {

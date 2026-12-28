@@ -1,7 +1,7 @@
 /** Payment links, tip pages, checkouts ("Pay with username") and approvals. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { AmountString, CreateCheckoutRequest, CreatePaymentLinkRequest } from '@smoney/shared';
+import { AmountString, CreateCheckoutRequest, CreatePaymentLinkRequest } from '@okxmoney/shared';
 import { requireApiKey, requireUser } from '../../lib/auth';
 import { RATE_LIMITS } from '../../lib/http';
 import { getIdempotencyKey, withIdempotency } from '../../lib/idempotency';

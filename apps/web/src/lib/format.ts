@@ -1,4 +1,4 @@
-import { compactNumber, formatUsd, toMicro } from '@smoney/shared';
+import { compactNumber, formatUsd, toMicro } from '@okxmoney/shared';
 
 /** Parse any API amount ("1,234.50", "−4.80", "+250.00", 12.5, 25000000n micro) into micro-USDC bigint. */
 export function parseAmount(v: string | number | bigint | null | undefined, isMicro = false): bigint {

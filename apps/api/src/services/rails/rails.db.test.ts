@@ -2,19 +2,19 @@
  * DB-backed rails flows (paper mode). Skipped unless DATABASE_URL points at a migrated database.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { toMicro } from '@smoney/shared';
+import { toMicro } from '@okxmoney/shared';
 
 const RUN = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!RUN)('rails flows (db)', () => {
-  let prisma: typeof import('@smoney/db').prisma;
+  let prisma: typeof import('@okxmoney/db').prisma;
   let userId: string;
   let otherId: string;
   const tag = `t${Date.now().toString(36)}`;
 
   beforeAll(async () => {
     process.env.PAPER_MODE = 'true';
-    ({ prisma } = await import('@smoney/db'));
+    ({ prisma } = await import('@okxmoney/db'));
     const u = await prisma.user.create({ data: { primaryHandle: `${tag}a`, displayName: 'Rails Test', country: 'NG' } });
     const o = await prisma.user.create({ data: { primaryHandle: `${tag}b`, displayName: 'Merchant Test' } });
     userId = u.id;

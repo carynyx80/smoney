@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { EnterAppButton } from '@/components/intro/EnterAppButton';
 import { VirtualCard } from '@/components/ui/VirtualCard';
-import { TOKEN_LAUNCH } from '@smoney/shared';
+import { TOKEN_LAUNCH } from '@okxmoney/shared';
 import { HeroDemo } from './HeroDemo';
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
@@ -31,7 +31,7 @@ export function Hero() {
             <motion.div {...rise(0)}>
               <Link href="/token" className="chip transition-colors hover:border-[var(--line-strong)] hover:text-white">
                 <span className="status-dot" aria-hidden="true" />
-                $SMY is coming to {TOKEN_LAUNCH.chain}
+                $OMY is coming to {TOKEN_LAUNCH.chain}
                 <span aria-hidden="true">→</span>
               </Link>
             </motion.div>

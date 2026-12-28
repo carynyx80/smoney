@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { toMicro } from '@smoney/shared';
+import { toMicro } from '@okxmoney/shared';
 import { AmountInput } from '@/components/app/AmountInput';
 import { RecipientLookup, recipientBody, recipientKey, recipientLabel, type SelectedRecipient } from '@/components/app/RecipientLookup';
 import { ShareSheet } from '@/components/app/ShareSheet';

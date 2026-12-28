@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isValidHandleFor, normaliseHandle, parseLookupQuery, type Platform, type ProfileMatch } from '@smoney/shared';
-import type { ProfileResolver, PublicProfile } from '@smoney/providers';
+import { isValidHandleFor, normaliseHandle, parseLookupQuery, type Platform, type ProfileMatch } from '@okxmoney/shared';
+import type { ProfileResolver, PublicProfile } from '@okxmoney/providers';
 import { MemoryRedis } from '../lib/redis';
-import { dedupeMatches, lookup, rankMatches, runResolvers, type LookupDeps, type SmoneyIdentityRow } from './lookup';
+import { dedupeMatches, lookup, rankMatches, runResolvers, type LookupDeps, type OkxmoneyIdentityRow } from './lookup';
 
 describe('lookup query parsing', () => {
   it.each([
@@ -24,14 +24,14 @@ describe('lookup query parsing', () => {
     expect(parseLookupQuery('api.whatsapp.com/send?phone=447700900123')).toEqual({ kind: 'phone', phone: '+447700900123' });
   });
 
-  it.each(['okxmoney.ink', 'www.okxmoney.ink', 'smoney.work', 'www.smoney.work', 'smoney.app'])('pay links on %s resolve, including links shared before the rename', (host) => {
-    for (const q of [`${host}/@JordanLee`, `https://${host}/@JordanLee`]) expect(parseLookupQuery(q)).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+  it.each(['okxmoney.ink', 'www.okxmoney.ink'])('pay links on %s resolve', (host) => {
+    for (const q of [`${host}/@JordanLee`, `https://${host}/@JordanLee`]) expect(parseLookupQuery(q)).toEqual({ kind: 'okxmoney', handle: 'jordanlee' });
     expect(parseLookupQuery(`https://${host}.example.com/@JordanLee`).kind).toBe('invalid');
   });
 
-  it('smoney links resolve directly; bare handles are normalised; junk is rejected', () => {
-    expect(parseLookupQuery('okxmoney.ink/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
-    expect(parseLookupQuery('https://www.okxmoney.ink/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+  it('okxmoney links resolve directly; bare handles are normalised; junk is rejected', () => {
+    expect(parseLookupQuery('okxmoney.ink/@JordanLee')).toEqual({ kind: 'okxmoney', handle: 'jordanlee' });
+    expect(parseLookupQuery('https://www.okxmoney.ink/@JordanLee')).toEqual({ kind: 'okxmoney', handle: 'jordanlee' });
     expect(parseLookupQuery('  @JordanLee ')).toEqual({ kind: 'handle', handle: 'jordanlee' });
     expect(normaliseHandle('@@Maria')).toBe('maria');
     expect(parseLookupQuery('').kind).toBe('invalid');
@@ -51,8 +51,8 @@ const profile = (platform: Platform, handle: string, followers: number, verified
 function deps(over: Partial<LookupDeps> = {}): LookupDeps {
   return {
     resolvers: [],
-    findSmoneyIdentities: async () => [],
-    findSmoneyUserByHandle: async () => null,
+    findOkxmoneyIdentities: async () => [],
+    findOkxmoneyUserByHandle: async () => null,
     cache: new MemoryRedis(),
     providerTimeoutMs: 100,
     globalTimeoutMs: 200,
@@ -61,12 +61,12 @@ function deps(over: Partial<LookupDeps> = {}): LookupDeps {
   };
 }
 
-const jordan: SmoneyIdentityRow = { userId: 'user_jordan', platform: 'x', platformUserId: 'x_jordanlee', handle: 'jordanlee', displayName: 'Jordan Lee', avatarUrl: null, followerCount: null, verified: false };
+const jordan: OkxmoneyIdentityRow = { userId: 'user_jordan', platform: 'x', platformUserId: 'x_jordanlee', handle: 'jordanlee', displayName: 'Jordan Lee', avatarUrl: null, followerCount: null, verified: false };
 
 describe('lookup engine', () => {
   it('Okxmoney users first, then verified, then followers; dedupes the Okxmoney identity with its public profile', async () => {
     const d = deps({
-      findSmoneyIdentities: async () => [jordan],
+      findOkxmoneyIdentities: async () => [jordan],
       resolvers: [
         resolver('x', async (h) => profile('x', h, 12400)),
         resolver('tiktok', async (h) => profile('tiktok', h, 3100)),
@@ -75,10 +75,10 @@ describe('lookup engine', () => {
     });
     const r = await lookup('jordanlee', { deps: d });
     expect(r.kind).toBe('handle');
-    expect(r.matches.map((m) => `${m.platform}:${m.onSmoney}`)).toEqual(['x:true', 'instagram:false', 'tiktok:false']);
+    expect(r.matches.map((m) => `${m.platform}:${m.onOkxmoney}`)).toEqual(['x:true', 'instagram:false', 'tiktok:false']);
     expect(r.matches).toHaveLength(3);
     // merged: Okxmoney row kept, public followers/avatar filled in
-    expect(r.matches[0]).toMatchObject({ smoneyUserId: 'user_jordan', followerCount: 12400, verified: true });
+    expect(r.matches[0]).toMatchObject({ okxmoneyUserId: 'user_jordan', followerCount: 12400, verified: true });
     expect(r.matches[0]!.avatarUrl).toContain('dicebear');
     expect(r.failedProviders).toEqual([]);
   });
@@ -151,15 +151,15 @@ describe('lookup engine', () => {
     await expect(lookup('user31', { userId: 'u2', deps: d })).resolves.toBeTruthy();
   });
 
-  it('phone → kind phone with no profiles; smoney link → direct; invalid → empty', async () => {
+  it('phone → kind phone with no profiles; okxmoney link → direct; invalid → empty', async () => {
     const x = resolver('x', async (h) => profile('x', h, 1));
     const phone = await lookup('wa.me/2348012345678', { deps: deps({ resolvers: [x] }) });
     expect(phone).toMatchObject({ kind: 'phone', phone: '+2348012345678', matches: [] });
     expect(x.resolve).not.toHaveBeenCalled();
-    const sm = await lookup('okxmoney.ink/@jordanlee', { deps: deps({ resolvers: [x], findSmoneyUserByHandle: async () => ({ ...jordan, platform: 'smoney', platformUserId: 'user_jordan', verified: true }) }) });
-    expect(sm.kind).toBe('smoney');
+    const sm = await lookup('okxmoney.ink/@jordanlee', { deps: deps({ resolvers: [x], findOkxmoneyUserByHandle: async () => ({ ...jordan, platform: 'okxmoney', platformUserId: 'user_jordan', verified: true }) }) });
+    expect(sm.kind).toBe('okxmoney');
     expect(sm.matches).toHaveLength(1);
-    expect(sm.matches[0]!.onSmoney).toBe(true);
+    expect(sm.matches[0]!.onOkxmoney).toBe(true);
     expect((await lookup('!!!', { deps: deps() })).kind).toBe('invalid');
   });
 
@@ -172,11 +172,11 @@ describe('lookup engine', () => {
   });
 
   it('dedupe/rank helpers', () => {
-    const m = (p: Partial<ProfileMatch>): ProfileMatch => ({ id: 'i', platform: 'x', platformUserId: null, handle: 'h', displayName: 'd', avatarUrl: null, followerCount: null, verified: false, onSmoney: false, smoneyUserId: null, ...p });
-    const merged = dedupeMatches([m({ platform: 'x', handle: 'john', onSmoney: true, smoneyUserId: 'u' })], [m({ platform: 'x', handle: 'john', followerCount: 9 }), m({ platform: 'tiktok', handle: 'john' })]);
+    const m = (p: Partial<ProfileMatch>): ProfileMatch => ({ id: 'i', platform: 'x', platformUserId: null, handle: 'h', displayName: 'd', avatarUrl: null, followerCount: null, verified: false, onOkxmoney: false, okxmoneyUserId: null, ...p });
+    const merged = dedupeMatches([m({ platform: 'x', handle: 'john', onOkxmoney: true, okxmoneyUserId: 'u' })], [m({ platform: 'x', handle: 'john', followerCount: 9 }), m({ platform: 'tiktok', handle: 'john' })]);
     expect(merged).toHaveLength(2); // same handle on different platforms = different people
-    expect(merged[0]).toMatchObject({ onSmoney: true, followerCount: 9 });
-    const ranked = rankMatches([m({ handle: 'a', followerCount: 5 }), m({ handle: 'b', verified: true, followerCount: 1 }), m({ handle: 'c', onSmoney: true }), m({ handle: 'd', followerCount: 50 })]);
+    expect(merged[0]).toMatchObject({ onOkxmoney: true, followerCount: 9 });
+    const ranked = rankMatches([m({ handle: 'a', followerCount: 5 }), m({ handle: 'b', verified: true, followerCount: 1 }), m({ handle: 'c', onOkxmoney: true }), m({ handle: 'd', followerCount: 50 })]);
     expect(ranked.map((r) => r.handle)).toEqual(['c', 'b', 'd', 'a']);
   });
 });
@@ -193,8 +193,8 @@ describe('unconfirmed platforms', () => {
 
   it('does not add an unconfirmed card when someone on Okxmoney already has that handle there', async () => {
     const disabled = { ...resolver('x', async () => null), canConfirm: false } as unknown as ProfileResolver;
-    const res = await lookup('jordanlee', { deps: deps({ resolvers: [disabled], findSmoneyIdentities: async () => [jordan] }) });
+    const res = await lookup('jordanlee', { deps: deps({ resolvers: [disabled], findOkxmoneyIdentities: async () => [jordan] }) });
     expect(res.matches).toHaveLength(1);
-    expect(res.matches[0]!.onSmoney).toBe(true);
+    expect(res.matches[0]!.onOkxmoney).toBe(true);
   });
 });

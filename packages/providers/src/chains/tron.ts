@@ -1,4 +1,4 @@
-import type { TokenId } from '@smoney/shared';
+import type { TokenId } from '@okxmoney/shared';
 import type { ChainWatcher, ObservedDeposit } from '../types';
 import { envStr, httpJson, requireEnv, type EnvBag } from '../util';
 

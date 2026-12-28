@@ -4,11 +4,11 @@ import { Nav } from '@/components/marketing/Nav';
 import { Footer } from '@/components/marketing/Footer';
 import { LogoMark } from '@/components/ui/Logo';
 import { LaunchCountdown } from '@/components/marketing/LaunchCountdown';
-import { TOKEN_LAUNCH } from '@smoney/shared';
+import { TOKEN_LAUNCH } from '@okxmoney/shared';
 
 export const metadata: Metadata = {
-  title: `$SMY launches on ${TOKEN_LAUNCH.chain} · Okxmoney`,
-  description: `The $SMY token launches on ${TOKEN_LAUNCH.chain} on ${TOKEN_LAUNCH.label}. 10% of every fee buys back and burns $SMY.`,
+  title: `$OMY launches on ${TOKEN_LAUNCH.chain} · Okxmoney`,
+  description: `The $OMY token launches on ${TOKEN_LAUNCH.chain} on ${TOKEN_LAUNCH.label}. 10% of every fee buys back and burns $OMY.`,
 };
 
 const POINTS = [
@@ -30,11 +30,11 @@ export default function TokenComingSoonPage() {
               <p className="mt-8 flex justify-center">
                 <span className="chip"><span className="status-dot" aria-hidden="true" />Token launch</span>
               </p>
-              <h1 id="token-soon-h" className="mk-h2 mt-5">$SMY is coming to {TOKEN_LAUNCH.chain}</h1>
+              <h1 id="token-soon-h" className="mk-h2 mt-5">$OMY is coming to {TOKEN_LAUNCH.chain}</h1>
               <p className="mono mt-4 text-[15px] text-[var(--accent-a)]">{TOKEN_LAUNCH.short}</p>
               <LaunchCountdown size="lg" className="mt-8" />
               <p className="mk-lead mx-auto mt-5 max-w-[560px]">
-                The $SMY token launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every Okxmoney fee buys back and burns $SMY, and the other 90% funds airdrops, marketing and running Okxmoney. You will never need the token to send or receive money.
+                The $OMY token launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every Okxmoney fee buys back and burns $OMY, and the other 90% funds airdrops, marketing and running Okxmoney. You will never need the token to send or receive money.
               </p>
               <dl className="mx-auto mt-10 grid max-w-[620px] gap-3 text-left sm:grid-cols-2">
                 {POINTS.map((p) => (
@@ -45,7 +45,7 @@ export default function TokenComingSoonPage() {
                 ))}
               </dl>
               <p className="mt-6 text-[13px] text-[var(--muted-2)]">
-                There is no official contract address yet. It will be posted here and on x.com/smoneywork at launch. Ignore anyone selling $SMY before then.
+                There is no official contract address yet. It will be posted here and on x.com/smoneywork at launch. Ignore anyone selling $OMY before then.
               </p>
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link href="/signin" className="btn btn-primary btn-lg">Start using Okxmoney</Link>

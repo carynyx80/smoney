@@ -32,7 +32,7 @@ enum Platform {
   youtube
   github
   whatsapp
-  smoney
+  okxmoney
 }
 enum LedgerAccountType {
   USER
@@ -522,7 +522,7 @@ model OnRampOrder {
   youPayFiat      Float
   fiatCurrency    String
   providerFee     BigInt
-  smoneySpread    BigInt
+  okxmoneySpread    BigInt
   status          OnRampStatus @default(QUOTED)
   providerEventId String?      @unique
   ledgerTxId      String?

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { BETA_TOPUP_MAX_USD, CHAINS, getChain, HOME_CHAIN, quoteOnRamp, toMicro, type NetworkId } from '@smoney/shared';
+import { BETA_TOPUP_MAX_USD, CHAINS, getChain, HOME_CHAIN, quoteOnRamp, toMicro, type NetworkId } from '@okxmoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';
@@ -64,12 +64,12 @@ function FromFiat() {
     return () => { live = false; };
   }, [dAmt, method, country]);
 
-  // API quote: { quoteId, provider, youPay (fiat, 2dp), youPayCurrency, youGet, providerFee, smoneySpread, totalFees, expiresAt }
+  // API quote: { quoteId, provider, youPay (fiat, 2dp), youPayCurrency, youGet, providerFee, okxmoneySpread, totalFees, expiresAt }
   const payCcy: string = quote?.youPayCurrency ?? 'USD';
   const youPay = quote?.youPay ?? (local ? (Number(local.youPay) / 1e6).toFixed(2) : null);
   const youGet = quote?.youGet ?? amt;
   const providerFee = quote?.providerFee ?? (local ? (Number(local.providerFee) / 1e6).toFixed(2) : null);
-  const spread = quote?.smoneySpread ?? (local ? (Number(local.smoneySpread) / 1e6).toFixed(2) : null);
+  const spread = quote?.okxmoneySpread ?? (local ? (Number(local.okxmoneySpread) / 1e6).toFixed(2) : null);
   const payText = (v: string) => (payCcy === 'USD' ? usd(v) : `${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${payCcy}`);
 
   const confirm = async () => {

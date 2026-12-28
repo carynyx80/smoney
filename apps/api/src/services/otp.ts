@@ -3,8 +3,8 @@
  * Codes are HMAC-hashed at rest and compared in constant time. Phones are only stored hashed.
  */
 import { randomInt } from 'node:crypto';
-import { prisma } from '@smoney/db';
-import { normalisePhone, OTP } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { normalisePhone, OTP } from '@okxmoney/shared';
 import { env } from '../env';
 import { AppError } from '../lib/errors';
 import { hashPhone, hmacSha256, safeEqual } from '../lib/crypto';

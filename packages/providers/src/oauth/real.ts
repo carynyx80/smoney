@@ -191,7 +191,7 @@ export class GitHubOAuth extends RealOAuth {
     });
     if (!tok.access_token) throw new Error(`GitHub OAuth error: ${tok.error ?? 'no token'}`);
     const u = await httpJson<{ id: number; login: string; name: string | null; avatar_url: string; followers: number }>('GitHub', 'https://api.github.com/user', {
-      headers: { authorization: `Bearer ${tok.access_token}`, 'user-agent': 'smoney-oauth' },
+      headers: { authorization: `Bearer ${tok.access_token}`, 'user-agent': 'okxmoney-oauth' },
     });
     return { platform: 'github', platformUserId: String(u.id), handle: u.login.toLowerCase(), displayName: u.name ?? u.login, avatarUrl: u.avatar_url, followerCount: u.followers, verified: false };
   }

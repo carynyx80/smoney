@@ -1,4 +1,4 @@
-import { quoteOnRamp, toMicro } from '@smoney/shared';
+import { quoteOnRamp, toMicro } from '@okxmoney/shared';
 import type { OnRampEvent, OnRampMethod, OnRampProvider, OnRampQuote, OnRampSession } from '../types';
 import { envStr, headerValue, httpJson, makeId, requireEnv, verifyTimestampedHmac, type EnvBag } from '../util';
 import { QUOTE_TTL_MS, fiatFor } from './mock';
@@ -28,7 +28,7 @@ export class StripeOnRamp implements OnRampProvider {
     requireEnv(this.env, 'Stripe Onramp', ['STRIPE_SECRET_KEY']);
     // Stripe exposes GET /v1/crypto/onramp/quotes for indicative quotes; we apply its published card fee here.
     const q = quoteOnRamp(amountUsdc, method === 'bank_transfer' ? 150 : 250, method === 'bank_transfer' ? 0n : toMicro('0.30'));
-    return { id: makeId('stripe_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(q.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee: q.providerFee, smoneySpread: q.smoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
+    return { id: makeId('stripe_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(q.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee: q.providerFee, okxmoneySpread: q.okxmoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
   }
 
   async createSession(userId: string, quote: OnRampQuote): Promise<OnRampSession> {
@@ -41,7 +41,7 @@ export class StripeOnRamp implements OnRampProvider {
         'transaction_details[destination_network]': 'base',
         'transaction_details[destination_amount]': (Number(quote.amountUsdc) / 1e6).toFixed(2),
         'transaction_details[lock_wallet_address]': 'true',
-        'metadata[smoney_user]': userId,
+        'metadata[okxmoney_user]': userId,
         'metadata[quote_id]': quote.id,
       },
     });

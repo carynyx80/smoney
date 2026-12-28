@@ -1,4 +1,4 @@
-import { HANDLE_RULES, RESOLVER_PLATFORMS, normaliseHandle, type Platform } from '@smoney/shared';
+import { HANDLE_RULES, RESOLVER_PLATFORMS, normaliseHandle, type Platform } from '@okxmoney/shared';
 import type { ProfileResolver, PublicProfile } from '../types';
 import { hashInt, sha256Hex, sleep } from '../util';
 

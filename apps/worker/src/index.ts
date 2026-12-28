@@ -22,16 +22,16 @@ const loadServices = (() => {
 
 async function importAll() {
   const [escrow, webhooks, ledger, deposits, offramp, token, commerce, admin, audit, withdrawals] = await Promise.all([
-    import('@smoney/api/services/escrow.ts'),
-    import('@smoney/api/services/webhooks.ts'),
-    import('@smoney/api/services/ledger.ts'),
-    import('@smoney/api/services/rails/deposits.ts'),
-    import('@smoney/api/services/rails/offramp.ts'),
-    import('@smoney/api/services/rails/token.ts'),
-    import('@smoney/api/services/rails/commerce.ts'),
-    import('@smoney/api/services/rails/admin.ts'),
-    import('@smoney/api/lib/audit.ts'),
-    import('@smoney/api/services/rails/withdrawals.ts'),
+    import('@okxmoney/api/services/escrow.ts'),
+    import('@okxmoney/api/services/webhooks.ts'),
+    import('@okxmoney/api/services/ledger.ts'),
+    import('@okxmoney/api/services/rails/deposits.ts'),
+    import('@okxmoney/api/services/rails/offramp.ts'),
+    import('@okxmoney/api/services/rails/token.ts'),
+    import('@okxmoney/api/services/rails/commerce.ts'),
+    import('@okxmoney/api/services/rails/admin.ts'),
+    import('@okxmoney/api/lib/audit.ts'),
+    import('@okxmoney/api/services/rails/withdrawals.ts'),
   ]);
   return {
     refundExpiredEscrows: (now?: Date) => escrow.refundExpiredEscrows(now),
@@ -132,7 +132,7 @@ function startHealth(): Server {
   const server = createServer((req, res) => {
     if (req.url === '/health' || req.url === '/ready' || req.url === '/') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ ok: true, service: 'smoney-worker', mode, uptimeSec: Math.round(process.uptime()), jobs: Object.fromEntries(stats) }));
+      res.end(JSON.stringify({ ok: true, service: 'okxmoney-worker', mode, uptimeSec: Math.round(process.uptime()), jobs: Object.fromEntries(stats) }));
       return;
     }
     res.writeHead(404, { 'content-type': 'application/json' });
@@ -155,14 +155,14 @@ async function shutdown(signal: string, server: Server) {
     try { await c(); } catch (err) { log.warn({ err }, 'close failed'); }
   }
   await new Promise<void>((r) => server.close(() => r()));
-  try { const { prisma } = await import('@smoney/db'); await prisma.$disconnect(); } catch { /* ignore */ }
+  try { const { prisma } = await import('@okxmoney/db'); await prisma.$disconnect(); } catch { /* ignore */ }
   log.info('worker stopped');
   process.exit(0);
 }
 
 /** Wait until the API's mode guard has confirmed (or wiped) the database for this mode. Never run jobs on the wrong data. */
 async function waitForDbMode(): Promise<void> {
-  const { prisma, readDbMode, wantedMode } = await import('@smoney/db');
+  const { prisma, readDbMode, wantedMode } = await import('@okxmoney/db');
   const want = wantedMode();
   for (;;) {
     try {
@@ -184,7 +184,7 @@ async function main() {
   process.on('unhandledRejection', (err) => log.error({ err }, 'unhandled rejection'));
   if (redisUrl) await startBullmq(redisUrl);
   else startIntervals();
-  log.info({ mode, paperMode: process.env.PAPER_MODE ?? 'true' }, 'smoney worker started');
+  log.info({ mode, paperMode: process.env.PAPER_MODE ?? 'true' }, 'okxmoney worker started');
 }
 
 main().catch((err) => {

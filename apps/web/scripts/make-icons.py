@@ -1,4 +1,4 @@
-"""Draws the Okxmoney two-arc S mark into the PNG/ICO icons in apps/web/public.
+"""Draws the Okxmoney two-arc O mark into the PNG/ICO icons in apps/web/public.
 
 Same shapes as MARK in src/components/ui/Logo.tsx (100x100 grid). Run: python3 apps/web/scripts/make-icons.py
 Needs Pillow only.
@@ -8,16 +8,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 INK, IVORY, SAGE = (11, 10, 9, 255), (243, 238, 229, 255), (141, 181, 150, 255)
-STROKE, R = 13, 18
+STROKE, R = 13, 26
 # (centre, start angle, end angle) in degrees, screen coordinates (y down). Matches MARK in Logo.tsx.
-TOP = ((50, 32), 0, -270)      # right, over the top and left, to the bottom
-BOTTOM = ((50, 68), -90, 180)  # top, round the right and bottom, to the left
+TOP = ((50, 50), -5, -145)     # right, over the top, to the upper left
+BOTTOM = ((50, 50), 175, 35)   # left, under the bottom, to the lower right
 OUT = Path(__file__).resolve().parent.parent / 'public'
 SS = 8  # supersampling
 
 
 def mark(img, box, top=IVORY, bottom=SAGE):
-    """Draw the two-arc S scaled into box=(x, y, size) on a supersampled image."""
+    """Draw the two-arc O scaled into box=(x, y, size) on a supersampled image."""
     d = ImageDraw.Draw(img)
     x0, y0, size = box
     k = size / 100

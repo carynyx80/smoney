@@ -3,8 +3,8 @@
  * Claim and refund both lock the escrow row (SELECT ... FOR UPDATE) and re-check status inside the
  * transaction, so a payment can never be both claimed and refunded, and a refund happens exactly once.
  */
-import { prisma, type Escrow, type LedgerMode } from '@smoney/db';
-import { fromMicro, LIMITS, splitFee } from '@smoney/shared';
+import { prisma, type Escrow, type LedgerMode } from '@okxmoney/db';
+import { fromMicro, LIMITS, splitFee } from '@okxmoney/shared';
 import { audit } from '../lib/audit';
 import { AppError, notFound } from '../lib/errors';
 import { emitWebhookEvent, notify, pushBalance } from '../lib/events';

@@ -1,4 +1,4 @@
-import { quoteCashOut } from '@smoney/shared';
+import { quoteCashOut } from '@okxmoney/shared';
 import type { Bank, Beneficiary, Country, OffRampProvider, OffRampQuote, PayoutEvent, RequiredField } from '../types';
 import { makeId } from '../util';
 import { MOCK_COUNTRIES, MOCK_FX, countryInfo, toCountry } from './data';

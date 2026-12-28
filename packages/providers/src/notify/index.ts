@@ -1,5 +1,5 @@
 import { DisabledOtpSender } from '../disabled';
-import type { Platform } from '@smoney/shared';
+import type { Platform } from '@okxmoney/shared';
 import type { EmailSender, OtpSender, PushSender, SocialNotifier } from '../types';
 import { httpJson, maskPhone, requireEnv, sha256Hex, type EnvBag } from '../util';
 

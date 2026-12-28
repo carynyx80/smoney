@@ -1,4 +1,4 @@
-import { normaliseHandle, type Platform } from '@smoney/shared';
+import { normaliseHandle, type Platform } from '@okxmoney/shared';
 import type { OAuthProfile, OAuthProvider } from '../types';
 import { mockAvatarUrl, mockPlatformUserId, mockProfile, type ResolverPlatform } from '../resolvers/mock';
 

@@ -9,7 +9,7 @@ icons = importlib.util.module_from_spec(spec); spec.loader.exec_module(icons)
 
 INK, IVORY, MUTED, BRASS = (11, 10, 9), (243, 238, 229), (166, 159, 147), (200, 162, 107)
 SERIF = str(ROOT / 'fonts/InstrumentSerif-Regular.ttf')
-SANS = '/System/Library/Fonts/HelveticaNeue.ttc'
+SANS = next((p for p in ('/System/Library/Fonts/HelveticaNeue.ttc', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf') if Path(p).exists()), None)
 SS = 3
 
 
@@ -41,5 +41,5 @@ def header(w=1500, h=500):
 if __name__ == '__main__':
     profile()
     header()
-    icons.render(1024).save(ROOT / 'smoney-logo-1024.png')
+    icons.render(1024).save(ROOT / 'okxmoney-logo-1024.png')
     print('done')

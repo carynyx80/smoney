@@ -4,9 +4,9 @@
  * goes through collectFee. Failed payouts are refunded automatically.
  * Worker entry point: syncPayouts().
  */
-import { prisma, type OffRampPayout } from '@smoney/db';
-import type { Beneficiary as ProviderBeneficiary, Country, OffRampQuote, RequiredField } from '@smoney/providers';
-import { FEE_CONFIG, formatUsd, quoteCashOut, type TierId } from '@smoney/shared';
+import { prisma, type OffRampPayout } from '@okxmoney/db';
+import type { Beneficiary as ProviderBeneficiary, Country, OffRampQuote, RequiredField } from '@okxmoney/providers';
+import { FEE_CONFIG, formatUsd, quoteCashOut, type TierId } from '@okxmoney/shared';
 import { z } from 'zod';
 import { AppError } from '../../lib/errors';
 import { decrypt, encrypt } from '../../lib/crypto';

@@ -1,8 +1,8 @@
 /**
- * @smoney/providers: every external dependency behind an interface, with a deterministic mock
+ * @okxmoney/providers: every external dependency behind an interface, with a deterministic mock
  * (forced when PAPER_MODE=true) and real/sandbox adapters selected by env.
  */
-import { CHAINS, getChain, type NetworkId, type TokenId } from '@smoney/shared';
+import { CHAINS, getChain, type NetworkId, type TokenId } from '@okxmoney/shared';
 import { HealthTracker, instrument } from './health';
 import type {
   BuybackProvider, CardIssuer, ChainWatcher, DepositAddressProvider, EmailSender, GasStation, KycProvider, OAuthProvider,
@@ -161,7 +161,7 @@ export function computeFeatures(env: EnvBag, paper: boolean): Features {
     card: String(env.CARD_ISSUER ?? '').toLowerCase() === 'stablecard' && has('CARD_ISSUER_API_KEY'),
     kyc: (kycProvider === 'sumsub' && has('SUMSUB_APP_TOKEN')) || (kycProvider === 'persona' && has('PERSONA_API_KEY')),
     phone: String(env.OTP_PROVIDER ?? '').toLowerCase() === 'twilio' && has('TWILIO_ACCOUNT_SID'),
-    buyback: String(env.BUYBACK_ENABLED ?? '').toLowerCase() === 'true' && has('SMONEY_TOKEN_ADDRESS') && has('RPC_XLAYER') && has('XLAYER_BUYBACK_PRIVATE_KEY'),
+    buyback: String(env.BUYBACK_ENABLED ?? '').toLowerCase() === 'true' && has('OKXMONEY_TOKEN_ADDRESS') && has('RPC_XLAYER') && has('XLAYER_BUYBACK_PRIVATE_KEY'),
     signIn: (OAUTH_PLATFORMS as readonly OAuthPlatform[]).filter((p) => OAUTH_KEYS[p].every(has)),
     demoLogin: false,
     betaLogin: false,
@@ -213,8 +213,8 @@ export function createProviders(env: ProvidersEnv): Providers {
   const oauth = createOAuth(env, paper);
   const instrumentedOAuth = Object.fromEntries(Object.entries(oauth).map(([k, p]) => [k, I(p)])) as Record<OAuthPlatform, OAuthProvider>;
 
-  const tokenAddress = envStr(env, 'SMONEY_TOKEN_ADDRESS') ?? null;
-  const tokenChain = envStr(env, 'SMONEY_TOKEN_CHAIN') ?? 'xlayer';
+  const tokenAddress = envStr(env, 'OKXMONEY_TOKEN_ADDRESS') ?? null;
+  const tokenChain = envStr(env, 'OKXMONEY_TOKEN_CHAIN') ?? 'xlayer';
   const token: TokenGateway = paper ? new MockTokenGateway(tokenChain, tokenAddress)
     : tokenChain === 'xlayer' && isEvmAddress(tokenAddress ?? '') && envStr(env, 'RPC_XLAYER') ? new XLayerTokenGateway(env)
     : tokenChain === 'solana' && isSolanaAddress(tokenAddress ?? '') && envStr(env, 'RPC_SOLANA') ? new SolanaTokenGateway(env)

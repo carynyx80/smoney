@@ -1,4 +1,4 @@
-import { CHAINS, usdtToUsdc } from '@smoney/shared';
+import { CHAINS, usdtToUsdc } from '@okxmoney/shared';
 import { describe, expect, it } from 'vitest';
 import { MockProfileResolver, mockPlatformUserId, mockProfile } from './resolvers/mock';
 import { MockOAuthProvider } from './oauth/mock';

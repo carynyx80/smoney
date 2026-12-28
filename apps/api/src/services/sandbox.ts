@@ -1,5 +1,5 @@
-import { prisma } from '@smoney/db';
-import { toMicro } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { toMicro } from '@okxmoney/shared';
 import { creditUserFrom } from './ledger';
 
 export const SANDBOX_STARTING_BALANCE = toMicro('10000');

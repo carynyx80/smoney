@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AFFILIATION_NOTE, COMPLIANCE_NOTE } from '@smoney/shared';
+import { AFFILIATION_NOTE, COMPLIANCE_NOTE } from '@okxmoney/shared';
 import { Logo } from '@/components/ui/Logo';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 
@@ -60,7 +60,7 @@ export function Footer() {
           <p className="max-w-[760px] text-[13px] leading-[1.6] text-[var(--muted)]">{AFFILIATION_NOTE}</p>
           <p className="mt-3 max-w-[760px] text-[13px] leading-[1.6] text-[var(--muted)]">{COMPLIANCE_NOTE}</p>
           <p className="mt-3 max-w-[760px] text-[12px] leading-[1.6] text-[var(--muted-2)]">
-            Balances are held as USDC, a digital dollar (1 USDC = 1 US dollar). $SMY is a community token with no promise of value; it is not needed to use Okxmoney. Not available in sanctioned countries.
+            Balances are held as USDC, a digital dollar (1 USDC = 1 US dollar). $OMY is a community token with no promise of value; it is not needed to use Okxmoney. Not available in sanctioned countries.
           </p>
           <p className="mono mt-6 text-[12px] text-[var(--muted-2)]">© {new Date().getFullYear()} Okxmoney. All rights reserved.</p>
         </div>

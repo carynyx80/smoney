@@ -11,8 +11,8 @@
  *  - cached running balances are updated inside the same DB transaction as the entries;
  *  - an idempotency key can only ever produce one transaction (advisory lock + unique index).
  */
-import { prisma, Prisma, type LedgerAccount, type LedgerAccountType, type LedgerMode, type LedgerTransaction } from '@smoney/db';
-import { splitFee } from '@smoney/shared';
+import { prisma, Prisma, type LedgerAccount, type LedgerAccountType, type LedgerMode, type LedgerTransaction } from '@okxmoney/db';
+import { splitFee } from '@okxmoney/shared';
 import { AppError, InsufficientFunds } from '../lib/errors';
 
 export type Tx = Prisma.TransactionClient;

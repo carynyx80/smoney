@@ -4,7 +4,7 @@ export type TierId = 'FREE' | 'BRONZE' | 'SILVER' | 'GOLD';
 export interface Tier {
   id: TierId;
   name: string;
-  /** whole $SMY tokens */
+  /** whole $OMY tokens */
   minStake: number;
   /** fee discount in bps of the fee (2500 = 25% off) */
   feeDiscountBps: number;

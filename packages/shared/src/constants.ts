@@ -1,7 +1,7 @@
 export const APP_NAME = 'Okxmoney';
-export const TICKER = '$SMY';
+export const TICKER = '$OMY';
 /**
- * $SMY launch on X Layer. `at: null` = no date announced yet: the site then says "date to be announced" and never "live".
+ * $OMY launch on X Layer. `at: null` = no date announced yet: the site then says "date to be announced" and never "live".
  * To announce one, set all three, e.g. at: '2027-02-01T14:00:00Z', label: '1 February 2027, 2:00 PM UTC', short: 'Feb 1 · 2:00 PM UTC'.
  */
 export const TOKEN_LAUNCH: { at: string | null; label: string; short: string; chain: string } = {

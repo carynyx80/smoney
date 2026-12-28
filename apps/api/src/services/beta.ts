@@ -8,10 +8,10 @@
  */
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { prisma } from '@smoney/db';
-import { AIRDROP, BETA_MAX_POINTS, BETA_REQUIRED_TASKS, BETA_TASKS, getChain, HOME_CHAIN, normalisePostUrl, normaliseHandle, POST_BONUS_POINTS, POST_SUBMISSIONS_PER_DAY, toMicro } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { AIRDROP, BETA_MAX_POINTS, BETA_REQUIRED_TASKS, BETA_TASKS, getChain, HOME_CHAIN, normalisePostUrl, normaliseHandle, POST_BONUS_POINTS, POST_SUBMISSIONS_PER_DAY, toMicro } from '@okxmoney/shared';
 import { isPrismaError } from '../lib/errors';
-import { isSolanaAddress } from '@smoney/providers';
+import { isSolanaAddress } from '@okxmoney/providers';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError } from '../lib/errors';
@@ -20,7 +20,7 @@ import { creditUserFrom } from './ledger';
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 const HANDLE_RE = /^[a-z0-9._]{3,24}$/;
-const RESERVED = new Set(['admin', 'okxmoney', 'okx', 'smoney', 'smy', 'support', 'help', 'team', 'official', 'root', 'staff', 'airdrop', 'security', 'mod', 'moderator']);
+const RESERVED = new Set(['admin', 'okxmoney', 'okx', 'omy', 'smoney', 'smy', 'support', 'help', 'team', 'official', 'root', 'staff', 'airdrop', 'security', 'mod', 'moderator']);
 export const BETA_STARTING_BALANCE = toMicro('500');
 
 function requireBeta() {
@@ -57,7 +57,7 @@ export async function betaJoin(rawHandle: string, passcode: string, opts: { ip?:
   if (taken) throw new AppError(409, 'handle_taken', 'That username is taken. Try another, or log in if it is yours.');
   const passHash = await hashPasscode(passcode);
   const user = await prisma.$transaction(async (tx) => {
-    const u = await createUserWithIdentity(tx, { platform: 'smoney', platformUserId: `beta-${handle}`, handle, displayName: handle, avatarUrl: avatarFor('smoney', handle), followerCount: null, verified: false });
+    const u = await createUserWithIdentity(tx, { platform: 'okxmoney', platformUserId: `beta-${handle}`, handle, displayName: handle, avatarUrl: avatarFor('okxmoney', handle), followerCount: null, verified: false });
     if (u.primaryHandle !== handle) throw new AppError(409, 'handle_taken', 'That username is taken. Try another.');
     await tx.user.update({ where: { id: u.id }, data: { betaPasscodeHash: passHash } });
     await creditUserFrom(tx, { userId: u.id, amount: BETA_STARTING_BALANCE, source: 'ONRAMP_CLEARING', type: 'DEMO_CREDIT', idempotencyKey: `beta-credit:${u.id}`, metadata: { reason: 'beta starting balance' } });

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { formatUsd, quoteSend, toMicro } from '@smoney/shared';
+import { formatUsd, quoteSend, toMicro } from '@okxmoney/shared';
 import { SlideToSend } from '@/components/ui/SlideToSend';
 import { api, ApiError } from '@/lib/api';
 import { mutate, useMe } from '@/lib/hooks';

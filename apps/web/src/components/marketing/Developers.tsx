@@ -15,11 +15,11 @@ const CURL = `curl https://www.okxmoney.ink/sm-api/v1/payments \\
     "note": "Thanks for the design"
   }'`;
 
-const SDK = `import { Smoney } from '@smoney/sdk';
+const SDK = `import { Okxmoney } from '@okxmoney/sdk';
 
-const smoney = new Smoney(process.env.SMONEY_API_KEY);
+const okxmoney = new Okxmoney(process.env.OKXMONEY_API_KEY);
 
-const payment = await smoney.payments.create({
+const payment = await okxmoney.payments.create({
   to: { platform: 'tiktok', handle: 'maria.lopez' },
   amount: '25.00',
   note: 'Thanks for the clip',

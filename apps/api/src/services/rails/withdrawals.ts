@@ -8,13 +8,13 @@
  * can never land, so only then is it re-signed.)
  * Worker entry point: processWithdrawals.
  */
-import { prisma } from '@smoney/db';
+import { prisma } from '@okxmoney/db';
 import { directAddress } from './deposits';
-import { CHAINS, formatUsd, getChain, toMicro, txUrl, type NetworkId, type TokenId } from '@smoney/shared';
+import { CHAINS, formatUsd, getChain, toMicro, txUrl, type NetworkId, type TokenId } from '@okxmoney/shared';
 import {
   broadcastRaw, erc20Balance, formatUnits, hotWallet, isEvmAddress, isSolanaAddress, publicClient, signErc20Transfer, solanaBroadcast, solanaDestinationProblem, solanaHotWallet,
   solanaLamports, solanaSignTransfer, solanaTokenBalance, solanaTxStatus, SOLANA_TOKEN_DECIMALS, sweepDestination, tokenContract, toRawUnits, txStatus, withSenderLock,
-} from '@smoney/providers';
+} from '@okxmoney/providers';
 import { randomBytes } from 'node:crypto';
 import { providerEnv as env, providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';

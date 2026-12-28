@@ -18,7 +18,7 @@ export default function TipPage() {
 
   const pay = (amount: string, note: string) => {
     if (d?.slug) return api(`/v1/links/${encodeURIComponent(d.slug)}/pay`, { method: 'POST', idempotent: true, body: { amount, note: note || undefined } });
-    return api('/v1/payments', { method: 'POST', idempotent: true, body: { to: { platform: 'smoney', handle: payTo }, amount, currency: 'USDC', note: note || 'Tip' } });
+    return api('/v1/payments', { method: 'POST', idempotent: true, body: { to: { platform: 'okxmoney', handle: payTo }, amount, currency: 'USDC', note: note || 'Tip' } });
   };
 
   return (

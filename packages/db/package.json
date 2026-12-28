@@ -1,5 +1,5 @@
 {
-  "name": "@smoney/db",
+  "name": "@okxmoney/db",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@prisma/client": "5.22.0",
-    "@smoney/shared": "workspace:*"
+    "@okxmoney/shared": "workspace:*"
   },
   "devDependencies": {
     "prisma": "5.22.0",

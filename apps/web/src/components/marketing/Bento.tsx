@@ -7,7 +7,7 @@ import { VirtualCard } from '@/components/ui/VirtualCard';
 import { Stagger, StaggerItem } from '@/components/ui/Reveal';
 import { SectionHeading } from './SectionHeading';
 import { SpotlightCard } from './SpotlightCard';
-import type { Platform } from '@smoney/shared';
+import type { Platform } from '@okxmoney/shared';
 
 const av = (seed: string) => `https://api.dicebear.com/9.x/glass/svg?seed=${seed}`;
 

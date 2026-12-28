@@ -1,5 +1,5 @@
 {
-  "name": "@smoney/sdk",
+  "name": "@okxmoney/sdk",
   "version": "0.1.0",
   "description": "Official JavaScript SDK for the Okxmoney API",
   "type": "module",

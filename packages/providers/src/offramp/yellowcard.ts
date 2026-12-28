@@ -1,4 +1,4 @@
-import { quoteCashOut } from '@smoney/shared';
+import { quoteCashOut } from '@okxmoney/shared';
 import type { Bank, Beneficiary, Country, OffRampProvider, OffRampQuote, PayoutEvent, RequiredField } from '../types';
 import { envStr, headerValue, hmacBase64, httpJson, makeId, requireEnv, safeEqualStr, sha256Bytes, type EnvBag } from '../util';
 import { MOCK_COUNTRIES, countryInfo, toCountry } from './data';
@@ -57,7 +57,7 @@ export class YellowCardOffRamp implements OffRampProvider {
   }
 
   async createPayout(quote: OffRampQuote, b: Beneficiary): Promise<{ providerPayoutId: string; status: PayoutEvent['status'] }> {
-    const sequenceId = makeId('smoney_payout');
+    const sequenceId = makeId('okxmoney_payout');
     const res = await this.call<{ id: string; status: string }>('POST', '/business/payments', {
       sequenceId,
       channelId: b.fields.channelId,

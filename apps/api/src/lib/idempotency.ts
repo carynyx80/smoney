@@ -8,7 +8,7 @@
  * Failed handlers release the key so the client can retry.
  */
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { prisma, type Prisma } from '@smoney/db';
+import { prisma, type Prisma } from '@okxmoney/db';
 import { AppError, isPrismaError } from './errors';
 import { sha256, stableStringify } from './crypto';
 import { toJsonSafe } from './json';

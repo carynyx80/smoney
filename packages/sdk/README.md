@@ -1,4 +1,4 @@
-# @smoney/sdk
+# @okxmoney/sdk
 
 Official JavaScript/TypeScript client for the [Okxmoney](https://www.okxmoney.ink) API: pay anyone by their social username.
 
@@ -7,17 +7,17 @@ Official JavaScript/TypeScript client for the [Okxmoney](https://www.okxmoney.in
 - `sm_test_...` keys use the sandbox (fake money). `sm_live_...` keys move real balance.
 
 ```bash
-npm install @smoney/sdk
+npm install @okxmoney/sdk
 ```
 
 ## Send a payment
 
 ```js
-import { Smoney } from '@smoney/sdk';
+import { Okxmoney } from '@okxmoney/sdk';
 
-const smoney = new Smoney(process.env.SMONEY_API_KEY);
+const okxmoney = new Okxmoney(process.env.OKXMONEY_API_KEY);
 
-const payment = await smoney.payments.create({
+const payment = await okxmoney.payments.create({
   to: { platform: 'tiktok', handle: 'maria.lopez' },
   amount: '25.00',
   note: 'Thanks for the clip',
@@ -47,29 +47,29 @@ If you omit `idempotencyKey` the SDK generates one per call. Pass your own to ma
 
 ## Errors
 
-Every non-2xx response throws `SmoneyError` with `status`, `code` and `message` (from the API's `{ "error": { "code", "message" } }`). On `429` the `retryAfter` field holds the seconds to wait.
+Every non-2xx response throws `OkxmoneyError` with `status`, `code` and `message` (from the API's `{ "error": { "code", "message" } }`). On `429` the `retryAfter` field holds the seconds to wait.
 
 ```js
-import { SmoneyError } from '@smoney/sdk';
+import { OkxmoneyError } from '@okxmoney/sdk';
 try {
-  await smoney.payments.create({ to: { platform: 'x', handle: 'jordanlee' }, amount: '5.00' });
+  await okxmoney.payments.create({ to: { platform: 'x', handle: 'jordanlee' }, amount: '5.00' });
 } catch (e) {
-  if (e instanceof SmoneyError && e.code === 'insufficient_funds') { /* top up */ }
+  if (e instanceof OkxmoneyError && e.code === 'insufficient_funds') { /* top up */ }
 }
 ```
 
 ## Verify webhooks
 
-Okxmoney signs every webhook with `Smoney-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(endpointSecret, t + "." + rawBody)`. Reject anything older than 5 minutes (the default tolerance).
+Okxmoney signs every webhook with `Okxmoney-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(endpointSecret, t + "." + rawBody)`. Reject anything older than 5 minutes (the default tolerance).
 
 ```js
 import express from 'express';
-import { Smoney } from '@smoney/sdk';
+import { Okxmoney } from '@okxmoney/sdk';
 
 const app = express();
-app.post('/smoney/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+app.post('/okxmoney/webhook', express.raw({ type: 'application/json' }), (req, res) => {
   try {
-    const event = Smoney.webhooks.constructEvent(process.env.SMONEY_WEBHOOK_SECRET, req.get('Smoney-Signature'), req.body);
+    const event = Okxmoney.webhooks.constructEvent(process.env.OKXMONEY_WEBHOOK_SECRET, req.get('Okxmoney-Signature'), req.body);
     if (event.type === 'payment.claimed') { /* fulfil */ }
     res.sendStatus(200);
   } catch {
@@ -78,7 +78,7 @@ app.post('/smoney/webhook', express.raw({ type: 'application/json' }), (req, res
 });
 ```
 
-`Smoney.webhooks.verify(secret, header, rawBody, toleranceSec = 300)` returns `true` or throws `SmoneySignatureError`. It uses a constant-time compare. Always pass the raw body bytes, not re-serialised JSON.
+`Okxmoney.webhooks.verify(secret, header, rawBody, toleranceSec = 300)` returns `true` or throws `OkxmoneySignatureError`. It uses a constant-time compare. Always pass the raw body bytes, not re-serialised JSON.
 
 Events: `payment.created`, `payment.claimed`, `payment.refunded`, `checkout.paid`, `deposit.credited`, `cashout.updated`, `card.transaction`.
 

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LOGIN_PLATFORMS, PLATFORM_LABEL } from '@smoney/shared';
+import { LOGIN_PLATFORMS, PLATFORM_LABEL } from '@okxmoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { PublicShell, oauthStartUrl } from '@/components/app/PublicShell';
 import { InlineError } from '@/components/app/primitives';

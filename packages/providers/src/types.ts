@@ -3,7 +3,7 @@
  * Each has: a `mock` impl (default, deterministic, PAPER_MODE), a `sandbox`/real adapter file.
  * Money amounts are bigint micro-USDC unless the name says otherwise.
  */
-import type { NetworkId, Platform, TokenId } from '@smoney/shared';
+import type { NetworkId, Platform, TokenId } from '@okxmoney/shared';
 
 export interface ProviderHealth { name: string; ok: boolean; latencyMs: number; errorRate: number; lastSuccessAt: Date | null; disabled: boolean }
 export interface BaseProvider { readonly name: string; readonly mode: 'mock' | 'sandbox' | 'live' }
@@ -27,7 +27,7 @@ export interface PushSender extends BaseProvider { send(userId: string, title: s
 
 // ---------- On-ramp ----------
 export type OnRampMethod = 'apple_pay' | 'google_pay' | 'card' | 'bank_transfer';
-export interface OnRampQuote { id: string; provider: string; amountUsdc: bigint; youPayFiat: number; fiatCurrency: string; providerFee: bigint; smoneySpread: bigint; method: OnRampMethod; expiresAt: Date }
+export interface OnRampQuote { id: string; provider: string; amountUsdc: bigint; youPayFiat: number; fiatCurrency: string; providerFee: bigint; okxmoneySpread: bigint; method: OnRampMethod; expiresAt: Date }
 export interface OnRampSession { providerOrderId: string; hostedUrl: string | null; widgetToken: string | null }
 export interface OnRampEvent { providerEventId: string; providerOrderId: string; status: 'completed' | 'failed' | 'pending'; amountUsdc: bigint }
 export interface OnRampProvider extends BaseProvider {
@@ -105,7 +105,7 @@ export interface CardIssuer extends BaseProvider {
 
 // ---------- Token ----------
 export interface BuybackProvider extends BaseProvider {
-  /** buy $SMY with USDC on X Layer */
+  /** buy $OMY with USDC on X Layer */
   buy(usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }>;
   /** burn on X Layer (transfer to BURN_ADDRESS) */
   burn(tokens: bigint): Promise<{ txHash: string }>;

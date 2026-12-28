@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { API_SCOPES, WEBHOOK_EVENTS } from '@smoney/shared';
+import { API_SCOPES, WEBHOOK_EVENTS } from '@okxmoney/shared';
 import { ConfirmSheet, Sheet } from '@/components/app/Sheet';
 import { Card, CopyButton, CopyRow, EmptyState, ErrorState, InlineError, MobileSubtitle, Notice, PageHeader, SectionTitle, Skeleton, SkeletonRows, StatusChip, TextField, Toggle, useToast, cx } from '@/components/app/primitives';
 import { IconCode, IconExternal, IconPlus, IconRefresh, IconTrash } from '@/components/app/icons';
@@ -9,11 +9,11 @@ import { api, API_URL } from '@/lib/api';
 import { mutate, useApi } from '@/lib/hooks';
 import { asList, dateTime, relTime } from '@/lib/format';
 
-const SDK_SNIPPET = `import { Smoney } from '@smoney/sdk';
+const SDK_SNIPPET = `import { Okxmoney } from '@okxmoney/sdk';
 
-const smoney = new Smoney(process.env.SMONEY_API_KEY);
+const okxmoney = new Okxmoney(process.env.OKXMONEY_API_KEY);
 
-const payment = await smoney.payments.create({
+const payment = await okxmoney.payments.create({
   to: { platform: 'tiktok', handle: 'maria.lopez' },
   amount: '25.00',
   note: 'Thanks for the clip',
@@ -194,7 +194,7 @@ function Webhooks({ sandbox }: { sandbox: boolean }) {
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    try { new URL(url); } catch { setErr('Enter a full URL like https://example.com/webhooks/smoney'); return; }
+    try { new URL(url); } catch { setErr('Enter a full URL like https://example.com/webhooks/okxmoney'); return; }
     if (!events.length) { setErr('Pick at least one event'); return; }
     setBusy(true);
     setErr(null);
@@ -239,7 +239,7 @@ function Webhooks({ sandbox }: { sandbox: boolean }) {
       <SectionTitle action={<button type="button" className="btn btn-ghost !h-9 !gap-2 !px-3 text-[13px]" onClick={() => { setSecret(null); setOpen(true); }}><IconPlus size={14} /> Add endpoint</button>}>Webhooks</SectionTitle>
       {q.loading && <SkeletonRows n={2} />}
       {q.error && !q.loading && <ErrorState error={q.error} onRetry={q.reload} />}
-      {!q.loading && !q.error && hooks.length === 0 && <EmptyState title="No endpoints" body="We'll POST signed events (Smoney-Signature header) to your URL." />}
+      {!q.loading && !q.error && hooks.length === 0 && <EmptyState title="No endpoints" body="We'll POST signed events (Okxmoney-Signature header) to your URL." />}
       <ul className="flex flex-col">
         {hooks.map((h) => (
           <li key={h.id} className="flex flex-col gap-2 border-b border-[var(--line)] py-3 last:border-0 sm:flex-row sm:items-center">
@@ -258,13 +258,13 @@ function Webhooks({ sandbox }: { sandbox: boolean }) {
       <Sheet open={open} onClose={() => setOpen(false)} title={secret ? 'Signing secret' : 'Add endpoint'}>
         {secret ? (
           <div className="flex flex-col gap-4 pb-2">
-            <Notice tone="warn">Copy your signing secret now. We only show it once. Use it to check the Smoney-Signature header.</Notice>
+            <Notice tone="warn">Copy your signing secret now. We only show it once. Use it to check the Okxmoney-Signature header.</Notice>
             <CopyRow value={secret} />
             <button type="button" className="btn btn-primary" onClick={() => setOpen(false)}>Done</button>
           </div>
         ) : (
           <form onSubmit={add} className="flex flex-col gap-4 pb-2">
-            <TextField label="Endpoint URL" type="url" placeholder="https://example.com/webhooks/smoney" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <TextField label="Endpoint URL" type="url" placeholder="https://example.com/webhooks/okxmoney" value={url} onChange={(e) => setUrl(e.target.value)} />
             <fieldset className="grid gap-2 sm:grid-cols-2">
               <legend className="mb-1 text-[13px] font-medium">Events</legend>
               {WEBHOOK_EVENTS.map((ev) => (

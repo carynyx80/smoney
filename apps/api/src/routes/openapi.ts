@@ -1,7 +1,7 @@
 /** OpenAPI 3.1 document for the public developer API, generated from the shared Zod schemas. */
 import { z, type ZodTypeAny } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
-import { CreateCheckoutRequest, CreatePaymentLinkRequest, CreatePaymentRequest, CreateWebhookRequest, ErrorBody, LookupRequest, LookupResponse, PaymentObject, WEBHOOK_EVENTS } from '@smoney/shared';
+import { CreateCheckoutRequest, CreatePaymentLinkRequest, CreatePaymentRequest, CreateWebhookRequest, ErrorBody, LookupRequest, LookupResponse, PaymentObject, WEBHOOK_EVENTS } from '@okxmoney/shared';
 import { env } from '../env';
 
 const schemas: Record<string, ZodTypeAny> = {
@@ -44,7 +44,7 @@ export function buildOpenApi() {
       title: 'Okxmoney API',
       version: '1.0.0',
       description:
-        'Send money to anyone by username. Auth with `Authorization: Bearer sm_test_…` (sandbox, fake money) or `sm_live_…`. Errors are `{ "error": { "code", "message" } }`. Webhooks are signed with `Smoney-Signature: t=<unix>,v1=<hex hmac-sha256 of "t.rawBody">`; reject events older than 5 minutes.',
+        'Send money to anyone by username. Auth with `Authorization: Bearer sm_test_…` (sandbox, fake money) or `sm_live_…`. Errors are `{ "error": { "code", "message" } }`. Webhooks are signed with `Okxmoney-Signature: t=<unix>,v1=<hex hmac-sha256 of "t.rawBody">`; reject events older than 5 minutes.',
     },
     servers: [{ url: env.API_URL.replace(/\/$/, '') }],
     components: { schemas: components, securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: 'sm_test_… or sm_live_… API key' } } },

@@ -12,9 +12,9 @@ WORKDIR /app
 # Whole workspace (filtered by .dockerignore). The lockfile pins every dependency.
 COPY . .
 
-# Install only the API and its workspace dependencies (@smoney/shared, @smoney/db, @smoney/providers).
-RUN pnpm install --frozen-lockfile --filter "@smoney/api..." \
-  && pnpm --filter @smoney/db generate
+# Install only the API and its workspace dependencies (@okxmoney/shared, @okxmoney/db, @okxmoney/providers).
+RUN pnpm install --frozen-lockfile --filter "@okxmoney/api..." \
+  && pnpm --filter @okxmoney/db generate
 
 ENV NODE_ENV=production
 ENV PORT=4000
@@ -22,4 +22,4 @@ EXPOSE 4000
 
 # On every start: apply pending migrations, check the database belongs to this mode (prisma/mode-guard.ts),
 # optionally seed the paper-mode demo, then serve. SEED_ON_START only works in paper mode.
-CMD ["sh", "-c", "pnpm --filter @smoney/db migrate:deploy && pnpm --filter @smoney/db mode-guard && if [ \"$SEED_ON_START\" = \"true\" ] && [ \"$PAPER_MODE\" != \"false\" ]; then pnpm --filter @smoney/db seed || echo 'seed skipped'; fi && cd apps/api && exec node --import tsx src/index.ts"]
+CMD ["sh", "-c", "pnpm --filter @okxmoney/db migrate:deploy && pnpm --filter @okxmoney/db mode-guard && if [ \"$SEED_ON_START\" = \"true\" ] && [ \"$PAPER_MODE\" != \"false\" ]; then pnpm --filter @okxmoney/db seed || echo 'seed skipped'; fi && cd apps/api && exec node --import tsx src/index.ts"]

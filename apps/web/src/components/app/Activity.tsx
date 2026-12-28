@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { PLATFORM_LABEL, type Platform } from '@smoney/shared';
+import { PLATFORM_LABEL, type Platform } from '@okxmoney/shared';
 import { api } from '@/lib/api';
 import { mutate } from '@/lib/hooks';
 import { dateTime, origin, parseAmount, relTime, signedUsd, usd } from '@/lib/format';

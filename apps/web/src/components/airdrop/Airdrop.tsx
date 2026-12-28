@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { AIRDROP, POST_PLATFORM_LABEL, type PostPlatform } from '@smoney/shared';
+import { AIRDROP, POST_PLATFORM_LABEL, type PostPlatform } from '@okxmoney/shared';
 import { useApi, mutate } from '@/lib/hooks';
 import { api } from '@/lib/api';
 import { relTime } from '@/lib/format';
@@ -35,7 +35,7 @@ function Pool({ info }: { info: Info }) {
       <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
         <p className="text-[14px] font-medium">Where the money comes from</p>
         <p className="mt-1 text-[14px] text-[var(--muted)]">
-          The whole pool is paid from the Okxmoney treasury. 90% of every fee Okxmoney earns goes to the treasury, which pays for airdrops like this one, marketing and running Okxmoney. The other 10% buys back and burns $SMY once it launches. No beta user pays anything, and the test money in the beta is never converted.
+          The whole pool is paid from the Okxmoney treasury. 90% of every fee Okxmoney earns goes to the treasury, which pays for airdrops like this one, marketing and running Okxmoney. The other 10% buys back and burns $OMY once it launches. No beta user pays anything, and the test money in the beta is never converted.
         </p>
         {info.fund ? (
           <div className="mt-3">

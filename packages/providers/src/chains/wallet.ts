@@ -14,7 +14,7 @@ import {
   TransactionReceiptNotFoundError, type Address, type Chain, type Hex, type PublicClient,
 } from 'viem';
 import { HDKey, hdKeyToAccount, mnemonicToAccount, privateKeyToAccount, type HDAccount, type PrivateKeyAccount } from 'viem/accounts';
-import { getChain, type NetworkId, type TokenId } from '@smoney/shared';
+import { getChain, type NetworkId, type TokenId } from '@okxmoney/shared';
 import { envStr, requireEnv, scaleDecimals, ProviderNotConfiguredError, type EnvBag } from '../util';
 
 export type LocalAccount = HDAccount | PrivateKeyAccount;

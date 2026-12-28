@@ -1,11 +1,11 @@
 /**
- * Okxmoney mark: an S made of two arcs, ivory on top and sage green below, like money passing from
+ * Okxmoney mark: an O made of two arcs, ivory on top and sage green below, like money passing from
  * one hand to another. Drawn on a 100×100 grid; the PNG icons in public/ are made from the same
  * shapes by scripts/make-icons.py, so change both together.
  */
 export const MARK = {
-  top: 'M68 32 A18 18 0 1 0 50 50',
-  bottom: 'M50 50 A18 18 0 1 1 32 68',
+  top: 'M75.9 47.73 A26 26 0 0 0 28.7 35.09',
+  bottom: 'M24.1 52.27 A26 26 0 0 0 71.3 64.91',
   stroke: 13,
   ivory: '#f3eee5',
   sage: '#8db596',

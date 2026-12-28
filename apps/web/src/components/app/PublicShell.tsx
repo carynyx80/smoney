@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { AFFILIATION_NOTE, COMPLIANCE_NOTE } from '@smoney/shared';
+import { AFFILIATION_NOTE, COMPLIANCE_NOTE } from '@okxmoney/shared';
 import { Logo } from '@/components/ui/Logo';
 import { isPaperBuild } from '@/lib/hooks';
 import { ToastProvider } from './primitives';

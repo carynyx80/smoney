@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { prisma, type Platform } from '@smoney/db';
-import { LINKABLE_PLATFORMS } from '@smoney/shared';
+import { prisma, type Platform } from '@okxmoney/db';
+import { LINKABLE_PLATFORMS } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { requireSession, requireUser } from '../lib/auth';

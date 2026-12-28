@@ -2,8 +2,8 @@
  * Accounts and identities. Identities are keyed by (platform, platformUserId): `@john` on X and
  * `@john` on TikTok are different people, and accounts are NEVER merged by handle text alone.
  */
-import { prisma, type Platform, type Prisma, type Role, type User } from '@smoney/db';
-import { fromMicro, getTier, HANDLE_RULES, LIMITS, normaliseHandle, toMicro, type TierId } from '@smoney/shared';
+import { prisma, type Platform, type Prisma, type Role, type User } from '@okxmoney/db';
+import { fromMicro, getTier, HANDLE_RULES, LIMITS, normaliseHandle, toMicro, type TierId } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError, conflict, forbidden } from '../lib/errors';

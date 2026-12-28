@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
-import type { Platform } from '@smoney/shared';
+import type { Platform } from '@okxmoney/shared';
 import { useClipboard } from '@/lib/hooks';
 import { IconAlert, IconCheck, IconCopy, IconRefresh, IconVerified } from './icons';
 

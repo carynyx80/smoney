@@ -3,9 +3,9 @@
  * airdrop prize wallets (paid on X Layer); both EVM and Solana wallets (ed25519 signMessage) credit direct USDC deposits.
  */
 import { randomBytes } from 'node:crypto';
-import { prisma } from '@smoney/db';
-import { CHAINS } from '@smoney/shared';
-import { hotWallet, isEvmAddress, isSolanaAddress, recoverMessageAddress, verifySolanaSignature } from '@smoney/providers';
+import { prisma } from '@okxmoney/db';
+import { CHAINS } from '@okxmoney/shared';
+import { hotWallet, isEvmAddress, isSolanaAddress, recoverMessageAddress, verifySolanaSignature } from '@okxmoney/providers';
 import { providerEnv } from '../../lib/providers';
 import { redis } from '../../lib/redis';
 import { AppError } from '../../lib/errors';

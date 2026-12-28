@@ -1,5 +1,5 @@
 {
-  "name": "smoney",
+  "name": "okxmoney",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -11,10 +11,10 @@
     "build": "pnpm -r build",
     "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
-    "db:generate": "pnpm --filter @smoney/db generate",
-    "db:migrate": "pnpm --filter @smoney/db migrate:dev",
-    "db:deploy": "pnpm --filter @smoney/db migrate:deploy",
-    "db:seed": "pnpm --filter @smoney/db seed",
+    "db:generate": "pnpm --filter @okxmoney/db generate",
+    "db:migrate": "pnpm --filter @okxmoney/db migrate:dev",
+    "db:deploy": "pnpm --filter @okxmoney/db migrate:deploy",
+    "db:seed": "pnpm --filter @okxmoney/db seed",
     "secrets:scan": "node scripts/secret-scan.mjs",
     "wallet:new": "tsx packages/providers/scripts/wallet-new.ts"
   },

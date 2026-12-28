@@ -1,4 +1,4 @@
-import { quoteOnRamp, toMicro } from '@smoney/shared';
+import { quoteOnRamp, toMicro } from '@okxmoney/shared';
 import type { OnRampEvent, OnRampMethod, OnRampProvider, OnRampQuote, OnRampSession } from '../types';
 import { headerValue, hmacHex, httpJson, makeId, requireEnv, safeEqualStr, type EnvBag } from '../util';
 import { QUOTE_TTL_MS, fiatFor } from './mock';
@@ -37,7 +37,7 @@ export class CoinbaseOnRamp implements OnRampProvider {
     });
     const providerFee = toMicro(res.coinbase_fee.value) + toMicro(res.network_fee.value);
     const local = quoteOnRamp(amountUsdc, 0, providerFee);
-    return { id: res.quote_id ?? makeId('cb_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(local.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee, smoneySpread: local.smoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
+    return { id: res.quote_id ?? makeId('cb_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(local.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee, okxmoneySpread: local.okxmoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
   }
 
   async createSession(userId: string, quote: OnRampQuote): Promise<OnRampSession> {

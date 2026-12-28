@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { VirtualCard } from '@/components/ui/VirtualCard';
-import type { Platform } from '@smoney/shared';
+import type { Platform } from '@okxmoney/shared';
 
 const HANDLE = 'jordanlee';
 const LOOP_MS = 9000;
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
-const RESULTS: { platform: Platform; name: string; followers: string; onSmoney?: boolean }[] = [
-  { platform: 'x', name: 'Jordan Lee', followers: '12.4K', onSmoney: true },
+const RESULTS: { platform: Platform; name: string; followers: string; onOkxmoney?: boolean }[] = [
+  { platform: 'x', name: 'Jordan Lee', followers: '12.4K', onOkxmoney: true },
   { platform: 'tiktok', name: 'jordan.lee', followers: '3.1K' },
   { platform: 'instagram', name: 'Jordan L.', followers: '870' },
 ];
@@ -129,13 +129,13 @@ export function HeroDemo() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-[14px] font-semibold text-white">
                           <span className="truncate">{r.name}</span>
-                          {r.onSmoney && (
+                          {r.onOkxmoney && (
                             <svg width="14" height="14" viewBox="0 0 24 24" className="shrink-0"><circle cx="12" cy="12" r="10" fill="var(--accent-b)" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#000" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           )}
                         </span>
                         <span className="mono block truncate text-[12px] text-[var(--muted-2)]">@{HANDLE} · {r.followers}</span>
                       </span>
-                      {r.onSmoney ? (
+                      {r.onOkxmoney ? (
                         <span className="chip shrink-0 !px-2 !py-1 !text-[10px]">On Okxmoney</span>
                       ) : (
                         <span className="shrink-0 text-[11px] text-[var(--muted-2)]">Invite</span>

@@ -4,13 +4,13 @@
  *  → dedupe (Okxmoney identity merged with the same platform+handle public match) → rank → cache 10 min.
  * One slow or failing provider never fails the lookup; it is listed in `failedProviders`.
  */
-import { prisma } from '@smoney/db';
-import { HANDLE_RULES, LOOKUP, normaliseHandle, parseLookupQuery, profileUrl, type LookupResponse, type Platform, type ProfileMatch } from '@smoney/shared';
-import type { ProfileResolver, PublicProfile } from '@smoney/providers';
+import { prisma } from '@okxmoney/db';
+import { HANDLE_RULES, LOOKUP, normaliseHandle, parseLookupQuery, profileUrl, type LookupResponse, type Platform, type ProfileMatch } from '@okxmoney/shared';
+import type { ProfileResolver, PublicProfile } from '@okxmoney/providers';
 import { AppError } from '../lib/errors';
 import { hitCounter, redis as defaultRedis, type RedisLike } from '../lib/redis';
 
-export interface SmoneyIdentityRow {
+export interface OkxmoneyIdentityRow {
   userId: string;
   platform: Platform;
   platformUserId: string;
@@ -23,15 +23,15 @@ export interface SmoneyIdentityRow {
 
 export interface LookupDeps {
   resolvers: ProfileResolver[];
-  findSmoneyIdentities: (q: { handle: string; platform?: Platform }) => Promise<SmoneyIdentityRow[]>;
-  findSmoneyUserByHandle: (handle: string) => Promise<SmoneyIdentityRow | null>;
+  findOkxmoneyIdentities: (q: { handle: string; platform?: Platform }) => Promise<OkxmoneyIdentityRow[]>;
+  findOkxmoneyUserByHandle: (handle: string) => Promise<OkxmoneyIdentityRow | null>;
   cache: RedisLike;
   providerTimeoutMs: number;
   globalTimeoutMs: number;
   perUserPerMinute: number;
 }
 
-export async function prismaFindSmoneyIdentities(q: { handle: string; platform?: Platform }): Promise<SmoneyIdentityRow[]> {
+export async function prismaFindOkxmoneyIdentities(q: { handle: string; platform?: Platform }): Promise<OkxmoneyIdentityRow[]> {
   const rows = await prisma.identity.findMany({
     where: { handleNormalised: q.handle, platform: q.platform ?? { not: 'whatsapp' }, user: { status: { not: 'DELETED' } } },
     take: 20,
@@ -39,19 +39,19 @@ export async function prismaFindSmoneyIdentities(q: { handle: string; platform?:
   return rows.map((r) => ({ userId: r.userId, platform: r.platform as Platform, platformUserId: r.platformUserId, handle: r.handle, displayName: r.displayName, avatarUrl: r.avatarUrl, followerCount: r.followerCount, verified: r.verified }));
 }
 
-export async function prismaFindSmoneyUser(handle: string): Promise<SmoneyIdentityRow | null> {
+export async function prismaFindOkxmoneyUser(handle: string): Promise<OkxmoneyIdentityRow | null> {
   const u = await prisma.user.findUnique({ where: { primaryHandle: handle }, include: { identities: { where: { isPrimary: true }, take: 1 } } });
   if (!u || u.status === 'DELETED') return null;
   const primary = u.identities[0];
-  return { userId: u.id, platform: 'smoney', platformUserId: u.id, handle: u.primaryHandle, displayName: u.displayName, avatarUrl: u.avatarUrl, followerCount: primary?.followerCount ?? null, verified: true };
+  return { userId: u.id, platform: 'okxmoney', platformUserId: u.id, handle: u.primaryHandle, displayName: u.displayName, avatarUrl: u.avatarUrl, followerCount: primary?.followerCount ?? null, verified: true };
 }
 
 async function defaultDeps(): Promise<LookupDeps> {
   const { providers } = await import('../lib/providers');
   return {
     resolvers: providers.resolvers,
-    findSmoneyIdentities: prismaFindSmoneyIdentities,
-    findSmoneyUserByHandle: prismaFindSmoneyUser,
+    findOkxmoneyIdentities: prismaFindOkxmoneyIdentities,
+    findOkxmoneyUserByHandle: prismaFindOkxmoneyUser,
     cache: defaultRedis,
     providerTimeoutMs: LOOKUP.providerTimeoutMs,
     globalTimeoutMs: LOOKUP.globalTimeoutMs,
@@ -63,7 +63,7 @@ export function matchId(platform: string, platformUserId: string | null | undefi
   return `${platform}:${platformUserId ?? handle}`;
 }
 
-function fromIdentity(i: SmoneyIdentityRow): ProfileMatch {
+function fromIdentity(i: OkxmoneyIdentityRow): ProfileMatch {
   return {
     id: matchId(i.platform, i.platformUserId, i.handle),
     platform: i.platform,
@@ -73,8 +73,8 @@ function fromIdentity(i: SmoneyIdentityRow): ProfileMatch {
     avatarUrl: i.avatarUrl,
     followerCount: i.followerCount,
     verified: true, // Okxmoney users get the verified tick
-    onSmoney: true,
-    smoneyUserId: i.userId,
+    onOkxmoney: true,
+    okxmoneyUserId: i.userId,
   };
 }
 
@@ -88,16 +88,16 @@ function fromPublic(p: PublicProfile): ProfileMatch {
     avatarUrl: p.avatarUrl,
     followerCount: p.followerCount ?? null,
     verified: p.verified ?? false,
-    onSmoney: false,
-    smoneyUserId: null,
+    onOkxmoney: false,
+    okxmoneyUserId: null,
   };
 }
 
 /** Merge Okxmoney identities with public results; same platform + handle appear once (Okxmoney wins). */
-export function dedupeMatches(smoney: ProfileMatch[], publicMatches: ProfileMatch[]): ProfileMatch[] {
+export function dedupeMatches(okxmoney: ProfileMatch[], publicMatches: ProfileMatch[]): ProfileMatch[] {
   const byKey = new Map<string, ProfileMatch>();
   const key = (m: ProfileMatch) => `${m.platform}:${normaliseHandle(m.handle)}`;
-  for (const m of smoney) if (!byKey.has(key(m))) byKey.set(key(m), m);
+  for (const m of okxmoney) if (!byKey.has(key(m))) byKey.set(key(m), m);
   for (const p of publicMatches) {
     const k = key(p);
     const ex = byKey.get(k);
@@ -105,7 +105,7 @@ export function dedupeMatches(smoney: ProfileMatch[], publicMatches: ProfileMatc
       byKey.set(k, p);
       continue;
     }
-    if (ex.onSmoney) {
+    if (ex.onOkxmoney) {
       byKey.set(k, { ...ex, avatarUrl: ex.avatarUrl ?? p.avatarUrl, followerCount: ex.followerCount ?? p.followerCount, displayName: ex.displayName || p.displayName });
     }
   }
@@ -117,7 +117,7 @@ export function rankMatches(matches: ProfileMatch[]): ProfileMatch[] {
   return matches
     .map((m, i) => ({ m, i }))
     .sort((a, b) => {
-      if (a.m.onSmoney !== b.m.onSmoney) return a.m.onSmoney ? -1 : 1;
+      if (a.m.onOkxmoney !== b.m.onOkxmoney) return a.m.onOkxmoney ? -1 : 1;
       if (a.m.verified !== b.m.verified) return a.m.verified ? -1 : 1;
       const fa = a.m.followerCount ?? -1;
       const fb = b.m.followerCount ?? -1;
@@ -130,7 +130,7 @@ export function rankMatches(matches: ProfileMatch[]): ProfileMatch[] {
 export function unconfirmedMatch(platform: Platform, handle: string): ProfileMatch {
   return {
     id: matchId(platform, null, handle), platform, platformUserId: null, handle, displayName: `@${handle}`,
-    avatarUrl: null, followerCount: null, verified: false, onSmoney: false, smoneyUserId: null,
+    avatarUrl: null, followerCount: null, verified: false, onOkxmoney: false, okxmoneyUserId: null,
     unconfirmed: true, profileUrl: profileUrl(platform, handle),
   };
 }
@@ -171,7 +171,7 @@ export async function runResolvers(resolvers: ProfileResolver[], handle: string,
 
 export async function lookup(query: string, opts: { userId?: string; rateKey?: string; deps?: Partial<LookupDeps> } = {}): Promise<LookupResponse> {
   const d = opts.deps ?? {};
-  const complete = Boolean(d.resolvers && d.findSmoneyIdentities && d.findSmoneyUserByHandle && d.cache);
+  const complete = Boolean(d.resolvers && d.findOkxmoneyIdentities && d.findOkxmoneyUserByHandle && d.cache);
   const numbers = { providerTimeoutMs: LOOKUP.providerTimeoutMs, globalTimeoutMs: LOOKUP.globalTimeoutMs, perUserPerMinute: LOOKUP.perUserPerMinute };
   const deps = { ...numbers, ...(complete ? {} : await defaultDeps()), ...d } as LookupDeps;
   const rateKey = opts.rateKey ?? opts.userId;
@@ -192,9 +192,9 @@ export async function lookup(query: string, opts: { userId?: string; rateKey?: s
   }
 
   let result: LookupResponse;
-  if (parsed.kind === 'smoney') {
-    const u = await deps.findSmoneyUserByHandle(parsed.handle);
-    result = { ...base, kind: 'smoney', matches: u ? [fromIdentity(u)] : [] };
+  if (parsed.kind === 'okxmoney') {
+    const u = await deps.findOkxmoneyUserByHandle(parsed.handle);
+    result = { ...base, kind: 'okxmoney', matches: u ? [fromIdentity(u)] : [] };
   } else {
     const handle = parsed.handle;
     const platform = parsed.kind === 'profile' ? parsed.platform : undefined;
@@ -203,8 +203,8 @@ export async function lookup(query: string, opts: { userId?: string; rateKey?: s
       const rule = HANDLE_RULES[r.platform as keyof typeof HANDLE_RULES];
       return rule ? rule.test(handle) : true;
     });
-    const [smoneyRows, pub] = await Promise.all([deps.findSmoneyIdentities({ handle, platform }), runResolvers(resolvers, handle, deps.providerTimeoutMs, deps.globalTimeoutMs)]);
-    const known = rankMatches(dedupeMatches(smoneyRows.map(fromIdentity), pub.found.map(fromPublic)));
+    const [okxmoneyRows, pub] = await Promise.all([deps.findOkxmoneyIdentities({ handle, platform }), runResolvers(resolvers, handle, deps.providerTimeoutMs, deps.globalTimeoutMs)]);
+    const known = rankMatches(dedupeMatches(okxmoneyRows.map(fromIdentity), pub.found.map(fromPublic)));
     // Platforms we cannot look up: still offer the handle, marked unconfirmed, so it can be paid.
     const have = new Set(known.map((m) => m.platform));
     const unconfirmed = resolvers

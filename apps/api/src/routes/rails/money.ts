@@ -1,7 +1,7 @@
 /** Add money (on-ramp + crypto deposits) and cash out routes. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { AmountString, NetworkSchema, TokenSchema } from '@smoney/shared';
+import { AmountString, NetworkSchema, TokenSchema } from '@okxmoney/shared';
 import { requireSession, requireUser } from '../../lib/auth';
 import { RATE_LIMITS } from '../../lib/http';
 import { withIdempotency } from '../../lib/idempotency';

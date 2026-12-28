@@ -1,4 +1,4 @@
-import { normaliseHandle } from '@smoney/shared';
+import { normaliseHandle } from '@okxmoney/shared';
 import type { ProfileResolver, PublicProfile } from '../types';
 import { HttpError, envStr, httpJson, requireEnv, type EnvBag } from '../util';
 import type { ResolverPlatform } from './mock';
@@ -76,7 +76,7 @@ export class GitHubProfileResolver implements ProfileResolver {
   async resolve(rawHandle: string, signal?: AbortSignal): Promise<PublicProfile | null> {
     const handle = normaliseHandle(rawHandle);
     const token = envStr(this.env, 'GITHUB_TOKEN');
-    const headers: Record<string, string> = { 'x-github-api-version': '2022-11-28', 'user-agent': 'smoney-resolver' };
+    const headers: Record<string, string> = { 'x-github-api-version': '2022-11-28', 'user-agent': 'okxmoney-resolver' };
     if (token) headers.authorization = `Bearer ${token}`;
     try {
       const u = await httpJson<{ id: number; login: string; name: string | null; avatar_url: string; followers: number; type: string }>(

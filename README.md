@@ -1,4 +1,4 @@
-# Okxmoney: Social Money ($SMY)
+# Okxmoney: Social Money ($OMY)
 
 **Pay anyone by their @.** Paste a username like `jordanlee`, Okxmoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Okxmoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
 
@@ -18,11 +18,11 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
 | 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Okxmoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
-| 🔥 | **$SMY** (launching on X Layer, date to be announced): 10% of fees buy back and burn $SMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
+| 🔥 | **$OMY** (launching on X Layer, date to be announced): 10% of fees buy back and burn $OMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
 ### Chains: X Layer is home
-- **X Layer is Okxmoney's mainnet home chain** (OKX's EVM L2, chain id 196, gas paid in OKB): the company wallet, settlement, the $SMY ERC-20 token, buy-back and burn, and airdrop payouts in USDC (`SMONEY_TOKEN_CHAIN=xlayer`).
+- **X Layer is Okxmoney's mainnet home chain** (OKX's EVM L2, chain id 196, gas paid in OKB): the company wallet, settlement, the $OMY ERC-20 token, buy-back and burn, and airdrop payouts in USDC (`OKXMONEY_TOKEN_CHAIN=xlayer`).
 - Solana, Ethereum, Base, BNB Chain, Tron and Hyperliquid (HyperEVM) are supported deposit networks. See DECISIONS.md.
 - Both run through the same `ChainWatcher` / `BuybackProvider` interfaces, so changing venue is a config change. The network list lives in one file: `packages/shared/src/chains.ts`.
 
@@ -33,7 +33,7 @@ apps/api          Fastify API + WebSockets                               → Rai
 apps/worker       BullMQ jobs (refunds, deposits, sweeps, payouts, webhooks, buy-back, reconciliation) → Railway service "worker"
 packages/shared   Zod schemas, fee math (fees.ts), chains, platforms, constants
 packages/providers Every external dependency behind an interface: mock + real/sandbox adapters
-packages/sdk      @smoney/sdk (JS client + webhook verification)
+packages/sdk      @okxmoney/sdk (JS client + webhook verification)
 packages/db       Prisma client;  prisma/ = schema, migrations, seed
 ```
 
@@ -55,7 +55,7 @@ No corepack? Replace `pnpm` with `npx -y pnpm@9.15.4` (the root scripts call `pn
 
 Open http://localhost:3000, press **Enter App**, then **Use demo login** (signs in as `@jordanlee`). Try sending to `maria` (two different people on X and Instagram), cash out, simulate a deposit or a card purchase. Handles ending in `.fail` or `.slow` exercise the lookup's error and timeout paths.
 
-Run things separately if you prefer: `pnpm --filter @smoney/api dev`, `pnpm --filter @smoney/worker dev`, `pnpm --filter @smoney/web dev`.
+Run things separately if you prefer: `pnpm --filter @okxmoney/api dev`, `pnpm --filter @okxmoney/worker dev`, `pnpm --filter @okxmoney/web dev`.
 
 Tests and checks:
 ```bash
@@ -66,26 +66,22 @@ node scripts/secret-scan.mjs     # also wired as a pre-commit hook, see below
 
 Pre-commit secret scan (no husky): `ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit`. CI also runs gitleaks.
 
-## 3. Deploy the web app to Vercel (`apps/web`)
+## 3. Deploy the web app to Railway (`apps/web`)
 
-1. **New Project** → import the repo.
-2. **Root Directory:** `apps/web`. Enable "Include files outside the root directory" (default on), because the app imports `packages/shared`.
-3. **Framework preset:** Next.js. `apps/web/vercel.json` already sets:
-   - Install command: `cd ../.. && npx -y pnpm@9.15.4 install --frozen-lockfile --filter "@smoney/web..."`
-   - Build command: `next build` (output `.next`, default)
-4. **Environment variables** (Production and Preview):
+1. In the same Railway project as the API: a service named `web` from this repo, branch `main`, root directory `/`, **Dockerfile path** `Dockerfile.web`.
+2. **Variables** (read at build time, so redeploy after changing them):
 
    | Name | Example | Notes |
    |---|---|---|
-   | `NEXT_PUBLIC_API_URL` | `https://api.okxmoney.ink` | Railway API public URL. Used for the `/sm-api/*` proxy and WebSockets. |
+   | `NEXT_PUBLIC_API_URL` | `https://<api service>.up.railway.app` | Public API URL. Used for WebSockets and docs. |
+   | `API_INTERNAL_URL` | `http://api.railway.internal:<api PORT>` | Private address the `/sm-api/*` proxy uses. Keeps the visitor's IP, which rate limits and country blocking need. |
    | `NEXT_PUBLIC_WEB_URL` | `https://www.okxmoney.ink` | Canonical web origin (claim/share links). |
    | `NEXT_PUBLIC_PAPER_MODE` | `true` | Shows the paper-mode badge and demo login. Must match the API's `PAPER_MODE`. |
-   | `NEXT_PUBLIC_SMONEY_TOKEN_ADDRESS` | *(empty)* | Empty shows "Not live yet" on token pages. |
+   | `NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS` | *(empty)* | Empty shows "Not live yet" on token pages. |
 
-5. **Preview vs production:** every PR gets a preview URL. Point previews at a staging API (set `NEXT_PUBLIC_API_URL` for the Preview environment only) and add the preview domain pattern to the staging API's `CORS_ORIGINS`. Production uses the production API.
-6. **Custom domain:** Project → Settings → Domains → add `okxmoney.ink` (and `www` redirect). Then set the API's `WEB_URL=https://www.okxmoney.ink` and `OAUTH_REDIRECT_BASE=https://www.okxmoney.ink/sm-api`.
+3. **Custom domain:** add `www.okxmoney.ink` and `okxmoney.ink` (redirects to `www`), then set the API's `WEB_URL`, `CORS_ORIGINS` and `OAUTH_REDIRECT_BASE` as below.
 
-The browser talks to the API through the same-origin rewrite `/sm-api/* → NEXT_PUBLIC_API_URL/*`, so session cookies are first-party. WebSockets connect straight to the API.
+The browser talks to the API through the same-origin rewrite `/sm-api/*`, so session cookies are first-party. WebSockets connect straight to the API.
 
 ## 4. Deploy the API and worker to Railway
 
@@ -94,7 +90,7 @@ The browser talks to the API through the same-origin rewrite `/sm-api/* → NEXT
 3. **Service `api`:** `+ New → GitHub Repo` (this repo). Settings:
    - Root directory: `/` (repo root; the Dockerfile builds the workspace).
    - **Config-as-code path:** `/railway.api.json` (builder `DOCKERFILE`, `Dockerfile.api`, health check `/health`, restart on failure).
-   - Start command is in the Dockerfile: it runs `prisma migrate deploy` on every release, optionally seeds (`SEED_ON_START=true`), then starts the API with `node --import tsx`. (You can move migrations to Railway's *Pre-deploy command* `pnpm --filter @smoney/db migrate:deploy` if you prefer.)
+   - Start command is in the Dockerfile: it runs `prisma migrate deploy` on every release, optionally seeds (`SEED_ON_START=true`), then starts the API with `node --import tsx`. (You can move migrations to Railway's *Pre-deploy command* `pnpm --filter @okxmoney/db migrate:deploy` if you prefer.)
 4. **Service `worker`:** another service from the same repo, config path `/railway.worker.json` (`Dockerfile.worker`, restart always, no public domain).
 5. **Variables** (Service → Variables). Use reference variables so the URLs follow the plugins:
    ```
@@ -113,8 +109,8 @@ The browser talks to the API through the same-origin rewrite `/sm-api/* → NEXT
    ```
    Put the shared ones in **Shared Variables** and reference them from both services (`${{shared.SESSION_SECRET}}`); the worker needs the same `DATABASE_URL`, `REDIS_URL`, `APP_ENCRYPTION_KEY`, `PAPER_MODE` and provider keys as the API. Do not set `PORT`; Railway injects it and the API listens on it.
 6. **Health check:** already `/health` in `railway.api.json` (`/ready` also checks the database).
-7. **Public domain:** `api` → Settings → Networking → *Generate Domain* or add a custom domain `api.okxmoney.ink` (CNAME). Put that URL into Vercel's `NEXT_PUBLIC_API_URL`.
-8. **CORS and web URL:** `WEB_URL` and `CORS_ORIGINS` must contain the exact Vercel origin(s), otherwise browsers block requests.
+7. **Public domain:** `api` → Settings → Networking → *Generate Domain* or add a custom domain `api.okxmoney.ink` (CNAME). Put that URL into the web service's `NEXT_PUBLIC_API_URL`.
+8. **CORS and web URL:** `WEB_URL` and `CORS_ORIGINS` must contain the exact web origin(s), otherwise browsers block requests.
 9. **WebSockets:** nothing to turn on. Railway proxies `Upgrade` requests over the same public domain; the app connects to `wss://<api-domain>/v1/ws`. Keep `numReplicas: 1` or add Redis pub/sub before scaling out.
 
 ## 5. Provider adapter guide
@@ -133,7 +129,7 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 | KYC | `KycProvider` | `kyc/index.ts` `MockKyc` | `SumsubKyc`, `PersonaKyc` | `KYC_PROVIDER` |
 | Card (Mastercard only) | `CardIssuer` | `card/index.ts` `MockCardIssuer` | `StablecoinCardIssuer` | `CARD_ISSUER` |
 | OTP / email / push / social | `OtpSender`, … | `notify/index.ts` | `TwilioOtpSender` | `OTP_PROVIDER` |
-| Buy-back / token | `BuybackProvider`, `TokenGateway` | `token/index.ts` `MockBuyback`, `MockTokenGateway` | `XLayerBuyback` (manual for now), `XLayerTokenGateway`, `SolanaTokenGateway` | paper → mock; token needs `SMONEY_TOKEN_ADDRESS` |
+| Buy-back / token | `BuybackProvider`, `TokenGateway` | `token/index.ts` `MockBuyback`, `MockTokenGateway` | `XLayerBuyback` (manual for now), `XLayerTokenGateway`, `SolanaTokenGateway` | paper → mock; token needs `OKXMONEY_TOKEN_ADDRESS` |
 
 **Add or swap a provider**
 1. Copy the mock next to it (e.g. `onramp/mock.ts` → `onramp/acme.ts`), implement the interface, read keys with `requireEnv(env, 'Acme', ['ACME_API_KEY'])`, verify webhook signatures in `handleWebhook`.
@@ -156,7 +152,7 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 7. **WhatsApp codes:** `OTP_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` (`whatsapp:+…` for WhatsApp).
 8. **X Layer (home chain):** set `RPC_XLAYER` and `COMPANY_WALLET_XLAYER`, add `xlayer` to `LIVE_NETWORKS` if you use it, and keep OKB (gas) plus USDC in the hot wallet. Native USDC and USDT0 contracts are built in. The public RPC reads logs in windows of 100 blocks; raise `LOG_RANGE_XLAYER` with a paid RPC.
    **Other chains:** set `RPC_<NETWORK>` URLs, `COMPANY_WALLET_<NETWORK>` addresses and `HD_MASTER_SEED` or (better) `KMS_KEY_REF`. Deposit-address derivation and sweep signing need a key library/KMS adapter wired into `HdDepositAddressProvider` and the watchers' `sweep()`; until then those calls throw instead of guessing.
-9. **Token:** set `SMONEY_TOKEN_ADDRESS` (the $SMY ERC-20) and `RPC_XLAYER` to read supply on X Layer, and announce the date in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`). Automatic buy-back needs a DEX pool and router for $SMY that do not exist yet; until then buy back and burn from the treasury wallet by hand.
+9. **Token:** set `OKXMONEY_TOKEN_ADDRESS` (the $OMY ERC-20) and `RPC_XLAYER` to read supply on X Layer, and announce the date in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`). Automatic buy-back needs a DEX pool and router for $OMY that do not exist yet; until then buy back and burn from the treasury wallet by hand.
 
 Check Admin → Provider health after each step. Every switch can be rolled back by setting the provider back to `mock`.
 
@@ -169,9 +165,9 @@ Check Admin → Provider health after each step. Every switch can be rolled back
 - JS SDK: [`packages/sdk`](packages/sdk/README.md).
 
 ```js
-import { Smoney } from '@smoney/sdk';
-const smoney = new Smoney(process.env.SMONEY_API_KEY);
-const payment = await smoney.payments.create({
+import { Okxmoney } from '@okxmoney/sdk';
+const okxmoney = new Okxmoney(process.env.OKXMONEY_API_KEY);
+const payment = await okxmoney.payments.create({
   to: { platform: 'tiktok', handle: 'maria.lopez' },
   amount: '25.00',
   note: 'Thanks for the clip',
@@ -180,13 +176,13 @@ const payment = await smoney.payments.create({
 // payment.status: 'completed' | 'pending_claim'
 ```
 
-**Webhook signature verification (Node, no SDK).** Header `Smoney-Signature: t=<unix>,v1=<hex>`, where `v1 = HMAC-SHA256(endpointSecret, t + "." + rawBody)`. Reject anything older than 5 minutes.
+**Webhook signature verification (Node, no SDK).** Header `Okxmoney-Signature: t=<unix>,v1=<hex>`, where `v1 = HMAC-SHA256(endpointSecret, t + "." + rawBody)`. Reject anything older than 5 minutes.
 
 ```js
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 
-function verifySmoney(secret, header, rawBody, toleranceSec = 300) {
+function verifyOkxmoney(secret, header, rawBody, toleranceSec = 300) {
   const parts = Object.fromEntries((header ?? '').split(',').map((p) => p.split('=')));
   const t = Number(parts.t);
   if (!t || !parts.v1 || Math.abs(Date.now() / 1000 - t) > toleranceSec) return false;
@@ -195,15 +191,15 @@ function verifySmoney(secret, header, rawBody, toleranceSec = 300) {
 }
 
 const app = express();
-app.post('/smoney/webhook', express.raw({ type: 'application/json' }), (req, res) => {
-  if (!verifySmoney(process.env.SMONEY_WEBHOOK_SECRET, req.get('Smoney-Signature'), req.body.toString('utf8'))) return res.sendStatus(400);
+app.post('/okxmoney/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!verifyOkxmoney(process.env.OKXMONEY_WEBHOOK_SECRET, req.get('Okxmoney-Signature'), req.body.toString('utf8'))) return res.sendStatus(400);
   const event = JSON.parse(req.body); // { id, type, created_at, data }
   // payment.created | payment.claimed | payment.refunded | checkout.paid | deposit.credited | cashout.updated | card.transaction
   res.sendStatus(200); // reply 2xx within 10s; failures retry with backoff for ~1 day
 });
 ```
 
-With the SDK: `Smoney.webhooks.verify(secret, header, rawBody)` or `Smoney.webhooks.constructEvent(...)`.
+With the SDK: `Okxmoney.webhooks.verify(secret, header, rawBody)` or `Okxmoney.webhooks.constructEvent(...)`.
 
 **Sandbox:** create an `sm_test_` key in the app (Developers). Sandbox keys use a separate ledger auto-funded with $10,000 of fake money. "Send test payment" on the Developers screen and `POST /v1/webhooks/:id/test` fire signed events at your endpoint; the delivery log has a **Resend** button.
 

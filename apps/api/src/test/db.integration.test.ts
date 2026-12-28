@@ -5,14 +5,14 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import type { Platform } from '@smoney/shared';
-import { toMicro } from '@smoney/shared';
+import type { Platform } from '@okxmoney/shared';
+import { toMicro } from '@okxmoney/shared';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
 describe.skipIf(!hasDb)('DB integration', () => {
   // Imported lazily so the file loads without a database.
-  let db: typeof import('@smoney/db');
+  let db: typeof import('@okxmoney/db');
   let ledger: typeof import('../services/ledger');
   let users: typeof import('../services/users');
   let payments: typeof import('../services/payments');
@@ -25,7 +25,7 @@ describe.skipIf(!hasDb)('DB integration', () => {
   const h = (name: string) => `${name}${run}`.toLowerCase().slice(0, 15);
 
   beforeAll(async () => {
-    db = await import('@smoney/db');
+    db = await import('@okxmoney/db');
     ledger = await import('../services/ledger');
     users = await import('../services/users');
     payments = await import('../services/payments');

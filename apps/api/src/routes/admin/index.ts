@@ -4,7 +4,7 @@
  */
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { AmountString, NetworkSchema, TokenSchema } from '@smoney/shared';
+import { AmountString, NetworkSchema, TokenSchema } from '@okxmoney/shared';
 import { requireRole } from '../../lib/auth';
 import { audit } from '../../lib/audit';
 import { amountToMicro, parse, requirePaper, userOf } from '../../services/rails/common';

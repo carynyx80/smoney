@@ -1,8 +1,8 @@
 /** Small shared helpers for the rails services and routes. */
 import type { ZodTypeAny, z } from 'zod';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { BETA_TOPUP_MAX_USD, fromMicro, toMicro } from '@smoney/shared';
-import type { LedgerMode } from '@smoney/db';
+import { BETA_TOPUP_MAX_USD, fromMicro, toMicro } from '@okxmoney/shared';
+import type { LedgerMode } from '@okxmoney/db';
 import { env } from '../../env';
 import { AppError } from '../../lib/errors';
 import { pushRealtime } from '../../lib/events';

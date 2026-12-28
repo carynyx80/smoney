@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { API_RATE_LIMIT_PER_MIN, API_SCOPES, WEBHOOK_EVENTS, WEBHOOK_TOLERANCE_SECONDS } from '@smoney/shared';
+import { API_RATE_LIMIT_PER_MIN, API_SCOPES, WEBHOOK_EVENTS, WEBHOOK_TOLERANCE_SECONDS } from '@okxmoney/shared';
 import { PublicShell } from '@/components/app/PublicShell';
 import { API_URL } from '@/lib/api';
 import '@/components/app/app.css';
@@ -62,14 +62,14 @@ import express from 'express';
 const app = express();
 
 // Keep the raw body: the signature covers the exact bytes we sent.
-app.post('/webhooks/smoney', express.raw({ type: 'application/json' }), (req, res) => {
-  const header = req.header('Smoney-Signature') ?? '';          // "t=1733745600,v1=5f2b..."
+app.post('/webhooks/okxmoney', express.raw({ type: 'application/json' }), (req, res) => {
+  const header = req.header('Okxmoney-Signature') ?? '';          // "t=1733745600,v1=5f2b..."
   const parts = Object.fromEntries(header.split(',').map((p) => p.split('=')));
   const t = Number(parts.t);
   if (!t || Math.abs(Date.now() / 1000 - t) > ${WEBHOOK_TOLERANCE_SECONDS}) return res.status(400).send('stale');
 
   const expected = crypto
-    .createHmac('sha256', process.env.SMONEY_WEBHOOK_SECRET)
+    .createHmac('sha256', process.env.OKXMONEY_WEBHOOK_SECRET)
     .update(\`\${t}.\${req.body}\`)
     .digest('hex');
   const ok = parts.v1 && expected.length === parts.v1.length &&
@@ -81,13 +81,13 @@ app.post('/webhooks/smoney', express.raw({ type: 'application/json' }), (req, re
   res.sendStatus(200);  // reply 2xx within 10 seconds
 });`;
 
-const SDK = `npm install @smoney/sdk
+const SDK = `npm install @okxmoney/sdk
 
-import { Smoney } from '@smoney/sdk';
+import { Okxmoney } from '@okxmoney/sdk';
 
-const smoney = new Smoney(process.env.SMONEY_API_KEY);
+const okxmoney = new Okxmoney(process.env.OKXMONEY_API_KEY);
 
-const payment = await smoney.payments.create({
+const payment = await okxmoney.payments.create({
   to: { platform: 'x', handle: 'jordanlee' },
   amount: '25.00',
   note: 'Thanks!',
@@ -96,7 +96,7 @@ const payment = await smoney.payments.create({
 // payment.status: 'completed' | 'pending_claim'`;
 
 const EMBED = `<script src="https://www.okxmoney.ink/embed.js"
-  data-smoney-button data-to="x:jordanlee" data-amount="5"></script>`;
+  data-okxmoney-button data-to="x:jordanlee" data-amount="5"></script>`;
 
 const ERRORS = `{ "error": { "code": "insufficient_funds", "message": "Not enough balance" } }`;
 
@@ -150,7 +150,7 @@ export default function DocsPage() {
 
           <section id="payments" className="flex flex-col gap-3 scroll-mt-8">
             <h2 className="text-2xl font-semibold">Create a payment</h2>
-            <p className="text-[var(--muted)]"><code className="mono">to.platform</code> is one of x, tiktok, instagram, facebook, telegram, youtube, github, whatsapp (phone in E.164) or smoney. Paid from your Okxmoney balance. If the person is on Okxmoney the status is <code className="mono">completed</code>. If not, it is <code className="mono">pending_claim</code> with a <code className="mono">claim_url</code>; unclaimed payments refund automatically after 30 days.</p>
+            <p className="text-[var(--muted)]"><code className="mono">to.platform</code> is one of x, tiktok, instagram, facebook, telegram, youtube, github, whatsapp (phone in E.164) or okxmoney. Paid from your Okxmoney balance. If the person is on Okxmoney the status is <code className="mono">completed</code>. If not, it is <code className="mono">pending_claim</code> with a <code className="mono">claim_url</code>; unclaimed payments refund automatically after 30 days.</p>
             <Code>{CREATE}</Code>
             <p className="text-sm text-[var(--muted)]">Response</p>
             <Code>{RESPONSE}</Code>
@@ -167,7 +167,7 @@ export default function DocsPage() {
           <section id="webhooks" className="flex flex-col gap-3 scroll-mt-8">
             <h2 className="text-2xl font-semibold">Webhooks</h2>
             <p className="text-[var(--muted)]">Events: {WEBHOOK_EVENTS.map((e, i) => <span key={e}><code className="mono">{e}</code>{i < WEBHOOK_EVENTS.length - 1 ? ', ' : '.'}</span>)} Payload: <code className="mono">{'{ id, type, created_at, data }'}</code>.</p>
-            <p className="text-[var(--muted)]">Every request carries <code className="mono">Smoney-Signature: t=&lt;unix&gt;,v1=&lt;hmac&gt;</code>, where v1 is HMAC-SHA256 of <code className="mono">t.rawBody</code> using your endpoint secret. Reject anything older than {WEBHOOK_TOLERANCE_SECONDS / 60} minutes. Failed deliveries retry with exponential backoff for about a day; you can resend from the delivery log.</p>
+            <p className="text-[var(--muted)]">Every request carries <code className="mono">Okxmoney-Signature: t=&lt;unix&gt;,v1=&lt;hmac&gt;</code>, where v1 is HMAC-SHA256 of <code className="mono">t.rawBody</code> using your endpoint secret. Reject anything older than {WEBHOOK_TOLERANCE_SECONDS / 60} minutes. Failed deliveries retry with exponential backoff for about a day; you can resend from the delivery log.</p>
             <Code>{VERIFY}</Code>
           </section>
 

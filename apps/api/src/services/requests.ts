@@ -1,6 +1,6 @@
 /** Money requests and split bills. Paying a request is an internal payment to the requester. */
-import { prisma, type MoneyRequest, type Platform } from '@smoney/db';
-import { fromMicro, LIMITS, toMicro, type Recipient } from '@smoney/shared';
+import { prisma, type MoneyRequest, type Platform } from '@okxmoney/db';
+import { fromMicro, LIMITS, toMicro, type Recipient } from '@okxmoney/shared';
 import { env } from '../env';
 import { AppError, notFound } from '../lib/errors';
 import { notify } from '../lib/events';
@@ -105,11 +105,11 @@ export async function payRequest(payer: SenderInfo, requestId: string, opts: { i
   if (r.status !== 'PENDING') throw new AppError(409, 'request_closed', `This request is already ${r.status.toLowerCase()}.`);
   const payment = await createPayment(
     payer,
-    { to: { platform: 'smoney', handle: r.requester.primaryHandle }, amount: fromMicro(r.amount, 6), note: r.note ?? undefined, metadata: { requestId: r.id } },
+    { to: { platform: 'okxmoney', handle: r.requester.primaryHandle }, amount: fromMicro(r.amount, 6), note: r.note ?? undefined, metadata: { requestId: r.id } },
     {
       type: 'REQUEST',
       ip: opts.ip,
-      requireOnSmoney: true,
+      requireOnOkxmoney: true,
       inTx: async (tx, p) => {
         const locked = await tx.$queryRaw<{ status: string }[]>`SELECT status::text AS status FROM "MoneyRequest" WHERE id = ${r.id} FOR UPDATE`;
         if (locked[0]?.status !== 'PENDING') throw new AppError(409, 'request_closed', 'This request was already paid or declined.');

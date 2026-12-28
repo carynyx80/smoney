@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BURN_ADDRESS, CHAINS, HOME_CHAIN, txUrl } from '@smoney/shared';
+import { BURN_ADDRESS, CHAINS, HOME_CHAIN, txUrl } from '@okxmoney/shared';
 import { computeFeatures, createProviders, ERC20_TRANSFER_TOPIC, EvmChainWatcher, KNOWN_TOKENS } from './index';
 
 const COMPANY = '0x71f3b571ae92f76086c09051626ec5dc9db9e6dc';
@@ -58,21 +58,21 @@ describe('X Layer home chain', () => {
     expect((await new EvmChainWatcher('xlayer', env).poll([COMPANY], '1000')).cursor).toBe('2000');
   });
 
-  it('reads $SMY supply without the burned tokens', async () => {
+  it('reads $OMY supply without the burned tokens', async () => {
     rpc((_m, [call]) => {
       if (call.data === '0x313ce567') return hex(18);
       if (call.data === '0x18160ddd') return hex(1_000_000_000n * 10n ** 18n);
       expect(call.data.toLowerCase()).toContain(BURN_ADDRESS.slice(2).toLowerCase());
       return hex(250n * 10n ** 18n);
     });
-    const p = createProviders({ ...base, ...env, SMONEY_TOKEN_ADDRESS: TOKEN });
+    const p = createProviders({ ...base, ...env, OKXMONEY_TOKEN_ADDRESS: TOKEN });
     expect(p.token).toMatchObject({ chain: 'xlayer', address: TOKEN });
     expect(await p.token.circulatingSupply()).toBe(999_999_750n);
   });
 
   it('never shows a Solana mint as an X Layer token', () => {
     const mint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-    expect(createProviders({ ...base, ...env, SMONEY_TOKEN_ADDRESS: mint }).token.address).toBeNull();
-    expect(createProviders({ ...base, RPC_SOLANA: 'https://rpc.example', SMONEY_TOKEN_CHAIN: 'solana', SMONEY_TOKEN_ADDRESS: mint }).token).toMatchObject({ chain: 'solana', address: mint });
+    expect(createProviders({ ...base, ...env, OKXMONEY_TOKEN_ADDRESS: mint }).token.address).toBeNull();
+    expect(createProviders({ ...base, RPC_SOLANA: 'https://rpc.example', OKXMONEY_TOKEN_CHAIN: 'solana', OKXMONEY_TOKEN_ADDRESS: mint }).token).toMatchObject({ chain: 'solana', address: mint });
   });
 });

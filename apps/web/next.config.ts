@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+/** Where the server-side proxy sends /sm-api. On Railway this is the private address, so the API sees the visitor's IP. */
+const proxyTarget = process.env.API_INTERNAL_URL || api;
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -12,12 +14,15 @@ const csp = [
 ].join('; ');
 
 const config: NextConfig = {
-  transpilePackages: ['@smoney/shared'],
+  transpilePackages: ['@okxmoney/shared'],
   reactStrictMode: true,
-  // Same-origin proxy so session cookies are first-party on Vercel. WebSockets go direct to NEXT_PUBLIC_API_URL.
-  async rewrites() { return [{ source: '/sm-api/:path*', destination: `${api}/:path*` }]; },
+  // Same-origin proxy so session cookies are first-party . WebSockets go direct to NEXT_PUBLIC_API_URL.
+  async rewrites() { return [{ source: '/sm-api/:path*', destination: `${proxyTarget}/:path*` }]; },
   // Personal pay links: okxmoney.ink/@name opens that person's pay page.
-  async redirects() { return [{ source: '/@:handle', destination: '/tip/:handle', permanent: false }]; },
+  async redirects() { return [
+    { source: '/:path*', has: [{ type: 'host', value: 'okxmoney.ink' }], destination: 'https://www.okxmoney.ink/:path*', permanent: true },
+    { source: '/@:handle', destination: '/tip/:handle', permanent: false },
+  ]; },
   eslint: { ignoreDuringBuilds: true },
   async headers() {
     return [{ source: '/:path*', headers: [

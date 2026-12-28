@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { z } from 'zod';
-import { BLOCKED_COUNTRIES } from '@smoney/shared';
+import { BLOCKED_COUNTRIES } from '@okxmoney/shared';
 import { api } from '@/lib/api';
 import { mutate } from '@/lib/hooks';
 import { SelectField, TextField, InlineError, Notice } from './primitives';

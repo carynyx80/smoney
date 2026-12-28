@@ -3,7 +3,7 @@
  * Same lifecycle as EVM: sign -> persist the signed tx -> broadcast -> follow its status. A signed Solana tx
  * is only valid while its blockhash is (~60-90 s), so "expired" means it can never land and may be re-signed.
  */
-import type { TokenId } from '@smoney/shared';
+import type { TokenId } from '@okxmoney/shared';
 import { envStr, requireEnv, type EnvBag } from '../util';
 import { JsonRpc } from './evm';
 import { SOLANA_MINTS } from './solana';

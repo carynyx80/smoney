@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { PLATFORM_LABEL, type Platform } from '@smoney/shared';
+import { PLATFORM_LABEL, type Platform } from '@okxmoney/shared';
 import { Logo } from '@/components/ui/Logo';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { ApiError } from '@/lib/api';

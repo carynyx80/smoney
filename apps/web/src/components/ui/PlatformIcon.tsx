@@ -1,17 +1,17 @@
-import type { Platform } from '@smoney/shared';
+import type { Platform } from '@okxmoney/shared';
 import { LogoMark } from './Logo';
 
 export type IconPlatform = Platform | 'applepay' | 'googlepay' | 'mastercard';
 
 const LABEL: Record<IconPlatform, string> = {
   x: 'X', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', telegram: 'Telegram', youtube: 'YouTube',
-  github: 'GitHub', whatsapp: 'WhatsApp', smoney: 'Okxmoney', applepay: 'Apple Pay', googlepay: 'Google Pay', mastercard: 'Mastercard',
+  github: 'GitHub', whatsapp: 'WhatsApp', okxmoney: 'Okxmoney', applepay: 'Apple Pay', googlepay: 'Google Pay', mastercard: 'Mastercard',
 };
 
 /** Simple monochrome glyphs drawn for Okxmoney (currentColor). */
 export function PlatformIcon({ platform, size = 18, className, title }: { platform: IconPlatform; size?: number; className?: string; title?: string }) {
   const label = title ?? LABEL[platform] ?? platform;
-  if (platform === 'smoney') {
+  if (platform === 'okxmoney') {
     return (
       <span role="img" aria-label={label} className={className} style={{ display: 'inline-flex', width: size, height: size }}>
         <LogoMark size={size} mono />

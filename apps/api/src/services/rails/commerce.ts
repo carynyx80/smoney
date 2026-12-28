@@ -3,8 +3,8 @@
  * All money moves are internal ledger transfers between Okxmoney balances (0% fee).
  */
 import { randomBytes } from 'node:crypto';
-import { prisma, type Checkout, type LedgerMode, type PaymentLink, type Prisma } from '@smoney/db';
-import { CHECKOUT_APPROVAL_MINUTES, formatUsd, normaliseHandle, toMicro } from '@smoney/shared';
+import { prisma, type Checkout, type LedgerMode, type PaymentLink, type Prisma } from '@okxmoney/db';
+import { CHECKOUT_APPROVAL_MINUTES, formatUsd, normaliseHandle, toMicro } from '@okxmoney/shared';
 import { AppError } from '../../lib/errors';
 import { randomToken } from '../../lib/crypto';
 import { emitWebhookEvent, notify, pushRealtime } from '../../lib/events';
@@ -89,7 +89,7 @@ async function internalPay(opts: { payerId: string; recipientId: string; amount:
     return tx.payment.create({
       data: {
         type: opts.type, status: 'COMPLETED', mode: opts.mode, senderId: opts.payerId, recipientId: opts.recipientId,
-        toPlatform: 'smoney', toHandle: recipient.primaryHandle, toDisplayName: recipient.displayName, toAvatarUrl: recipient.avatarUrl,
+        toPlatform: 'okxmoney', toHandle: recipient.primaryHandle, toDisplayName: recipient.displayName, toAvatarUrl: recipient.avatarUrl,
         amount: opts.amount, fee: 0n, note: opts.note ?? null, metadata: opts.metadata as Prisma.InputJsonValue, ledgerTxId: ltx.id, checkoutId: opts.checkoutId ?? null,
       },
     });
@@ -108,7 +108,7 @@ export async function payLink(payerId: string, slug: string, input: { amount?: b
   const payer = await prisma.user.findUniqueOrThrow({ where: { id: payerId }, select: { primaryHandle: true, displayName: true } });
   await sideEffects(log,
     () => notify(l.userId, 'payment.received', `${payer.displayName} sent you ${formatUsd(amount)}`, l.type === 'TIP' ? 'A tip from your link.' : 'Paid through your link.', { paymentId: payment.id }),
-    () => emitWebhookEvent(l.userId, 'payment.created', { id: payment.id, object: 'payment', status: 'completed', amount: usd(amount), currency: 'USDC', from: { platform: 'smoney', handle: payer.primaryHandle }, link: l.slug }, l.mode),
+    () => emitWebhookEvent(l.userId, 'payment.created', { id: payment.id, object: 'payment', status: 'completed', amount: usd(amount), currency: 'USDC', from: { platform: 'okxmoney', handle: payer.primaryHandle }, link: l.slug }, l.mode),
     () => audit({ actorId: payerId, action: 'link.paid', target: l.id, after: { amount: usd(amount), paymentId: payment.id } }),
     () => pushBalance(payerId, l.mode),
     () => pushBalance(l.userId, l.mode),
@@ -116,8 +116,8 @@ export async function payLink(payerId: string, slug: string, input: { amount?: b
   return { status: 'completed', paymentId: payment.id, amount: usd(amount) };
 }
 
-async function findSmoneyUser(username: string) {
-  const h = normaliseHandle(username).replace(/^smoney:/, '');
+async function findOkxmoneyUser(username: string) {
+  const h = normaliseHandle(username).replace(/^okxmoney:/, '');
   if (!h) return null;
   const byPrimary = await prisma.user.findFirst({ where: { primaryHandle: { equals: h, mode: 'insensitive' }, deletedAt: null, status: { not: 'DELETED' } } });
   if (byPrimary) return byPrimary;
@@ -126,7 +126,7 @@ async function findSmoneyUser(username: string) {
 }
 
 export async function tipPage(handle: string) {
-  const user = await findSmoneyUser(handle);
+  const user = await findOkxmoneyUser(handle);
   if (!user) throw new AppError(404, 'not_found', 'No Okxmoney user with that username.');
   const link = await prisma.paymentLink.findFirst({ where: { userId: user.id, type: 'TIP', active: true, mode: 'LIVE' }, orderBy: { createdAt: 'desc' } });
   return {
@@ -139,7 +139,7 @@ export async function tipPage(handle: string) {
 
 /** Tip by handle (no link needed): creates/uses the recipient's TIP link so stats are tracked. */
 export async function ensureTipLink(handle: string) {
-  const user = await findSmoneyUser(handle);
+  const user = await findOkxmoneyUser(handle);
   if (!user) throw new AppError(404, 'not_found', 'No Okxmoney user with that username.');
   const link = await prisma.paymentLink.findFirst({ where: { userId: user.id, type: 'TIP', active: true, mode: 'LIVE' } });
   if (link) return link.slug;
@@ -225,7 +225,7 @@ export async function viewCheckout(id: string) {
 export async function identifyCheckoutPayer(id: string, username: string, log?: Log) {
   const c = await freshCheckout(id);
   if (c.status !== 'OPEN') throw new AppError(409, 'checkout_not_open', c.status === 'PAID' ? 'This checkout is already paid.' : c.status === 'AWAITING_APPROVAL' ? 'An approval is already pending. Check your Okxmoney app.' : 'This checkout is no longer open.');
-  const payer = await findSmoneyUser(username);
+  const payer = await findOkxmoneyUser(username);
   if (!payer || payer.status === 'FROZEN') throw new AppError(404, 'user_not_found', 'No Okxmoney user with that username. Check the spelling or sign up first.');
   if (payer.id === c.merchantId) throw new AppError(400, 'self_payment', 'You cannot pay your own checkout.');
   const approvalToken = randomToken(24);
@@ -269,7 +269,7 @@ export async function approveCheckout(payerId: string, idOrToken: string, log?: 
     const ltx = await transfer(tx, { fromAccountId: from.id, toAccountId: to.id, amount: c.amount, type: 'CHECKOUT', mode: c.mode, idempotencyKey: `checkout:${c.id}`, metadata: { checkoutId: c.id } });
     const p = await tx.payment.create({
       data: {
-        type: 'CHECKOUT', status: 'COMPLETED', mode: c.mode, senderId: payerId, recipientId: c.merchantId, toPlatform: 'smoney', toHandle: merchant.primaryHandle,
+        type: 'CHECKOUT', status: 'COMPLETED', mode: c.mode, senderId: payerId, recipientId: c.merchantId, toPlatform: 'okxmoney', toHandle: merchant.primaryHandle,
         toDisplayName: merchant.displayName, toAvatarUrl: merchant.avatarUrl, amount: c.amount, fee: 0n, note: c.description, metadata: (c.metadata ?? undefined) as Prisma.InputJsonValue | undefined,
         ledgerTxId: ltx.id, checkoutId: c.id,
       },
@@ -278,10 +278,10 @@ export async function approveCheckout(payerId: string, idOrToken: string, log?: 
     return p;
   });
   const payer = await prisma.user.findUniqueOrThrow({ where: { id: payerId }, select: { primaryHandle: true, displayName: true } });
-  const data = { id: c.id, object: 'checkout', status: 'paid', amount: usd(c.amount), currency: c.currency, description: c.description, payment_id: payment.id, payer: { platform: 'smoney', handle: payer.primaryHandle }, metadata: c.metadata ?? null };
+  const data = { id: c.id, object: 'checkout', status: 'paid', amount: usd(c.amount), currency: c.currency, description: c.description, payment_id: payment.id, payer: { platform: 'okxmoney', handle: payer.primaryHandle }, metadata: c.metadata ?? null };
   await sideEffects(log,
     () => emitWebhookEvent(c.merchantId, 'checkout.paid', data, c.mode),
-    () => emitWebhookEvent(c.merchantId, 'payment.created', { id: payment.id, object: 'payment', status: 'completed', amount: usd(c.amount), fee: '0.00', currency: 'USDC', checkout_id: c.id, from: { platform: 'smoney', handle: payer.primaryHandle }, created_at: payment.createdAt.toISOString() }, c.mode),
+    () => emitWebhookEvent(c.merchantId, 'payment.created', { id: payment.id, object: 'payment', status: 'completed', amount: usd(c.amount), fee: '0.00', currency: 'USDC', checkout_id: c.id, from: { platform: 'okxmoney', handle: payer.primaryHandle }, created_at: payment.createdAt.toISOString() }, c.mode),
     () => notify(c.merchantId, 'payment.received', `${payer.displayName} paid ${formatUsd(c.amount)}`, c.description, { checkoutId: c.id, paymentId: payment.id }),
     () => pushRealtime(c.merchantId, { type: 'checkout', checkoutId: c.id, status: 'paid' }),
     () => pushRealtime(payerId, { type: 'checkout', checkoutId: c.id, status: 'paid' }),

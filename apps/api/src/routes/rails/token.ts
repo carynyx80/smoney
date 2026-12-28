@@ -1,7 +1,7 @@
-/** $SMY token, burn tracker and the public fee calculator. */
+/** $OMY token, burn tracker and the public fee calculator. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { AmountString } from '@smoney/shared';
+import { AmountString } from '@okxmoney/shared';
 import { requireSession } from '../../lib/auth';
 import { amountToMicro, parse, userOf } from '../../services/rails/common';
 import { burnOverview, claimRewards, feeQuote, stake, tokenOverview, unstake } from '../../services/rails/token';

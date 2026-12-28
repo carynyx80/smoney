@@ -6,8 +6,8 @@
  * Bearer-authenticated requests skip CSRF (no ambient credentials).
  */
 import type { FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
-import { prisma, type KycLevel, type Role, type UserStatus } from '@smoney/db';
-import type { ApiScope } from '@smoney/shared';
+import { prisma, type KycLevel, type Role, type UserStatus } from '@okxmoney/db';
+import type { ApiScope } from '@okxmoney/shared';
 import { AppError, forbidden, unauthorized } from './errors';
 import { safeEqual, sha256 } from './crypto';
 import { COOKIE, verifyAccessToken } from './session';

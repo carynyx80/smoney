@@ -1,4 +1,4 @@
-import { BLOCKED_COUNTRIES, quoteOnRamp } from '@smoney/shared';
+import { BLOCKED_COUNTRIES, quoteOnRamp } from '@okxmoney/shared';
 import type { OnRampEvent, OnRampMethod, OnRampProvider, OnRampQuote, OnRampSession } from '../types';
 import { MOCK_FX } from '../offramp/data';
 import { makeId } from '../util';
@@ -32,7 +32,7 @@ export class MockOnRamp implements OnRampProvider {
       youPayFiat: fiatFor(q.youPay, currency),
       fiatCurrency: currency.toUpperCase(),
       providerFee: q.providerFee,
-      smoneySpread: q.smoneySpread,
+      okxmoneySpread: q.okxmoneySpread,
       method,
       expiresAt: new Date(Date.now() + QUOTE_TTL_MS),
     };

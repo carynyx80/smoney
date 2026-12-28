@@ -38,10 +38,10 @@ const Schema = z
     OTP_PROVIDER: z.string().default('mock'),
     EMAIL_PROVIDER: z.string().default('mock'),
     PUSH_PROVIDER: z.string().default('mock'),
-    /** Comma-separated ISO alpha-2 list; empty = use the default from @smoney/shared */
+    /** Comma-separated ISO alpha-2 list; empty = use the default from @okxmoney/shared */
     BLOCKED_COUNTRIES: optStr,
-    SMONEY_TOKEN_ADDRESS: optStr,
-    SMONEY_TOKEN_CHAIN: z.string().default('xlayer'),
+    OKXMONEY_TOKEN_ADDRESS: optStr,
+    OKXMONEY_TOKEN_CHAIN: z.string().default('xlayer'),
     BUYBACK_THRESHOLD_USD: z.string().default('100'),
     ADMIN_BOOTSTRAP_EMAIL: optStr,
   })

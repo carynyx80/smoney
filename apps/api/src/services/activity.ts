@@ -1,6 +1,6 @@
 /** Unified activity feed across payments, card, add money and cash out. */
-import { prisma } from '@smoney/db';
-import { fromMicro, PLATFORM_LABEL, type Platform } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { fromMicro, PLATFORM_LABEL, type Platform } from '@okxmoney/shared';
 import { env } from '../env';
 
 export type ActivityKind = 'sent' | 'received' | 'card' | 'add_money' | 'cash_out' | 'fee' | 'refund';
@@ -75,7 +75,7 @@ export async function getActivity(userId: string, opts: { filter?: ActivityFilte
   if (want('received')) {
     const recv = await prisma.payment.findMany({ where: { recipientId: userId, mode: 'LIVE', createdAt }, orderBy: { createdAt: 'desc' }, take, include: { sender: { select: { primaryHandle: true, displayName: true, avatarUrl: true } } } });
     for (const p of recv) {
-      items.push({ _t: p.createdAt, id: `recv_${p.id}`, kind: 'received', title: `From @${p.sender.primaryHandle}`, subtitle: p.note ?? (p.status === 'CLAIMED' ? 'Claimed' : 'Okxmoney'), amount: signed(p.amount, '+'), status: PAYMENT_STATUS[p.status] ?? 'completed', createdAt: p.createdAt.toISOString(), counterparty: { platform: 'smoney', handle: p.sender.primaryHandle, displayName: p.sender.displayName, avatarUrl: p.sender.avatarUrl }, receiptUrl: receipt(p.id) });
+      items.push({ _t: p.createdAt, id: `recv_${p.id}`, kind: 'received', title: `From @${p.sender.primaryHandle}`, subtitle: p.note ?? (p.status === 'CLAIMED' ? 'Claimed' : 'Okxmoney'), amount: signed(p.amount, '+'), status: PAYMENT_STATUS[p.status] ?? 'completed', createdAt: p.createdAt.toISOString(), counterparty: { platform: 'okxmoney', handle: p.sender.primaryHandle, displayName: p.sender.displayName, avatarUrl: p.sender.avatarUrl }, receiptUrl: receipt(p.id) });
     }
   }
   if (want('card')) {

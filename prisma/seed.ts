@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { prisma, type LedgerMode, type Platform, type Prisma } from '../packages/db/src/index';
 import { CLAIM_TTL_DAYS, computeFee, quoteCashOut, splitFee, toMicro, usdtToUsdc, type NetworkId } from '../packages/shared/src/index';
-// Relative import (the seed lives outside any workspace package, so bare '@smoney/*' specifiers do not resolve here).
+// Relative import (the seed lives outside any workspace package, so bare '@okxmoney/*' specifiers do not resolve here).
 import { mockPlatformUserId } from '../packages/providers/src/index';
 import { advisoryLock, collectFee, creditUserFrom, getOrCreateAccount, postTransaction, transfer, userAccount, type Tx } from '../apps/api/src/services/ledger';
 import { encrypt, randomToken, sha256 } from '../apps/api/src/lib/crypto';
@@ -38,7 +38,7 @@ const USERS: SeedUser[] = [
   { handle: 'kofi', displayName: 'Kofi Mensah', country: 'GH', identities: [{ platform: 'telegram', handle: 'kofi_m' }] },
   { handle: 'lena', displayName: 'Lena Fischer', country: 'DE', identities: [{ platform: 'youtube', handle: 'lenamakes', followers: 22000 }] },
   { handle: 'devon', displayName: 'Devon Park', country: 'US', identities: [{ platform: 'facebook', handle: 'devon.park' }] },
-  { handle: 'admin', displayName: 'Okxmoney Admin', country: 'US', role: 'ADMIN', kyc: 'FULL', identities: [{ platform: 'x', handle: 'smoney_admin' }] },
+  { handle: 'admin', displayName: 'Okxmoney Admin', country: 'US', role: 'ADMIN', kyc: 'FULL', identities: [{ platform: 'x', handle: 'okxmoney_admin' }] },
 ];
 
 function fakeAddress(network: NetworkId, seed: string): string {
@@ -149,14 +149,14 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
   const out = await prisma.$transaction(
     async (tx) => {
       // Serialise concurrent boots (SEED_ON_START on several instances) and re-check inside the lock.
-      await advisoryLock(tx, 'smoney:seed');
+      await advisoryLock(tx, 'okxmoney:seed');
       if (await tx.user.findUnique({ where: { primaryHandle: 'jordanlee' }, select: { id: true } })) return null;
       const by: Record<string, { id: string }> = {};
       for (const u of USERS) by[u.handle] = await createSeedUser(tx, u);
       const jordan = by.jordanlee!;
 
       // ---- Add money: an on-ramp order + deposits on every network ----
-      const onramp = await tx.onRampOrder.create({ data: { userId: jordan.id, provider: 'mock', providerOrderId: 'mock_ord_seed_1', method: 'card', amountUsdc: toMicro('250'), youPayFiat: 255.05, fiatCurrency: 'USD', providerFee: toMicro('4.05'), smoneySpread: toMicro('1.25'), status: 'COMPLETED', providerEventId: 'mock_evt_seed_1', createdAt: ago(20) } });
+      const onramp = await tx.onRampOrder.create({ data: { userId: jordan.id, provider: 'mock', providerOrderId: 'mock_ord_seed_1', method: 'card', amountUsdc: toMicro('250'), youPayFiat: 255.05, fiatCurrency: 'USD', providerFee: toMicro('4.05'), okxmoneySpread: toMicro('1.25'), status: 'COMPLETED', providerEventId: 'mock_evt_seed_1', createdAt: ago(20) } });
       const onrampTx = await creditUserFrom(tx, { userId: jordan.id, amount: toMicro('250'), source: 'ONRAMP_CLEARING', type: 'ONRAMP', idempotencyKey: `onramp:${onramp.id}`, metadata: { orderId: onramp.id, provider: 'mock' } });
       await tx.onRampOrder.update({ where: { id: onramp.id }, data: { ledgerTxId: onrampTx.id } });
       for (const u of USERS.filter((x) => x.handle !== 'jordanlee' && x.handle !== 'admin')) {
@@ -286,7 +286,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       const sandboxKey = `sm_test_${randomToken(24)}`;
       await tx.apiKey.create({ data: { userId: jordan.id, name: 'Demo sandbox key', prefix: sandboxKey.slice(0, 12), keyHash: sha256(sandboxKey), scopes: ['read', 'payments:write', 'links:write', 'webhooks:write'], mode: 'SANDBOX' } });
       await creditUserFrom(tx, { userId: jordan.id, amount: toMicro('10000'), source: 'COMPANY_FLOAT', type: 'SANDBOX_FUNDING', mode: 'SANDBOX', idempotencyKey: `sandbox-fund:${jordan.id}` });
-      await tx.webhook.create({ data: { userId: jordan.id, url: 'https://example.com/webhooks/smoney', secretEnc: encrypt(`whsec_${randomToken(24)}`), events: ['payment.created', 'payment.claimed', 'payment.refunded'], mode: 'SANDBOX' } });
+      await tx.webhook.create({ data: { userId: jordan.id, url: 'https://example.com/webhooks/okxmoney', secretEnc: encrypt(`whsec_${randomToken(24)}`), events: ['payment.created', 'payment.claimed', 'payment.refunded'], mode: 'SANDBOX' } });
 
       // ---- Token: burns, staking, rewards ----
       const burns = [

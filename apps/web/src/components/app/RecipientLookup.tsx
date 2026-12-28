@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { LOOKUP, PLATFORM_LABEL, parseLookupQuery, type LookupResponse, type Platform, type ProfileMatch } from '@smoney/shared';
+import { LOOKUP, PLATFORM_LABEL, parseLookupQuery, type LookupResponse, type Platform, type ProfileMatch } from '@okxmoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/lib/hooks';
@@ -30,7 +30,7 @@ const HINTS: Record<string, string> = {
   unsupported_site: "We can't send to profiles on that site yet. Try X, TikTok, Instagram, Facebook, Telegram, YouTube, GitHub or a WhatsApp number.",
   no_handle: "That link doesn't point to a profile.",
   bad_phone: 'Phone numbers need a country code, like +234 801 234 5678.',
-  bad_smoney_link: 'Okxmoney links look like okxmoney.ink/@name.',
+  bad_okxmoney_link: 'Okxmoney links look like okxmoney.ink/@name.',
 };
 
 interface Props {
@@ -237,7 +237,7 @@ export function MatchMeta({ m }: { m: ProfileMatch }) {
 }
 
 export function MatchCard({ m, onClick }: { m: ProfileMatch; onClick: () => void }) {
-  const label = `${m.displayName}, @${m.handle} on ${PLATFORM_LABEL[m.platform as Platform]}${m.onSmoney ? ', on Okxmoney' : ''}${m.unconfirmed ? ', not checked' : ''}`;
+  const label = `${m.displayName}, @${m.handle} on ${PLATFORM_LABEL[m.platform as Platform]}${m.onOkxmoney ? ', on Okxmoney' : ''}${m.unconfirmed ? ', not checked' : ''}`;
   return (
     <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
       className="card card-hover flex w-full cursor-pointer items-center gap-3 p-3.5 text-left sm:p-4" aria-label={label}>
@@ -247,7 +247,7 @@ export function MatchCard({ m, onClick }: { m: ProfileMatch; onClick: () => void
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-[15px] font-semibold">{m.displayName}</span>
-          {m.onSmoney && <Verified />}
+          {m.onOkxmoney && <Verified />}
         </span>
         <MatchMeta m={m} />
       </span>
@@ -264,9 +264,9 @@ function SingleMatch({ m, onConfirm, label }: { m: ProfileMatch; onConfirm: () =
         ? <span className="grid h-[72px] w-[72px] place-items-center rounded-full border border-[var(--line)] bg-[var(--surface-2)]"><PlatformIcon platform={m.platform} size={30} /></span>
         : <Avatar src={m.avatarUrl} name={m.displayName} platform={m.platform} size={72} />}
       <div>
-        <p className="flex items-center justify-center gap-2 text-lg font-semibold">{m.displayName} {m.onSmoney && <Verified label={false} />}</p>
+        <p className="flex items-center justify-center gap-2 text-lg font-semibold">{m.displayName} {m.onOkxmoney && <Verified label={false} />}</p>
         <div className="mt-1 flex justify-center"><MatchMeta m={m} /></div>
-        {m.onSmoney ? <p className="mt-2 text-[13px] text-[var(--success)]">On Okxmoney. Arrives instantly.</p>
+        {m.onOkxmoney ? <p className="mt-2 text-[13px] text-[var(--success)]">On Okxmoney. Arrives instantly.</p>
           : m.unconfirmed ? <p className="mt-2 max-w-sm text-[13px] text-[var(--muted)]">We can&apos;t look up {PLATFORM_LABEL[m.platform as Platform]} profiles, so check the spelling. The money waits safely until @{m.handle} signs in with {PLATFORM_LABEL[m.platform as Platform]}, and comes back to you if no one claims it.</p>
           : <p className="mt-2 text-[13px] text-[var(--muted)]">Not on Okxmoney yet. They&apos;ll get a claim link.</p>}
         {m.unconfirmed && <div className="mt-2"><OpenProfile m={m} /></div>}

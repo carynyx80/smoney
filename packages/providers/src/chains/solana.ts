@@ -1,5 +1,5 @@
 import { createPublicKey, verify as edVerify } from 'node:crypto';
-import type { TokenId } from '@smoney/shared';
+import type { TokenId } from '@okxmoney/shared';
 import type { ChainWatcher, ObservedDeposit } from '../types';
 import { base58Decode, envStr, requireEnv, scaleDecimals, type EnvBag } from '../util';
 import { associatedTokenAddress, splTransfersIn, type ParsedTx } from './solanaTx';

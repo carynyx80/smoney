@@ -1,8 +1,8 @@
 /** Lookup, payments, balance, activity, claims, requests, notifications. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { prisma } from '@smoney/db';
-import { CreatePaymentRequest, fromMicro, LookupRequest, normalisePhone, Recipient, AmountString } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { CreatePaymentRequest, fromMicro, LookupRequest, normalisePhone, Recipient, AmountString } from '@okxmoney/shared';
 import { requireApiKey, requireSession, requireUser } from '../lib/auth';
 import { hashPhone } from '../lib/crypto';
 import { AppError } from '../lib/errors';

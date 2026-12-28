@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { prisma } from '@smoney/db';
-import { API_SCOPES, CreateWebhookRequest, fromMicro, Recipient, AmountString } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { API_SCOPES, CreateWebhookRequest, fromMicro, Recipient, AmountString } from '@okxmoney/shared';
 import { requireApiKey, requireSession } from '../lib/auth';
 import { parse, RATE_LIMITS } from '../lib/http';
 import { createApiKey, listApiKeys, revokeApiKey } from '../services/apikeys';

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { quoteSend, formatUsd, type TierId } from '@smoney/shared';
+import { quoteSend, formatUsd, type TierId } from '@okxmoney/shared';
 import { SlideToSend } from '@/components/ui/SlideToSend';
 import { PublicShell } from '@/components/app/PublicShell';
 import { Avatar, EmptyState, ErrorState, InlineError, KV, Notice, Skeleton } from '@/components/app/primitives';

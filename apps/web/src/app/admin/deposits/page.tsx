@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { CHAINS, getChain, HOME_CHAIN } from '@smoney/shared';
+import { CHAINS, getChain, HOME_CHAIN } from '@okxmoney/shared';
 import { AdminTable, Mono } from '@/components/app/admin';
 import { Card, InlineError, SectionTitle, StatusChip, Tabs, TextField, useToast } from '@/components/app/primitives';
 import { api } from '@/lib/api';

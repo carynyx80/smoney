@@ -1,9 +1,9 @@
 /**
- * Outgoing webhooks. Each delivery is signed with `Smoney-Signature: t=<unix>,v1=<hmac(t.body)>`,
+ * Outgoing webhooks. Each delivery is signed with `Okxmoney-Signature: t=<unix>,v1=<hmac(t.body)>`,
  * must get a 2xx within 10 seconds, and retries with exponential backoff for about a day.
  */
-import { prisma, type LedgerMode, type Prisma, type WebhookDelivery } from '@smoney/db';
-import { WEBHOOK_EVENTS, type WebhookEventType } from '@smoney/shared';
+import { prisma, type LedgerMode, type Prisma, type WebhookDelivery } from '@okxmoney/db';
+import { WEBHOOK_EVENTS, type WebhookEventType } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError, notFound } from '../lib/errors';
@@ -79,7 +79,7 @@ export async function deliverOne(deliveryId: string, fetchImpl: typeof fetch = f
     const secret = decrypt(d.webhook.secretEnc);
     const res = await fetchImpl(d.webhook.url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'user-agent': 'Smoney-Webhooks/1.0', 'Smoney-Signature': signWebhook(secret, ts, body), 'Smoney-Event-Id': d.eventId, 'Smoney-Event-Type': d.eventType },
+      headers: { 'content-type': 'application/json', 'user-agent': 'Okxmoney-Webhooks/1.0', 'Okxmoney-Signature': signWebhook(secret, ts, body), 'Okxmoney-Event-Id': d.eventId, 'Okxmoney-Event-Type': d.eventType },
       body,
       signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
       redirect: 'manual',

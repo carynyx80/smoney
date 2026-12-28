@@ -1,6 +1,6 @@
 /** Developer API keys: `sm_test_…` (sandbox ledger) / `sm_live_…`. Only sha256 is stored; shown once. */
-import { prisma, type LedgerMode } from '@smoney/db';
-import { API_SCOPES, type ApiScope } from '@smoney/shared';
+import { prisma, type LedgerMode } from '@okxmoney/db';
+import { API_SCOPES, type ApiScope } from '@okxmoney/shared';
 import { audit } from '../lib/audit';
 import { AppError, notFound } from '../lib/errors';
 import { randomToken, sha256 } from '../lib/crypto';

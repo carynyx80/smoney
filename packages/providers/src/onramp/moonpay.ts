@@ -1,4 +1,4 @@
-import { BLOCKED_COUNTRIES, quoteOnRamp, toMicro } from '@smoney/shared';
+import { BLOCKED_COUNTRIES, quoteOnRamp, toMicro } from '@okxmoney/shared';
 import type { OnRampEvent, OnRampMethod, OnRampProvider, OnRampQuote, OnRampSession } from '../types';
 import { envStr, headerValue, hmacBase64, httpJson, makeId, parseSigHeader, requireEnv, safeEqualStr, hmacHex, type EnvBag } from '../util';
 import { QUOTE_TTL_MS, fiatFor } from './mock';
@@ -29,7 +29,7 @@ export class MoonPayOnRamp implements OnRampProvider {
     const res = await httpJson<{ feeAmount: number; networkFeeAmount: number; totalAmount: number }>('MoonPay', `https://api.moonpay.com/v3/currencies/usdc_base/buy_quote?${q}`);
     const providerFee = toMicro((res.feeAmount + res.networkFeeAmount).toFixed(6));
     const local = quoteOnRamp(amountUsdc, 0, providerFee);
-    return { id: makeId('mp_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(local.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee, smoneySpread: local.smoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
+    return { id: makeId('mp_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(local.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee, okxmoneySpread: local.okxmoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
   }
 
   async createSession(_userId: string, quote: OnRampQuote): Promise<OnRampSession> {

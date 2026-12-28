@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TOKEN_LAUNCH } from '@smoney/shared';
+import { TOKEN_LAUNCH } from '@okxmoney/shared';
 
 /** null until a launch date is announced (see TOKEN_LAUNCH). */
 const LAUNCH_MS = TOKEN_LAUNCH.at ? Date.parse(TOKEN_LAUNCH.at) : null;
@@ -16,7 +16,7 @@ function parts(ms: number) {
   ];
 }
 
-/** Time left until $SMY goes live. Renders after mount so server and client HTML match. */
+/** Time left until $OMY goes live. Renders after mount so server and client HTML match. */
 export function useLaunchCountdown() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {

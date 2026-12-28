@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { prisma, type Platform, type Prisma } from '@smoney/db';
-import { LINKABLE_PLATFORMS, normaliseHandle, normalisePhone } from '@smoney/shared';
+import { prisma, type Platform, type Prisma } from '@okxmoney/db';
+import { LINKABLE_PLATFORMS, normaliseHandle, normalisePhone } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { requireSession } from '../lib/auth';
@@ -84,7 +84,7 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.ledgerAccount.findMany({ where: { userId }, include: { entries: { orderBy: { createdAt: 'asc' } } } }),
     ]);
     await audit({ actorId: userId, action: 'user.export', ip: request.ip });
-    reply.header('content-disposition', `attachment; filename="smoney-export-${user.primaryHandle}.json"`);
+    reply.header('content-disposition', `attachment; filename="okxmoney-export-${user.primaryHandle}.json"`);
     return toJsonSafe({ exportedAt: new Date().toISOString(), user, identities: identities.map((i) => ({ ...i, phoneHash: undefined })), paymentsSent: sent, paymentsReceived: received, requests, notifications, sessions, balances: accounts });
   });
 

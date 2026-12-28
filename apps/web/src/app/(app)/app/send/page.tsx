@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { LIMITS, PLATFORM_LABEL, quoteSend, formatUsd, type PaymentObject, type Platform, type TierId } from '@smoney/shared';
+import { LIMITS, PLATFORM_LABEL, quoteSend, formatUsd, type PaymentObject, type Platform, type TierId } from '@okxmoney/shared';
 import { SlideToSend } from '@/components/ui/SlideToSend';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
@@ -49,11 +49,11 @@ export default function SendPage() {
     if (a && toAmountString(a)) setAmount(a);
   }, []);
 
-  const onSmoney = to?.kind === 'profile' ? to.match.onSmoney : false;
+  const onOkxmoney = to?.kind === 'profile' ? to.match.onOkxmoney : false;
   const tier = (me.user.tier ?? 'FREE') as TierId;
   const amountStr = toAmountString(amount || '');
   const micro = amountStr ? parseAmount(amountStr) : 0n;
-  const quote = useMemo(() => quoteSend(micro, onSmoney, tier), [micro, onSmoney, tier]);
+  const quote = useMemo(() => quoteSend(micro, onOkxmoney, tier), [micro, onOkxmoney, tier]);
   const balance = parseAmount(me.balance);
   const verified = kycLevel(me) !== 'NONE';
   const max = verified ? LIMITS.maxPaymentVerified : LIMITS.maxPaymentUnverified;
@@ -131,7 +131,7 @@ export default function SendPage() {
           </div>
           <Card className="!py-3">
             <KV k="Amount" v={formatUsd(quote.amount)} />
-            <KV k={onSmoney ? 'Fee (free on Okxmoney)' : 'Fee (1%, min $0.10)'} v={formatUsd(quote.fee)} />
+            <KV k={onOkxmoney ? 'Fee (free on Okxmoney)' : 'Fee (1%, min $0.10)'} v={formatUsd(quote.fee)} />
             <div className="my-1 h-px bg-[var(--line)]" />
             <KV k="You pay" v={formatUsd(quote.total)} strong />
             <KV k="They get" v={formatUsd(quote.recipientGets)} />
@@ -182,7 +182,7 @@ export default function SendPage() {
               <div className="min-w-0 flex-1">
                 {to.kind === 'profile' ? (
                   <>
-                    <p className="flex items-center gap-2 font-semibold">{to.match.displayName} {to.match.onSmoney && <Verified label={false} />}</p>
+                    <p className="flex items-center gap-2 font-semibold">{to.match.displayName} {to.match.onOkxmoney && <Verified label={false} />}</p>
                     <MatchMeta m={to.match} />
                   </>
                 ) : (
@@ -191,7 +191,7 @@ export default function SendPage() {
               </div>
               <p className="mono text-xl font-medium">{formatUsd(micro)}</p>
             </div>
-            {!onSmoney && <Notice tone="warn">They&apos;ll get a link to claim it. If they don&apos;t claim in 30 days, you get it back.</Notice>}
+            {!onOkxmoney && <Notice tone="warn">They&apos;ll get a link to claim it. If they don&apos;t claim in 30 days, you get it back.</Notice>}
             <KV k="Fee" v={formatUsd(quote.fee)} />
             <KV k="You pay" v={formatUsd(quote.total)} strong />
             <SlideToSend label={label} onConfirm={send} disabled={!ready} successLabel="Sent" />
@@ -227,7 +227,7 @@ function RecipientSummary({ to }: { to: SelectedRecipient }) {
     <div className="card flex items-center gap-3 p-4">
       <Avatar src={m.avatarUrl} name={m.displayName} platform={m.platform} size={48} />
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 font-semibold">{m.displayName} {m.onSmoney && <Verified />}</p>
+        <p className="flex items-center gap-2 font-semibold">{m.displayName} {m.onOkxmoney && <Verified />}</p>
         <MatchMeta m={m} />
       </div>
     </div>

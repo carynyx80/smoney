@@ -3,8 +3,8 @@
  * and outgoing webhook deliveries. Call these AFTER the DB transaction commits.
  */
 import type { WebSocket } from 'ws';
-import { prisma, type LedgerMode, type Prisma } from '@smoney/db';
-import { fromMicro, type NotificationType, type RealtimeMessage, type WebhookEventType } from '@smoney/shared';
+import { prisma, type LedgerMode, type Prisma } from '@okxmoney/db';
+import { fromMicro, type NotificationType, type RealtimeMessage, type WebhookEventType } from '@okxmoney/shared';
 import { env } from '../env';
 import { hasRedis, ioredis, redis } from './redis';
 import { randomToken } from './crypto';

@@ -1,5 +1,5 @@
 {
-  "name": "@smoney/providers",
+  "name": "@okxmoney/providers",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@smoney/shared": "workspace:*",
+    "@okxmoney/shared": "workspace:*",
     "zod": "^3.23.8",
     "viem": "^2.40.0"
   }

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { RealtimeMessage } from '@smoney/shared';
+import type { RealtimeMessage } from '@okxmoney/shared';
 import { api, API_URL } from './api';
 import { mutate, patchCache, refreshSession } from './hooks';
 

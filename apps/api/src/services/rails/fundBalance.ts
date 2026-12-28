@@ -1,6 +1,6 @@
 /** Read-only: USDC balance of a public address (used to show the airdrop pool's funding live). */
-import { getChain, type NetworkId } from '@smoney/shared';
-import { formatUnits, JsonRpc, SOLANA_MINTS, splBalanceOf, tokenContract } from '@smoney/providers';
+import { getChain, type NetworkId } from '@okxmoney/shared';
+import { formatUnits, JsonRpc, SOLANA_MINTS, splBalanceOf, tokenContract } from '@okxmoney/providers';
 import { providerEnv } from '../../lib/providers';
 
 export async function usdcBalanceOf(network: string, address: string): Promise<string | null> {

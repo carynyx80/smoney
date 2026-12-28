@@ -1,7 +1,7 @@
 /** KYC, virtual Mastercard, 3-D Secure codes, issuer webhook, waitlist. */
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { AmountString } from '@smoney/shared';
+import { AmountString } from '@okxmoney/shared';
 import { requireSession, requireUser } from '../../lib/auth';
 import { providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';

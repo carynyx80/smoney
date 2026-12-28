@@ -1,5 +1,5 @@
 {
-  "name": "@smoney/worker",
+  "name": "@okxmoney/worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@smoney/shared": "workspace:*",
-    "@smoney/db": "workspace:*",
-    "@smoney/providers": "workspace:*",
-    "@smoney/api": "workspace:*",
+    "@okxmoney/shared": "workspace:*",
+    "@okxmoney/db": "workspace:*",
+    "@okxmoney/providers": "workspace:*",
+    "@okxmoney/api": "workspace:*",
     "bullmq": "^5.34.0",
     "ioredis": "^5.4.2",
     "pino": "^9.5.0",

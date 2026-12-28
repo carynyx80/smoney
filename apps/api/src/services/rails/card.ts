@@ -2,9 +2,9 @@
  * KYC (only at the card step, or when a limit rule needs it) and the virtual Mastercard.
  * Card details are fetched from the issuer on demand and never stored.
  */
-import { prisma, type Card, type CardTransaction, type Prisma } from '@smoney/db';
-import type { AuthorizationRequest, KycPayload } from '@smoney/providers';
-import { CARD_REVEAL_SECONDS, bpsOf, formatUsd, getTier, type TierId } from '@smoney/shared';
+import { prisma, type Card, type CardTransaction, type Prisma } from '@okxmoney/db';
+import type { AuthorizationRequest, KycPayload } from '@okxmoney/providers';
+import { CARD_REVEAL_SECONDS, bpsOf, formatUsd, getTier, type TierId } from '@okxmoney/shared';
 import { providers } from '../../lib/providers';
 import { redis } from '../../lib/redis';
 import { AppError } from '../../lib/errors';
@@ -145,7 +145,7 @@ export async function updateLimits(userId: string, input: CardLimitsValue) {
   const c = await requireCard(userId);
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tier: true } });
   const max = getTier(user.tier as TierId).monthlyCardLimit;
-  if (input.monthly > max) throw new AppError(400, 'limit_too_high', `Your tier allows up to ${formatUsd(max)} per month. Stake more $SMY to raise it.`);
+  if (input.monthly > max) throw new AppError(400, 'limit_too_high', `Your tier allows up to ${formatUsd(max)} per month. Stake more $OMY to raise it.`);
   if (input.daily > input.monthly) throw new AppError(400, 'invalid_limits', 'The daily limit cannot be higher than the monthly limit.');
   if (input.perTransaction > input.daily) throw new AppError(400, 'invalid_limits', 'The per-purchase limit cannot be higher than the daily limit.');
   await providers.card.setLimits(c.providerCardId, input);

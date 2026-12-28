@@ -4,8 +4,8 @@
  * Worker entry points: pollDeposits, creditConfirmedDeposits, sweepDeposits, simulateDeposit.
  */
 import { randomBytes } from 'node:crypto';
-import { prisma } from '@smoney/db';
-import { formatUsd, getChain, txUrl, usdtToUsdc, type ChainConfig, type NetworkId, type TokenId } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { formatUsd, getChain, txUrl, usdtToUsdc, type ChainConfig, type NetworkId, type TokenId } from '@okxmoney/shared';
 import { providerEnv, providers } from '../../lib/providers';
 import { redis } from '../../lib/redis';
 import { AppError } from '../../lib/errors';
@@ -14,7 +14,7 @@ import { audit } from '../../lib/audit';
 import { getOrCreateAccount, transfer } from '../ledger';
 import { pushBalance, sideEffects, usd } from './common';
 import { watcher } from './providerAccess';
-import { companyWallet, parseSolanaSignature } from '@smoney/providers';
+import { companyWallet, parseSolanaSignature } from '@okxmoney/providers';
 
 const isDirect = () => !providers.paperMode && providers.features.depositMode === 'direct';
 /** EVM addresses compare case-insensitively (stored lowercase); Solana base58 is case-sensitive (stored as is). */

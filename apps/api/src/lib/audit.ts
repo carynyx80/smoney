@@ -1,4 +1,4 @@
-import { prisma, type Prisma } from '@smoney/db';
+import { prisma, type Prisma } from '@okxmoney/db';
 import { toJsonSafe } from './json';
 
 export interface AuditInput {

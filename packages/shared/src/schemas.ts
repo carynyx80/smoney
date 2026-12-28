@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { NETWORK_IDS } from './chains';
 
-export const PlatformSchema = z.enum(['x', 'instagram', 'tiktok', 'facebook', 'telegram', 'youtube', 'github', 'whatsapp', 'smoney']);
+export const PlatformSchema = z.enum(['x', 'instagram', 'tiktok', 'facebook', 'telegram', 'youtube', 'github', 'whatsapp', 'okxmoney']);
 export const AmountString = z.string().regex(/^\d+(\.\d{1,6})?$/, 'Amount like "25.00"');
 export const NetworkSchema = z.enum(NETWORK_IDS);
 export const TokenSchema = z.enum(['USDC', 'USDT']);
@@ -20,8 +20,8 @@ export const ProfileMatch = z.object({
   avatarUrl: z.string().nullable(),
   followerCount: z.number().int().nullable(),
   verified: z.boolean(),
-  onSmoney: z.boolean(),
-  smoneyUserId: z.string().nullable(),
+  onOkxmoney: z.boolean(),
+  okxmoneyUserId: z.string().nullable(),
   /** the platform has no lookup we may use: the handle is valid but the profile was not checked */
   unconfirmed: z.boolean().optional(),
   /** public profile page, so the sender can check it is the right person */
@@ -30,7 +30,7 @@ export const ProfileMatch = z.object({
 export type ProfileMatch = z.infer<typeof ProfileMatch>;
 export const LookupResponse = z.object({
   query: z.string(),
-  kind: z.enum(['handle', 'profile', 'phone', 'smoney', 'invalid']),
+  kind: z.enum(['handle', 'profile', 'phone', 'okxmoney', 'invalid']),
   matches: z.array(ProfileMatch),
   failedProviders: z.array(PlatformSchema),
   phone: z.string().nullable(),

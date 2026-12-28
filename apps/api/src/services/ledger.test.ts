@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FEE_SPLIT_BPS, splitFee, toMicro } from '@smoney/shared';
+import { FEE_SPLIT_BPS, splitFee, toMicro } from '@okxmoney/shared';
 import { FakeLedgerDb } from '../test/fakeLedgerDb';
 import { collectFee, computeDeltas, computeDrift, creditUserFrom, getOrCreateAccount, postTransaction, transfer, userAccount, validateEntries } from './ledger';
 

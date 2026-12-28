@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
-import { COMPLIANCE_NOTE, LIMITS, formatUsd, quoteCashOut, type TierId } from '@smoney/shared';
+import { COMPLIANCE_NOTE, LIMITS, formatUsd, quoteCashOut, type TierId } from '@okxmoney/shared';
 import { SlideToSend } from '@/components/ui/SlideToSend';
 import { useShell } from '@/components/app/AppShell';
 import { AmountInput } from '@/components/app/AmountInput';

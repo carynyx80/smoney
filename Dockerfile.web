@@ -1,0 +1,24 @@
+# Okxmoney website (Next.js). NEXT_PUBLIC_* and API_INTERNAL_URL are baked in at build time.
+FROM node:22-slim
+
+RUN npm i -g pnpm@9.15.4
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "@okxmoney/web..."
+
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_WEB_URL
+ARG NEXT_PUBLIC_PAPER_MODE
+ARG NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS
+ARG API_INTERNAL_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_WEB_URL=$NEXT_PUBLIC_WEB_URL \
+    NEXT_PUBLIC_PAPER_MODE=$NEXT_PUBLIC_PAPER_MODE \
+    NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS=$NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS \
+    API_INTERNAL_URL=$API_INTERNAL_URL \
+    NEXT_TELEMETRY_DISABLED=1
+RUN test -n "$NEXT_PUBLIC_API_URL" && test -n "$NEXT_PUBLIC_WEB_URL" && pnpm --filter @okxmoney/web build
+
+ENV NODE_ENV=production
+WORKDIR /app/apps/web
+CMD ["sh", "-c", "exec node_modules/.bin/next start -p ${PORT:-3000}"]

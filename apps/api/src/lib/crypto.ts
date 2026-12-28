@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { normalisePhone } from '@smoney/shared';
+import { normalisePhone } from '@okxmoney/shared';
 import { env } from '../env';
 
 function encKey(): Buffer {
@@ -52,13 +52,13 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(ha, hb) && a.length === b.length;
 }
 
-/** Returns the `Smoney-Signature` header value: `t=<unix>,v1=<hmac hex of "t.body">`. */
+/** Returns the `Okxmoney-Signature` header value: `t=<unix>,v1=<hmac hex of "t.body">`. */
 export function signWebhook(secret: string, ts: number, body: string): string {
   return `t=${ts},v1=${hmacSha256(secret, `${ts}.${body}`)}`;
 }
 
 /**
- * Verify a `Smoney-Signature` header. Rejects anything older (or newer) than toleranceSec.
+ * Verify a `Okxmoney-Signature` header. Rejects anything older (or newer) than toleranceSec.
  * `now` is a unix time in seconds or milliseconds (auto-detected); defaults to Date.now().
  */
 export function verifyWebhookSignature(secret: string, header: string | undefined | null, body: string, toleranceSec = 300, now: number = Date.now()): boolean {

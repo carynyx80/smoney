@@ -1,10 +1,10 @@
 /**
- * $SMY: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
+ * $OMY: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
  * Worker entry points: runBuyback(force?), distributeHolderRewards().
  * The app works 100% without a live token (address null → "Not live yet").
  */
-import { prisma } from '@smoney/db';
-import { BUYBACK_THRESHOLD_USD, FEE_CONFIG, TIERS, getTier, quoteCashOut, quoteOnRamp, quoteSend, toMicro, type TierId, FEE_SPLIT_BPS } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import { BUYBACK_THRESHOLD_USD, FEE_CONFIG, TIERS, getTier, quoteCashOut, quoteOnRamp, quoteSend, toMicro, type TierId, FEE_SPLIT_BPS } from '@okxmoney/shared';
 import { env } from '../../env';
 import { providers } from '../../lib/providers';
 import { AppError } from '../../lib/errors';
@@ -47,7 +47,7 @@ export async function burnOverview() {
   const today = daily30[daily30.length - 1]!;
   return {
     tokenAddress: providers.token.address ?? null,
-    chain: providers.token.chain ?? (env as { SMONEY_TOKEN_CHAIN?: string }).SMONEY_TOKEN_CHAIN ?? 'xlayer',
+    chain: providers.token.chain ?? (env as { OKXMONEY_TOKEN_CHAIN?: string }).OKXMONEY_TOKEN_CHAIN ?? 'xlayer',
     live: Boolean(providers.token.address),
     totalBurned: (agg._sum.tokensBurned ?? 0n).toString(),
     totalUsdSpent: usd(agg._sum.usdSpent ?? 0n),
@@ -161,7 +161,7 @@ export async function distributeHolderRewards(opts: { force?: boolean; log?: Log
 
 /**
  * Buy back and burn when BURN_RESERVE ≥ threshold (default $100), once a day when anything is there, or when forced.
- * The reserve is moved BURN_RESERVE → COMPANY_FLOAT first (funds leave the books to buy $SMY on X Layer), so two
+ * The reserve is moved BURN_RESERVE → COMPANY_FLOAT first (funds leave the books to buy $OMY on X Layer), so two
  * concurrent runs cannot spend the same money; a failed buy reverses the move.
  */
 export async function runBuyback(force = false, log?: Log) {
@@ -219,7 +219,7 @@ export async function feeQuote(amount: bigint, mode: 'send_new' | 'send' | 'cash
   }
   if (mode === 'add') {
     const q = quoteOnRamp(amount);
-    return { mode, amount: usd(amount), youGet: usd(q.receiveUsdc), providerFee: usd(q.providerFee), smoneySpread: usd(q.smoneySpread), youPay: usd(q.youPay), spreadPct: FEE_CONFIG.onRampSpreadBps / 100 };
+    return { mode, amount: usd(amount), youGet: usd(q.receiveUsdc), providerFee: usd(q.providerFee), okxmoneySpread: usd(q.okxmoneySpread), youPay: usd(q.youPay), spreadPct: FEE_CONFIG.onRampSpreadBps / 100 };
   }
   const c = (country ?? 'US').toUpperCase();
   const currency = currencyForCountry(c);

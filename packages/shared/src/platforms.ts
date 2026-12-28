@@ -1,11 +1,11 @@
-export type Platform = 'x' | 'instagram' | 'tiktok' | 'facebook' | 'telegram' | 'youtube' | 'github' | 'whatsapp' | 'smoney';
-export const PLATFORMS: Platform[] = ['x', 'instagram', 'tiktok', 'facebook', 'telegram', 'youtube', 'github', 'whatsapp', 'smoney'];
+export type Platform = 'x' | 'instagram' | 'tiktok' | 'facebook' | 'telegram' | 'youtube' | 'github' | 'whatsapp' | 'okxmoney';
+export const PLATFORMS: Platform[] = ['x', 'instagram', 'tiktok', 'facebook', 'telegram', 'youtube', 'github', 'whatsapp', 'okxmoney'];
 export const LOGIN_PLATFORMS = ['x', 'instagram', 'tiktok', 'facebook'] as const;
 export const LINKABLE_PLATFORMS = ['x', 'instagram', 'tiktok', 'facebook', 'telegram', 'youtube', 'github'] as const;
 export const RESOLVER_PLATFORMS = ['x', 'tiktok', 'instagram', 'telegram', 'youtube', 'facebook', 'github'] as const;
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
-  x: 'X', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', telegram: 'Telegram', youtube: 'YouTube', github: 'GitHub', whatsapp: 'WhatsApp', smoney: 'Okxmoney',
+  x: 'X', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', telegram: 'Telegram', youtube: 'YouTube', github: 'GitHub', whatsapp: 'WhatsApp', okxmoney: 'Okxmoney',
 };
 
 /** Per-platform handle rules (lower-cased, no @). */
@@ -17,7 +17,7 @@ export const HANDLE_RULES: Record<Exclude<Platform, 'whatsapp'>, RegExp> = {
   telegram: /^[a-z][a-z0-9_]{4,31}$/,
   youtube: /^[a-z0-9._-]{3,30}$/,
   github: /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/,
-  smoney: /^[a-z0-9._]{2,30}$/,
+  okxmoney: /^[a-z0-9._]{2,30}$/,
 };
 
 /** Public profile page for a handle (used to let senders double-check unconfirmed profiles). */
@@ -62,12 +62,12 @@ export function normalisePhone(raw: string): string | null {
 
 export type ParsedQuery =
   | { kind: 'handle'; handle: string }
-  | { kind: 'profile'; platform: Exclude<Platform, 'whatsapp' | 'smoney'>; handle: string }
+  | { kind: 'profile'; platform: Exclude<Platform, 'whatsapp' | 'okxmoney'>; handle: string }
   | { kind: 'phone'; phone: string }
-  | { kind: 'smoney'; handle: string }
+  | { kind: 'okxmoney'; handle: string }
   | { kind: 'invalid'; reason: string };
 
-const URL_RULES: { platform: Exclude<Platform, 'whatsapp' | 'smoney'>; hosts: string[]; re: RegExp }[] = [
+const URL_RULES: { platform: Exclude<Platform, 'whatsapp' | 'okxmoney'>; hosts: string[]; re: RegExp }[] = [
   { platform: 'x', hosts: ['x.com', 'twitter.com', 'mobile.twitter.com'], re: /^\/@?([^/?#]+)/ },
   { platform: 'tiktok', hosts: ['tiktok.com', 'm.tiktok.com'], re: /^\/@([^/?#]+)/ },
   { platform: 'instagram', hosts: ['instagram.com'], re: /^\/([^/?#]+)/ },
@@ -78,7 +78,7 @@ const URL_RULES: { platform: Exclude<Platform, 'whatsapp' | 'smoney'>; hosts: st
 ];
 const RESERVED = new Set(['home', 'explore', 'search', 'settings', 'login', 'share', 'intent', 'i', 'p', 'reel', 'watch', 'channel', 'about', 'orgs']);
 
-/** Pure parser: bare handle | profile URL | phone | wa.me | smoney link. */
+/** Pure parser: bare handle | profile URL | phone | wa.me | okxmoney link. */
 export function parseLookupQuery(input: string): ParsedQuery {
   const raw = input.trim();
   if (!raw) return { kind: 'invalid', reason: 'empty' };
@@ -93,10 +93,10 @@ export function parseLookupQuery(input: string): ParsedQuery {
       const phone = normalisePhone(num);
       return phone ? { kind: 'phone', phone } : { kind: 'invalid', reason: 'bad_phone' };
     }
-    if (['okxmoney.ink', 'smoney.work', 'smoney.app'].some((d) => host === d || host.endsWith(`.${d}`))) {
+    if (host === 'okxmoney.ink' || host.endsWith('.okxmoney.ink')) {
       const m = /^\/@([^/?#]+)/.exec(path);
-      if (m) return { kind: 'smoney', handle: normaliseHandle(m[1]!) };
-      return { kind: 'invalid', reason: 'bad_smoney_link' };
+      if (m) return { kind: 'okxmoney', handle: normaliseHandle(m[1]!) };
+      return { kind: 'invalid', reason: 'bad_okxmoney_link' };
     }
     for (const rule of URL_RULES) {
       if (rule.hosts.includes(host)) {

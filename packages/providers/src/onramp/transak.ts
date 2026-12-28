@@ -1,4 +1,4 @@
-import { BLOCKED_COUNTRIES, quoteOnRamp, toMicro } from '@smoney/shared';
+import { BLOCKED_COUNTRIES, quoteOnRamp, toMicro } from '@okxmoney/shared';
 import type { OnRampEvent, OnRampMethod, OnRampProvider, OnRampQuote, OnRampSession } from '../types';
 import { envStr, headerValue, hmacHex, httpJson, makeId, requireEnv, safeEqualStr, type EnvBag } from '../util';
 import { QUOTE_TTL_MS, fiatFor } from './mock';
@@ -30,7 +30,7 @@ export class TransakOnRamp implements OnRampProvider {
     const res = await httpJson<{ response: { totalFee: number; quoteId?: string } }>('Transak', `${this.apiBase}/api/v1/pricing/public/quotes?${q}`);
     const providerFee = toMicro(res.response.totalFee.toFixed(6));
     const local = quoteOnRamp(amountUsdc, 0, providerFee);
-    return { id: res.response.quoteId ?? makeId('tk_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(local.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee, smoneySpread: local.smoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
+    return { id: res.response.quoteId ?? makeId('tk_q'), provider: this.name, amountUsdc, youPayFiat: fiatFor(local.youPay, currency), fiatCurrency: currency.toUpperCase(), providerFee, okxmoneySpread: local.okxmoneySpread, method, expiresAt: new Date(Date.now() + QUOTE_TTL_MS) };
   }
 
   async createSession(_userId: string, quote: OnRampQuote): Promise<OnRampSession> {

@@ -1,7 +1,7 @@
 /** Add money (fiat → USDC) through the on-ramp router. */
-import { prisma } from '@smoney/db';
-import type { OnRampEvent, OnRampMethod, OnRampQuote } from '@smoney/providers';
-import { formatUsd, quoteOnRamp } from '@smoney/shared';
+import { prisma } from '@okxmoney/db';
+import type { OnRampEvent, OnRampMethod, OnRampQuote } from '@okxmoney/providers';
+import { formatUsd, quoteOnRamp } from '@okxmoney/shared';
 import { AppError } from '../../lib/errors';
 import { emitWebhookEvent, notify } from '../../lib/events';
 import { audit } from '../../lib/audit';
@@ -22,11 +22,11 @@ export async function createOnRampQuote(userId: string, amountUsdc: bigint, meth
   // Okxmoney spread is always computed by the shared fee function; provider fee is passed through.
   const calc = quoteOnRamp(amountUsdc);
   const providerFee = pq.providerFee ?? calc.providerFee;
-  const smoneySpread = calc.smoneySpread;
-  const youPayFiat = typeof pq.youPayFiat === 'number' && pq.youPayFiat > 0 ? pq.youPayFiat : Number(amountUsdc + providerFee + smoneySpread) / 1e6;
+  const okxmoneySpread = calc.okxmoneySpread;
+  const youPayFiat = typeof pq.youPayFiat === 'number' && pq.youPayFiat > 0 ? pq.youPayFiat : Number(amountUsdc + providerFee + okxmoneySpread) / 1e6;
   const fiatCurrency = pq.fiatCurrency ?? currency;
   const order = await prisma.onRampOrder.create({
-    data: { userId, provider: provider.name, method, amountUsdc, youPayFiat, fiatCurrency, providerFee, smoneySpread, status: 'QUOTED' },
+    data: { userId, provider: provider.name, method, amountUsdc, youPayFiat, fiatCurrency, providerFee, okxmoneySpread, status: 'QUOTED' },
   });
   const expiresAt = pq.expiresAt ?? new Date(Date.now() + QUOTE_TTL_MS);
   return {
@@ -39,8 +39,8 @@ export async function createOnRampQuote(userId: string, amountUsdc: bigint, meth
     youPay: youPayFiat.toFixed(2),
     youPayCurrency: fiatCurrency,
     providerFee: usd(providerFee),
-    smoneySpread: usd(smoneySpread),
-    totalFees: usd(providerFee + smoneySpread),
+    okxmoneySpread: usd(okxmoneySpread),
+    totalFees: usd(providerFee + okxmoneySpread),
     summary: `You pay ${fiatCurrency === 'USD' ? '$' : ''}${youPayFiat.toFixed(2)}${fiatCurrency === 'USD' ? '' : ' ' + fiatCurrency}, you get ${formatUsd(amountUsdc)}`,
     expiresAt: expiresAt.toISOString(),
   };
@@ -56,7 +56,7 @@ export async function createOnRampOrder(userId: string, quoteId: string, log?: {
   const provider = onRampByName(order.provider) ?? pickOnRamp('US', order.method as OnRampMethod);
   const quote: OnRampQuote = {
     id: order.id, provider: order.provider, amountUsdc: order.amountUsdc, youPayFiat: order.youPayFiat, fiatCurrency: order.fiatCurrency,
-    providerFee: order.providerFee, smoneySpread: order.smoneySpread, method: order.method as OnRampMethod, expiresAt: new Date(order.createdAt.getTime() + QUOTE_TTL_MS),
+    providerFee: order.providerFee, okxmoneySpread: order.okxmoneySpread, method: order.method as OnRampMethod, expiresAt: new Date(order.createdAt.getTime() + QUOTE_TTL_MS),
   };
   const session = await provider.createSession(userId, quote);
   const moved = await prisma.onRampOrder.updateMany({ where: { id: order.id, status: 'QUOTED' }, data: { status: 'PENDING', providerOrderId: session.providerOrderId } });
@@ -89,7 +89,7 @@ export async function creditOnRampOrder(orderId: string, providerEventId: string
       idempotencyKey: `onramp:${order.id}`,
       metadata: { orderId: order.id, provider: order.provider, method: order.method, providerEventId },
     });
-    if (order.smoneySpread > 0n) await collectFee(tx, { fromAccountId: clearing.id, fee: order.smoneySpread, source: 'ONRAMP_SPREAD' });
+    if (order.okxmoneySpread > 0n) await collectFee(tx, { fromAccountId: clearing.id, fee: order.okxmoneySpread, source: 'ONRAMP_SPREAD' });
     await tx.onRampOrder.update({ where: { id: order.id }, data: { ledgerTxId: ltx.id } });
     return order;
   });

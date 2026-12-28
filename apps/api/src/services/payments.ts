@@ -4,8 +4,8 @@
  *  - Recipient not on Okxmoney → Escrow + claim link (256-bit token, only sha256 stored), ~1% fee taken now
  *    and split via collectFee; auto-refund (incl. fee) after 30 days.
  */
-import { prisma, type Escrow, type LedgerMode, type Payment, type PaymentType, type Platform, type Prisma } from '@smoney/db';
-import { CLAIM_TTL_DAYS, fromMicro, getTier, HANDLE_RULES, LIMITS, normaliseHandle, normalisePhone, quoteSend, toMicro, type PaymentObject, type Recipient, type TierId } from '@smoney/shared';
+import { prisma, type Escrow, type LedgerMode, type Payment, type PaymentType, type Platform, type Prisma } from '@okxmoney/db';
+import { CLAIM_TTL_DAYS, fromMicro, getTier, HANDLE_RULES, LIMITS, normaliseHandle, normalisePhone, quoteSend, toMicro, type PaymentObject, type Recipient, type TierId } from '@okxmoney/shared';
 import { env } from '../env';
 import { audit } from '../lib/audit';
 import { AppError, notFound } from '../lib/errors';
@@ -31,7 +31,7 @@ type Db = Pick<Tx, 'user' | 'identity'>;
 
 export async function resolveRecipient(db: Db, to: Recipient): Promise<ResolvedRecipient> {
   const platform = to.platform as Platform;
-  if (platform === 'smoney') {
+  if (platform === 'okxmoney') {
     const handle = normaliseHandle(to.handle);
     const u = await db.user.findUnique({ where: { primaryHandle: handle } });
     if (!u || u.status === 'DELETED') throw new AppError(404, 'recipient_not_found', `No Okxmoney user @${handle}.`);
@@ -77,7 +77,7 @@ export function limitViolation(i: LimitInput): AppError | null {
   const daily = verified ? LIMITS.dailySendVerified : LIMITS.dailySendUnverified;
   if (i.sentToday + i.amount > daily) return new AppError(403, 'daily_limit', `This would go over your daily limit of $${fromMicro(daily)}.`);
   const monthly = getTier(i.tier as TierId).monthlySendLimit;
-  if (i.sentThisMonth + i.amount > monthly) return new AppError(403, 'monthly_limit', `This would go over your monthly limit of $${fromMicro(monthly)}. Stake $SMY to raise it.`);
+  if (i.sentThisMonth + i.amount > monthly) return new AppError(403, 'monthly_limit', `This would go over your monthly limit of $${fromMicro(monthly)}. Stake $OMY to raise it.`);
   return null;
 }
 
@@ -121,7 +121,7 @@ export interface CreatePaymentOptions {
   /** Extra writes in the same DB transaction (e.g. lock + mark a request paid). Throw to roll back. */
   inTx?: (tx: Tx, payment: Payment) => Promise<void>;
   /** Require the recipient to be on Okxmoney (checkouts, requests). */
-  requireOnSmoney?: boolean;
+  requireOnOkxmoney?: boolean;
 }
 
 export interface CreatePaymentInput { to: Recipient; amount: string; note?: string; metadata?: Record<string, unknown> }
@@ -141,18 +141,18 @@ export async function createPayment(sender: SenderInfo, input: CreatePaymentInpu
       const fresh = await tx.user.findUniqueOrThrow({ where: { id: sender.id }, select: { kycLevel: true, tier: true, status: true } });
       const rcpt = await resolveRecipient(tx, input.to);
       if (rcpt.userId === sender.id) throw new AppError(400, 'self_payment', 'You cannot send money to yourself.');
-      if (opts.requireOnSmoney && !rcpt.userId) throw new AppError(404, 'recipient_not_found', 'That person is not on Okxmoney yet.');
+      if (opts.requireOnOkxmoney && !rcpt.userId) throw new AppError(404, 'recipient_not_found', 'That person is not on Okxmoney yet.');
       const now = new Date();
       const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
       const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
       const violation = limitViolation({ amount, kycLevel: fresh.kycLevel, tier: fresh.tier, status: fresh.status, sentToday: await sentSince(tx, sender.id, startOfDay, mode), sentThisMonth: await sentSince(tx, sender.id, startOfMonth, mode), mode });
       if (violation) throw violation;
 
-      const onSmoney = Boolean(rcpt.userId);
-      const quote = quoteSend(amount, onSmoney, fresh.tier as TierId);
+      const onOkxmoney = Boolean(rcpt.userId);
+      const quote = quoteSend(amount, onOkxmoney, fresh.tier as TierId);
       const from = await userAccount(tx, sender.id, mode);
       const base = {
-        type: opts.type ?? (opts.apiKeyId ? 'API' : onSmoney ? 'INTERNAL' : 'ESCROW'),
+        type: opts.type ?? (opts.apiKeyId ? 'API' : onOkxmoney ? 'INTERNAL' : 'ESCROW'),
         mode,
         senderId: sender.id,
         toPlatform: rcpt.platform,
@@ -169,7 +169,7 @@ export async function createPayment(sender: SenderInfo, input: CreatePaymentInpu
       } as const;
 
       let payment: Payment & { escrow?: Escrow | null };
-      if (onSmoney) {
+      if (onOkxmoney) {
         payment = await tx.payment.create({ data: { ...base, status: 'COMPLETED', recipientId: rcpt.userId } });
         const to = await userAccount(tx, rcpt.userId!, mode);
         const ltx = await transfer(tx, { fromAccountId: from.id, toAccountId: to.id, amount, type: 'PAYMENT', mode, idempotencyKey: `payment:${payment.id}`, metadata: { paymentId: payment.id } });

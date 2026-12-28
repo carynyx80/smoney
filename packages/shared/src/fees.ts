@@ -15,7 +15,7 @@ export const FEE_CONFIG = {
 
 /** Fee split, must sum to 10000. Rounding remainder goes to OPS. */
 /**
- * Where every fee goes. BURN: buys back and burns $SMY (from token launch). OPS: the Okxmoney treasury,
+ * Where every fee goes. BURN: buys back and burns $OMY (from token launch). OPS: the Okxmoney treasury,
  * which pays airdrops, marketing and running Okxmoney. HOLDER_REWARDS is kept for the ledger shape but gets nothing.
  */
 export const FEE_SPLIT_BPS = { BURN: 1000, HOLDER_REWARDS: 0, OPS: 9000 } as const;
@@ -57,8 +57,8 @@ export function splitFee(fee: bigint): FeeSplit {
 
 export interface SendQuote { amount: bigint; fee: bigint; total: bigint; recipientGets: bigint }
 /** Sender pays amount + fee; recipient gets amount. */
-export function quoteSend(amount: bigint, onSmoney: boolean, tier: TierId = 'FREE'): SendQuote {
-  const fee = computeFee(amount, onSmoney ? 'INTERNAL' : 'ESCROW', tier);
+export function quoteSend(amount: bigint, onOkxmoney: boolean, tier: TierId = 'FREE'): SendQuote {
+  const fee = computeFee(amount, onOkxmoney ? 'INTERNAL' : 'ESCROW', tier);
   return { amount, fee, total: amount + fee, recipientGets: amount };
 }
 
@@ -72,12 +72,12 @@ export function quoteCashOut(amount: bigint, marketFxRate: number, tier: TierId 
   return { amount, fee, netUsdc: netUsdc < 0n ? 0n : netUsdc, fxRate: marketFxRate, effectiveRate, receiveAmount: Math.max(0, receiveAmount) };
 }
 
-export interface OnRampQuoteCalc { receiveUsdc: bigint; providerFee: bigint; smoneySpread: bigint; youPay: bigint }
+export interface OnRampQuoteCalc { receiveUsdc: bigint; providerFee: bigint; okxmoneySpread: bigint; youPay: bigint }
 /** Add money: user wants `receiveUsdc`; pays that + provider fee + Okxmoney spread. */
 export function quoteOnRamp(receiveUsdc: bigint, providerFeeBps = 150, providerFixed = toMicro('0.30')): OnRampQuoteCalc {
   const providerFee = bpsOf(receiveUsdc, providerFeeBps) + providerFixed;
-  const smoneySpread = bpsOf(receiveUsdc, FEE_CONFIG.onRampSpreadBps);
-  return { receiveUsdc, providerFee, smoneySpread, youPay: receiveUsdc + providerFee + smoneySpread };
+  const okxmoneySpread = bpsOf(receiveUsdc, FEE_CONFIG.onRampSpreadBps);
+  return { receiveUsdc, providerFee, okxmoneySpread, youPay: receiveUsdc + providerFee + okxmoneySpread };
 }
 
 /** USDT -> USDC swap credit */

@@ -4,7 +4,7 @@
  * sm_csrf (readable, double-submit CSRF token). No external JWT dependency.
  */
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { prisma } from '@smoney/db';
+import { prisma } from '@okxmoney/db';
 import { env } from '../env';
 import { hmacSha256, randomToken, safeEqual, sha256 } from './crypto';
 import { unauthorized } from './errors';

@@ -1,4 +1,4 @@
-import { getChain, type NetworkId } from '@smoney/shared';
+import { getChain, type NetworkId } from '@okxmoney/shared';
 import type { DepositAddressProvider } from '../types';
 import { base58CheckEncode, base58Encode, envStr, requireEnv, sha256Bytes, type EnvBag } from '../util';
 import { depositAccount } from './wallet';

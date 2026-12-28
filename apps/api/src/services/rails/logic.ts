@@ -2,7 +2,7 @@
  * Pure rails logic (no DB, no env, no providers) so it can be unit-tested in isolation.
  * Money is bigint micro-USDC everywhere.
  */
-import { BLOCKED_COUNTRIES, FEE_CONFIG, TIERS, bpsOf, getTier, tierForStake, toMicro, type TierId } from '@smoney/shared';
+import { BLOCKED_COUNTRIES, FEE_CONFIG, TIERS, bpsOf, getTier, tierForStake, toMicro, type TierId } from '@okxmoney/shared';
 
 // ---------------------------------------------------------------- quotes
 

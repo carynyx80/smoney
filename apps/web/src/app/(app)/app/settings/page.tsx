@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LINKABLE_PLATFORMS, PLATFORM_LABEL, normalisePhone, type Platform } from '@smoney/shared';
+import { LINKABLE_PLATFORMS, PLATFORM_LABEL, normalisePhone, type Platform } from '@okxmoney/shared';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 import { useShell } from '@/components/app/AppShell';
 import { Sheet } from '@/components/app/Sheet';

@@ -1,4 +1,4 @@
-import { getChain, usdtToUsdc, type NetworkId, type TokenId } from '@smoney/shared';
+import { getChain, usdtToUsdc, type NetworkId, type TokenId } from '@okxmoney/shared';
 import type { ChainWatcher, GasStation, ObservedDeposit, SwapProvider } from '../types';
 import { base58Encode, sha256Bytes, sha256Hex } from '../util';
 

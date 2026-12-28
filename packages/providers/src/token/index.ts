@@ -1,11 +1,11 @@
-import { BURN_ADDRESS } from '@smoney/shared';
+import { BURN_ADDRESS } from '@okxmoney/shared';
 import type { BuybackProvider, TokenGateway } from '../types';
 import { erc20BalanceOf, erc20Decimals, erc20TotalSupply, JsonRpc } from '../chains/evm';
 import { mockTxHash } from '../chains/mock';
 import { requireEnv, type EnvBag } from '../util';
 
 /** Token amounts at this layer are WHOLE tokens (bigint), matching StakePosition/BurnRecord. */
-export const SMONEY_TOTAL_SUPPLY = 1_000_000_000n;
+export const OKXMONEY_TOTAL_SUPPLY = 1_000_000_000n;
 
 /**
  * Paper buy-back: deterministic price that drifts slightly up with each buy; fake X Layer tx hashes.
@@ -38,11 +38,11 @@ export class MockBuyback implements BuybackProvider {
 }
 
 /**
- * Mainnet buy-back on X Layer: swap USDC for $SMY on a DEX and burn it by sending it to BURN_ADDRESS (0x…dEaD).
+ * Mainnet buy-back on X Layer: swap USDC for $OMY on a DEX and burn it by sending it to BURN_ADDRESS (0x…dEaD).
  *
- * Not automated yet: the swap needs the $SMY pool and a DEX router, which exist only once the token has launched.
+ * Not automated yet: the swap needs the $OMY pool and a DEX router, which exist only once the token has launched.
  * Until then, run the buy-back by hand from the treasury wallet and keep BUYBACK_ENABLED=false.
- * Config it will use: RPC_XLAYER, SMONEY_TOKEN_ADDRESS (the $SMY ERC-20), XLAYER_BUYBACK_PRIVATE_KEY
+ * Config it will use: RPC_XLAYER, OKXMONEY_TOKEN_ADDRESS (the $OMY ERC-20), XLAYER_BUYBACK_PRIVATE_KEY
  * (never commit; set it in the host's secret store).
  */
 export class XLayerBuyback implements BuybackProvider {
@@ -51,14 +51,14 @@ export class XLayerBuyback implements BuybackProvider {
   constructor(private readonly env: EnvBag) {}
 
   private notYet(): never {
-    requireEnv(this.env, 'X Layer buy-back', ['RPC_XLAYER', 'SMONEY_TOKEN_ADDRESS']);
-    throw new Error('Automatic $SMY buy-back on X Layer is not implemented yet. Buy back and burn from the treasury wallet by hand.');
+    requireEnv(this.env, 'X Layer buy-back', ['RPC_XLAYER', 'OKXMONEY_TOKEN_ADDRESS']);
+    throw new Error('Automatic $OMY buy-back on X Layer is not implemented yet. Buy back and burn from the treasury wallet by hand.');
   }
   async buy(_usdc: bigint): Promise<{ tokensBought: bigint; price: number; txHash: string }> { return this.notYet(); }
   async burn(_tokens: bigint): Promise<{ txHash: string }> { return this.notYet(); }
 }
 
-/** Paper token gateway. Address comes from SMONEY_TOKEN_ADDRESS (null = "Not live yet"). */
+/** Paper token gateway. Address comes from OKXMONEY_TOKEN_ADDRESS (null = "Not live yet"). */
 export class MockTokenGateway implements TokenGateway {
   readonly name = 'mock-token';
   readonly mode = 'mock' as const;
@@ -67,16 +67,16 @@ export class MockTokenGateway implements TokenGateway {
     this.address = address ?? null;
   }
   async balanceOf(_address: string): Promise<bigint> { return 0n; }
-  async circulatingSupply(): Promise<bigint> { return SMONEY_TOTAL_SUPPLY - this.burned(); }
+  async circulatingSupply(): Promise<bigint> { return OKXMONEY_TOTAL_SUPPLY - this.burned(); }
 }
 
-/** Mainnet before $SMY launches: no balances, full fixed supply, address null ("coming soon"). */
+/** Mainnet before $OMY launches: no balances, full fixed supply, address null ("coming soon"). */
 export class PrelaunchTokenGateway extends MockTokenGateway {
   override readonly name = 'token-prelaunch' as 'mock-token';
 }
 
 /**
- * Read-only $SMY reads on X Layer (ERC-20). Burned tokens sit at BURN_ADDRESS, so circulating supply is
+ * Read-only $OMY reads on X Layer (ERC-20). Burned tokens sit at BURN_ADDRESS, so circulating supply is
  * totalSupply minus that balance. Decimals come from the contract. Whole tokens.
  */
 export class XLayerTokenGateway implements TokenGateway {
@@ -85,7 +85,7 @@ export class XLayerTokenGateway implements TokenGateway {
   readonly chain = 'xlayer';
   readonly address: string;
   constructor(private readonly env: EnvBag) {
-    this.address = requireEnv(env, 'X Layer token gateway', ['SMONEY_TOKEN_ADDRESS']).SMONEY_TOKEN_ADDRESS;
+    this.address = requireEnv(env, 'X Layer token gateway', ['OKXMONEY_TOKEN_ADDRESS']).OKXMONEY_TOKEN_ADDRESS;
   }
   private rpc() { return new JsonRpc(requireEnv(this.env, 'X Layer token gateway', ['RPC_XLAYER']).RPC_XLAYER, 'X Layer'); }
   async balanceOf(owner: string): Promise<bigint> {
@@ -101,7 +101,7 @@ export class XLayerTokenGateway implements TokenGateway {
 }
 
 /**
- * Read-only $SMY reads on Solana, used only with SMONEY_TOKEN_CHAIN=solana (a mint from before the move to X Layer). Burns use the SPL `Burn` instruction, so the mint's
+ * Read-only $OMY reads on Solana, used only with OKXMONEY_TOKEN_CHAIN=solana (a mint from before the move to X Layer). Burns use the SPL `Burn` instruction, so the mint's
  * supply already excludes burned tokens. Whole tokens.
  */
 export class SolanaTokenGateway implements TokenGateway {
@@ -110,7 +110,7 @@ export class SolanaTokenGateway implements TokenGateway {
   readonly chain = 'solana';
   readonly address: string;
   constructor(private readonly env: EnvBag) {
-    this.address = requireEnv(env, 'Solana token gateway', ['SMONEY_TOKEN_ADDRESS']).SMONEY_TOKEN_ADDRESS;
+    this.address = requireEnv(env, 'Solana token gateway', ['OKXMONEY_TOKEN_ADDRESS']).OKXMONEY_TOKEN_ADDRESS;
   }
   private rpc() { return new JsonRpc(requireEnv(this.env, 'Solana token gateway', ['RPC_SOLANA']).RPC_SOLANA, 'Solana'); }
   async balanceOf(owner: string): Promise<bigint> {

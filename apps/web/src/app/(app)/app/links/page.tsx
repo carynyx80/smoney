@@ -205,8 +205,8 @@ function ButtonBuilder() {
   const [err, setErr] = useState<string | null>(null);
   const amt = toAmountString(amount);
   const ident = me.identities?.find((i) => i.isPrimary) ?? me.identities?.[0];
-  const to = `${ident?.platform ?? 'smoney'}:${ident?.handle ?? me.user.primaryHandle}`;
-  const snippet = `<script src="${origin()}/embed.js" data-smoney-button data-to="${to}" data-amount="${amt ?? '5'}"></script>`;
+  const to = `${ident?.platform ?? 'okxmoney'}:${ident?.handle ?? me.user.primaryHandle}`;
+  const snippet = `<script src="${origin()}/embed.js" data-okxmoney-button data-to="${to}" data-amount="${amt ?? '5'}"></script>`;
   const hosted = checkout ? `${origin()}/pay/${checkout.id}` : null;
 
   const create = async () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
-import { formatUsd, quoteCashOut, quoteOnRamp, quoteSend, toMicro, LIMITS, fromMicro } from '@smoney/shared';
+import { formatUsd, quoteCashOut, quoteOnRamp, quoteSend, toMicro, LIMITS, fromMicro } from '@okxmoney/shared';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from './SectionHeading';
 
@@ -35,7 +35,7 @@ function parseAmount(s: string): bigint | null {
   try { return toMicro(s); } catch { return null; }
 }
 
-/** Fee calculator (spec 4.6). Uses @smoney/shared fee functions. */
+/** Fee calculator (spec 4.6). Uses @okxmoney/shared fee functions. */
 export function FeeCalculator() {
   const [mode, setMode] = useState<Mode>('send_new');
   const [amount, setAmount] = useState('100');
@@ -77,7 +77,7 @@ export function FeeCalculator() {
     return {
       rows: [
         { k: 'You get', v: formatUsd(q.receiveUsdc), sub: 'Added to your balance' },
-        { k: 'Okxmoney fee', v: formatUsd(q.smoneySpread), sub: `Plus partner fee ${formatUsd(q.providerFee)}` },
+        { k: 'Okxmoney fee', v: formatUsd(q.okxmoneySpread), sub: `Plus partner fee ${formatUsd(q.providerFee)}` },
         { k: 'You pay', v: formatUsd(q.youPay), sub: local(pay) },
         { k: 'Estimated arrival', v: 'Instant', sub: 'Apple Pay, Google Pay or card' },
       ],
