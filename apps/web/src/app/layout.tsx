@@ -15,8 +15,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Smoney: Pay anyone by their @',
-  description: 'Paste a username. Send money. Smoney lets you pay anyone by their social handle, cash out to almost any bank, and spend with a virtual Mastercard.',
+  title: 'Okxmoney: Pay anyone by their @',
+  description: 'Paste a username. Send money. Okxmoney lets you pay anyone by their social handle, cash out to almost any bank, and spend with a virtual Mastercard.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     ],
     apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
   },
-  openGraph: { images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'Smoney' }] },
+  openGraph: { images: [{ url: '/icon-512.png', width: 512, height: 512, alt: 'Okxmoney' }] },
   twitter: { card: 'summary', site: '@smoneywork', creator: '@smoneywork' },
   metadataBase: new URL(process.env.NEXT_PUBLIC_WEB_URL ?? 'http://localhost:3000'),
 };

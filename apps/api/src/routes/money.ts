@@ -112,7 +112,7 @@ export async function moneyRoutes(app: FastifyInstance) {
     const { phoneHash } = await verifyOtp({ escrowId: escrow.id, purpose: 'claim' }, body.code.trim());
     if (phoneHash !== escrow.phoneHash) throw new AppError(403, 'identity_mismatch', 'This payment was sent to a different number.');
     const existing = await prisma.identity.findUnique({ where: { platform_platformUserId: { platform: 'whatsapp', platformUserId: phoneHash } } });
-    if (existing && existing.userId !== request.user!.id) throw new AppError(409, 'identity_taken', 'That number is linked to another Smoney account. Sign in with that account to claim.');
+    if (existing && existing.userId !== request.user!.id) throw new AppError(409, 'identity_taken', 'That number is linked to another Okxmoney account. Sign in with that account to claim.');
     if (!existing) {
       const phone = body.phone ? normalisePhone(body.phone) : null;
       await linkWhatsapp(request.user!.id, phone && hashPhone(phone) === phoneHash ? phone : null, phoneHash);

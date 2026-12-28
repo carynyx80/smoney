@@ -38,7 +38,7 @@ const USERS: SeedUser[] = [
   { handle: 'kofi', displayName: 'Kofi Mensah', country: 'GH', identities: [{ platform: 'telegram', handle: 'kofi_m' }] },
   { handle: 'lena', displayName: 'Lena Fischer', country: 'DE', identities: [{ platform: 'youtube', handle: 'lenamakes', followers: 22000 }] },
   { handle: 'devon', displayName: 'Devon Park', country: 'US', identities: [{ platform: 'facebook', handle: 'devon.park' }] },
-  { handle: 'admin', displayName: 'Smoney Admin', country: 'US', role: 'ADMIN', kyc: 'FULL', identities: [{ platform: 'x', handle: 'smoney_admin' }] },
+  { handle: 'admin', displayName: 'Okxmoney Admin', country: 'US', role: 'ADMIN', kyc: 'FULL', identities: [{ platform: 'x', handle: 'smoney_admin' }] },
 ];
 
 function fakeAddress(network: NetworkId, seed: string): string {
@@ -193,7 +193,7 @@ export async function seed(): Promise<{ seeded: boolean; sandboxKey?: string; cl
       await transfer(tx, { fromAccountId: (await userAccount(tx, by['maria.lopez']!.id)).id, toAccountId: (await userAccount(tx, jordan.id)).id, amount: toMicro('35'), type: 'PAYMENT', idempotencyKey: `payment:${incoming.id}`, metadata: { paymentId: incoming.id } });
 
       // pending escrow (claim link printed below)
-      const pending = await holdEscrow(tx, { senderId: jordan.id, platform: 'tiktok', handle: 'newfriend.23', amount: toMicro('25'), createdAt: ago(2), note: 'Welcome to Smoney!' });
+      const pending = await holdEscrow(tx, { senderId: jordan.id, platform: 'tiktok', handle: 'newfriend.23', amount: toMicro('25'), createdAt: ago(2), note: 'Welcome to Okxmoney!' });
 
       // claimed escrow: ada sent to instagram @kofi.gh, kofi linked that account and claimed
       await tx.identity.create({ data: { userId: by.kofi!.id, platform: 'instagram', platformUserId: mockPlatformUserId('instagram', 'kofi.gh'), handle: 'kofi.gh', handleNormalised: 'kofi.gh', displayName: 'Kofi Mensah', avatarUrl: avatar('instagram', 'kofi.gh') } });

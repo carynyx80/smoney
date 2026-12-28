@@ -1,7 +1,7 @@
 /**
  * Sending money.
- *  - Recipient on Smoney  → instant internal transfer (fee per FEE_CONFIG, 0% base).
- *  - Recipient not on Smoney → Escrow + claim link (256-bit token, only sha256 stored), ~1% fee taken now
+ *  - Recipient on Okxmoney  → instant internal transfer (fee per FEE_CONFIG, 0% base).
+ *  - Recipient not on Okxmoney → Escrow + claim link (256-bit token, only sha256 stored), ~1% fee taken now
  *    and split via collectFee; auto-refund (incl. fee) after 30 days.
  */
 import { prisma, type Escrow, type LedgerMode, type Payment, type PaymentType, type Platform, type Prisma } from '@smoney/db';
@@ -34,7 +34,7 @@ export async function resolveRecipient(db: Db, to: Recipient): Promise<ResolvedR
   if (platform === 'smoney') {
     const handle = normaliseHandle(to.handle);
     const u = await db.user.findUnique({ where: { primaryHandle: handle } });
-    if (!u || u.status === 'DELETED') throw new AppError(404, 'recipient_not_found', `No Smoney user @${handle}.`);
+    if (!u || u.status === 'DELETED') throw new AppError(404, 'recipient_not_found', `No Okxmoney user @${handle}.`);
     return { userId: u.id, platform, handle, handleNormalised: handle, platformUserId: u.id, phoneHash: null, displayName: u.displayName, avatarUrl: u.avatarUrl };
   }
   if (platform === 'whatsapp') {
@@ -120,7 +120,7 @@ export interface CreatePaymentOptions {
   ip?: string;
   /** Extra writes in the same DB transaction (e.g. lock + mark a request paid). Throw to roll back. */
   inTx?: (tx: Tx, payment: Payment) => Promise<void>;
-  /** Require the recipient to be on Smoney (checkouts, requests). */
+  /** Require the recipient to be on Okxmoney (checkouts, requests). */
   requireOnSmoney?: boolean;
 }
 
@@ -141,7 +141,7 @@ export async function createPayment(sender: SenderInfo, input: CreatePaymentInpu
       const fresh = await tx.user.findUniqueOrThrow({ where: { id: sender.id }, select: { kycLevel: true, tier: true, status: true } });
       const rcpt = await resolveRecipient(tx, input.to);
       if (rcpt.userId === sender.id) throw new AppError(400, 'self_payment', 'You cannot send money to yourself.');
-      if (opts.requireOnSmoney && !rcpt.userId) throw new AppError(404, 'recipient_not_found', 'That person is not on Smoney yet.');
+      if (opts.requireOnSmoney && !rcpt.userId) throw new AppError(404, 'recipient_not_found', 'That person is not on Okxmoney yet.');
       const now = new Date();
       const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
       const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));

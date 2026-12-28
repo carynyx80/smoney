@@ -329,7 +329,7 @@ export async function claimDeposit(userId: string, input: { network: string; tx:
   const w = watcher(chain.id);
   if (!company || !w?.transfersInTx) throw new AppError(503, 'feature_unavailable', 'Deposits are not available on this network yet.');
   const transfers = (await w.transfersInTx(txHash, company)).filter((d) => activeTokens(chain).includes(d.token));
-  if (!transfers.length) throw new AppError(404, 'no_deposit_found', `No USDC sent to the Smoney address on ${chain.name} in that transaction. Check the network and that it succeeded.`);
+  if (!transfers.length) throw new AppError(404, 'no_deposit_found', `No USDC sent to the Okxmoney address on ${chain.name} in that transaction. Check the network and that it succeeded.`);
   const mine = new Set((await prisma.linkedWallet.findMany({ where: { userId }, select: { address: true } })).map((x) => x.address));
   const ours = transfers.filter((d) => d.from && mine.has(normAddress(chain.id, d.from)));
   if (!ours.length) throw new AppError(403, 'wallet_not_linked', 'That payment came from a wallet you have not linked. Link the wallet you sent from, then try again.');

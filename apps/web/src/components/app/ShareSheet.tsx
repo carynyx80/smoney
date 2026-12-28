@@ -15,7 +15,7 @@ export function ShareSheet({ open, onClose, url, title = 'Share link', text, int
         {intro && <div className="text-sm text-[var(--muted)]">{intro}</div>}
         <CopyRow value={url} />
         {canShare && (
-          <button type="button" className="btn btn-primary w-full" onClick={() => navigator.share({ title: 'Smoney', text, url }).catch(() => {})}>
+          <button type="button" className="btn btn-primary w-full" onClick={() => navigator.share({ title: 'Okxmoney', text, url }).catch(() => {})}>
             <IconShare size={18} /> Share
           </button>
         )}

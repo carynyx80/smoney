@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { COMPLIANCE_NOTE } from '@smoney/shared';
+import { AFFILIATION_NOTE, COMPLIANCE_NOTE } from '@smoney/shared';
 import { Logo } from '@/components/ui/Logo';
 import { PlatformIcon } from '@/components/ui/PlatformIcon';
 
@@ -19,7 +19,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
 ];
 
 const SOCIAL = [
-  { p: 'x' as const, label: 'Smoney on X (@smoneywork)', href: 'https://x.com/smoneywork' },
+  { p: 'x' as const, label: 'Okxmoney on X (@smoneywork)', href: 'https://x.com/smoneywork' },
 ];
 
 /** Footer (spec 4.13). */
@@ -57,11 +57,12 @@ export function Footer() {
           </nav>
         </div>
         <div className="mt-14 border-t border-[var(--line)] pt-8">
-          <p className="max-w-[760px] text-[13px] leading-[1.6] text-[var(--muted)]">{COMPLIANCE_NOTE}</p>
+          <p className="max-w-[760px] text-[13px] leading-[1.6] text-[var(--muted)]">{AFFILIATION_NOTE}</p>
+          <p className="mt-3 max-w-[760px] text-[13px] leading-[1.6] text-[var(--muted)]">{COMPLIANCE_NOTE}</p>
           <p className="mt-3 max-w-[760px] text-[12px] leading-[1.6] text-[var(--muted-2)]">
-            Balances are held as USDC, a digital dollar (1 USDC = 1 US dollar). $SMY is a community token with no promise of value; it is not needed to use Smoney. Not available in sanctioned countries.
+            Balances are held as USDC, a digital dollar (1 USDC = 1 US dollar). $SMY is a community token with no promise of value; it is not needed to use Okxmoney. Not available in sanctioned countries.
           </p>
-          <p className="mono mt-6 text-[12px] text-[var(--muted-2)]">© {new Date().getFullYear()} Smoney. All rights reserved.</p>
+          <p className="mono mt-6 text-[12px] text-[var(--muted-2)]">© {new Date().getFullYear()} Okxmoney. All rights reserved.</p>
         </div>
       </div>
     </footer>

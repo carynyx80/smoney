@@ -89,13 +89,13 @@ export default function TokenPage() {
                 ))}
               </ul>
             )}
-            <p className="text-[13px] text-[var(--muted)]">{TICKER} launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on X Layer and burns it. 90% goes to the treasury for airdrops, marketing and running Smoney.</p>
+            <p className="text-[13px] text-[var(--muted)]">{TICKER} launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. 10% of every fee buys back {TICKER} on X Layer and burns it. 90% goes to the treasury for airdrops, marketing and running Okxmoney.</p>
           </Card>
 
           <Card className="flex flex-col gap-3">
             <SectionTitle>Contract</SectionTitle>
             {d.tokenAddress ? <CopyRow value={d.tokenAddress} label={`${TICKER} on ${getChain(d.chain)?.name ?? TOKEN_LAUNCH.chain}`} /> : <p className="text-sm">Not live yet. Staking works in paper mode until the token launches.</p>}
-            <p className="text-[13px] text-[var(--muted)]">The token is an ERC-20 token on X Layer mainnet. Buy-backs and burns happen on X Layer. Smoney works fully without holding any token.</p>
+            <p className="text-[13px] text-[var(--muted)]">The token is an ERC-20 token on X Layer mainnet. Buy-backs and burns happen on X Layer. Okxmoney works fully without holding any token.</p>
           </Card>
         </>
       )}

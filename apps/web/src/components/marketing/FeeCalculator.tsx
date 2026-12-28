@@ -55,7 +55,7 @@ export function FeeCalculator() {
       return {
         rows: [
           { k: 'They get', v: formatUsd(q.recipientGets), sub: local(gets) },
-          { k: 'Smoney fee', v: formatUsd(q.fee), sub: '1%, min $0.10' },
+          { k: 'Okxmoney fee', v: formatUsd(q.fee), sub: '1%, min $0.10' },
           { k: 'You pay', v: formatUsd(q.total), sub: '' },
           { k: 'Estimated arrival', v: 'Instant on claim', sub: 'Waits safely for 30 days' },
         ],
@@ -66,7 +66,7 @@ export function FeeCalculator() {
       return {
         rows: [
           { k: 'They get', v: money(q.receiveAmount, fx.currency), sub: `Rate 1 USD = ${q.effectiveRate.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${fx.currency}` },
-          { k: 'Smoney fee', v: formatUsd(q.fee), sub: '1%, min $0.10' },
+          { k: 'Okxmoney fee', v: formatUsd(q.fee), sub: '1%, min $0.10' },
           { k: 'You pay', v: formatUsd(q.amount), sub: 'From your balance' },
           { k: 'Estimated arrival', v: fx.eta, sub: `To a bank in ${fx.country}` },
         ],
@@ -77,7 +77,7 @@ export function FeeCalculator() {
     return {
       rows: [
         { k: 'You get', v: formatUsd(q.receiveUsdc), sub: 'Added to your balance' },
-        { k: 'Smoney fee', v: formatUsd(q.smoneySpread), sub: `Plus partner fee ${formatUsd(q.providerFee)}` },
+        { k: 'Okxmoney fee', v: formatUsd(q.smoneySpread), sub: `Plus partner fee ${formatUsd(q.providerFee)}` },
         { k: 'You pay', v: formatUsd(q.youPay), sub: local(pay) },
         { k: 'Estimated arrival', v: 'Instant', sub: 'Apple Pay, Google Pay or card' },
       ],
@@ -148,7 +148,7 @@ export function FeeCalculator() {
                         </dd>
                       </div>
                     ))
-                  : ['They get', 'Smoney fee', 'You pay', 'Estimated arrival'].map((k) => (
+                  : ['They get', 'Okxmoney fee', 'You pay', 'Estimated arrival'].map((k) => (
                       <div key={k} className="flex items-center justify-between px-4 py-4 sm:px-5">
                         <dt className="text-[14px] text-[var(--muted)]">{k}</dt>
                         <dd className="mono text-[17px] text-[var(--muted-3)]">—</dd>
@@ -157,7 +157,7 @@ export function FeeCalculator() {
               </dl>
             </div>
             <p className="mt-6 text-[12px] leading-relaxed text-[var(--muted-2)]">
-              Sending to another Smoney user is always free. Rates are examples; your live quote is locked for a few minutes before you confirm.
+              Sending to another Okxmoney user is always free. Rates are examples; your live quote is locked for a few minutes before you confirm.
             </p>
           </div>
         </Reveal>

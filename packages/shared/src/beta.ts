@@ -12,7 +12,7 @@ export const BETA_TASKS: BetaTask[] = [
   { id: 'pay_link', title: 'Create a pay link', detail: 'Make a link anyone can pay.', points: 15, href: '/app/links' },
   { id: 'cash_out', title: 'Try a cash out', detail: 'Cash out test money to a bank or wallet.', points: 20, href: '/app/cashout' },
   { id: 'link_wallet', title: 'Link your airdrop wallet', detail: 'Sign with the wallet that should receive your prize. Required to win.', points: 30, href: '/app/airdrop', required: true },
-  { id: 'post', title: 'Post about Smoney', detail: 'Share a public post about Smoney, then submit the link below. Required to win.', points: 30, href: '/app/airdrop#submit', required: true },
+  { id: 'post', title: 'Post about Okxmoney', detail: 'Share a public post about Okxmoney, then submit the link below. Required to win.', points: 30, href: '/app/airdrop#submit', required: true },
 ];
 export const BETA_MAX_POINTS = BETA_TASKS.reduce((a, t) => a + t.points, 0);
 /** Tasks a user must finish to be eligible for a prize. */
@@ -31,7 +31,7 @@ export const AIRDROP = {
   winners: 100,
   /** every winner gets the same amount */
   perWinnerUsd: 100,
-  source: 'the Smoney treasury',
+  source: 'the Okxmoney treasury',
 } as const;
 
 // ---------------------------------------------------------------- post submissions

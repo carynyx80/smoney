@@ -20,7 +20,7 @@ import { creditUserFrom } from './ledger';
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 const HANDLE_RE = /^[a-z0-9._]{3,24}$/;
-const RESERVED = new Set(['admin', 'smoney', 'smy', 'support', 'help', 'team', 'official', 'root', 'staff', 'airdrop', 'security', 'mod', 'moderator']);
+const RESERVED = new Set(['admin', 'okxmoney', 'okx', 'smoney', 'smy', 'support', 'help', 'team', 'official', 'root', 'staff', 'airdrop', 'security', 'mod', 'moderator']);
 export const BETA_STARTING_BALANCE = toMicro('500');
 
 function requireBeta() {
@@ -151,7 +151,7 @@ export async function listSubmissions(userId: string) {
   return { items: rows.map(submissionView), bonusPerPost: POST_BONUS_POINTS, perDay: POST_SUBMISSIONS_PER_DAY };
 }
 
-/** Submit a link to a public post about Smoney. Unlimited over time, POST_SUBMISSIONS_PER_DAY a day. */
+/** Submit a link to a public post about Okxmoney. Unlimited over time, POST_SUBMISSIONS_PER_DAY a day. */
 export async function submitPost(userId: string, rawUrl: string, opts: { ip?: string } = {}) {
   requireBeta();
   const n = normalisePostUrl(rawUrl);

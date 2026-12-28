@@ -1,5 +1,5 @@
 /**
- * Smoney mark: an S made of two arcs, ivory on top and sage green below, like money passing from
+ * Okxmoney mark: an S made of two arcs, ivory on top and sage green below, like money passing from
  * one hand to another. Drawn on a 100×100 grid; the PNG icons in public/ are made from the same
  * shapes by scripts/make-icons.py, so change both together.
  */
@@ -35,9 +35,9 @@ export function Logo({ size = 28, withWordmark = true, className }: { size?: num
     <span className={`inline-flex items-center gap-1.5 ${className ?? ''}`}>
       <LogoMark size={size} />
       {withWordmark ? (
-        <span className="display leading-none text-white" style={{ fontSize: Math.round(size * 0.86), letterSpacing: '-0.01em' }}>Smoney</span>
+        <span className="display leading-none text-white" style={{ fontSize: Math.round(size * 0.86), letterSpacing: '-0.01em' }}>Okxmoney</span>
       ) : (
-        <span className="sr-only">Smoney</span>
+        <span className="sr-only">Okxmoney</span>
       )}
     </span>
   );

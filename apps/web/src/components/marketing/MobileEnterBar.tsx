@@ -27,7 +27,7 @@ export function MobileEnterBar({ watchId = 'hero' }: { watchId?: string }) {
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14px] font-semibold text-white">Pay anyone by their @</p>
-          <p className="truncate text-[12px] text-[var(--muted)]">Free to join · 0% to Smoney users</p>
+          <p className="truncate text-[12px] text-[var(--muted)]">Free to join · 0% to Okxmoney users</p>
         </div>
         <EnterAppButton size="lg" className="shrink-0" />
       </div>

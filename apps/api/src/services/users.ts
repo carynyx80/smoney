@@ -89,7 +89,7 @@ export async function upsertOAuthIdentity(profile: IdentityProfile, opts: { link
   const result = await prisma.$transaction(async (tx) => {
     const existing = await tx.identity.findUnique({ where: { platform_platformUserId: { platform: profile.platform, platformUserId: profile.platformUserId } }, include: { user: true } });
     if (opts.linkUserId) {
-      if (existing && existing.userId !== opts.linkUserId) throw conflict('identity_taken', 'That account is already linked to another Smoney user.');
+      if (existing && existing.userId !== opts.linkUserId) throw conflict('identity_taken', 'That account is already linked to another Okxmoney user.');
       if (existing) {
         await tx.identity.update({ where: { id: existing.id }, data: identityUpdate(profile) });
         return { user: existing.user, created: false, linked: false };
@@ -159,7 +159,7 @@ export async function demoLogin(rawHandle: string | undefined, opts: { ip?: stri
 }
 
 export function paymentAddress(primaryHandle: string): string {
-  return `smoney.work/@${primaryHandle}`;
+  return `okxmoney.ink/@${primaryHandle}`;
 }
 
 export function tierInfo(tierId: string, kycLevel: string) {

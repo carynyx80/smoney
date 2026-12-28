@@ -17,7 +17,7 @@ const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|svg|woff2?|ttf|otf|eot|mp3|mp4|wa
 const RULES = [
   { name: 'private key block', re: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----/ },
   { name: 'Stripe live key', re: /\b(?:sk|rk)_live_[0-9a-zA-Z]{16,}\b/ },
-  { name: 'Smoney live API key', re: /\bsm_live_[0-9a-zA-Z_-]{16,}\b/ },
+  { name: 'Okxmoney live API key', re: /\bsm_live_[0-9a-zA-Z_-]{16,}\b/ },
   { name: 'AWS access key id', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { name: 'AWS secret access key', re: /aws_?secret_?access_?key["'\s]*[:=]\s*["']?[A-Za-z0-9/+=]{40}\b/i },
   { name: 'GitHub token', re: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b/ },

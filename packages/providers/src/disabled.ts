@@ -20,16 +20,16 @@ export class DisabledCardIssuer implements CardIssuer {
   readonly name = 'card-disabled';
   readonly mode = 'live' as const;
   readonly network = 'mastercard' as const;
-  async createCardholder(): Promise<{ cardholderId: string }> { return no('The Smoney card'); }
-  async issueVirtualCard(): Promise<{ cardId: string; last4: string; expMonth: number; expYear: number }> { return no('The Smoney card'); }
-  async getCardDetails(): Promise<CardDetails> { return no('The Smoney card'); }
-  async freeze(): Promise<void> { no('The Smoney card'); }
-  async unfreeze(): Promise<void> { no('The Smoney card'); }
-  async setLimits(): Promise<void> { no('The Smoney card'); }
+  async createCardholder(): Promise<{ cardholderId: string }> { return no('The Okxmoney card'); }
+  async issueVirtualCard(): Promise<{ cardId: string; last4: string; expMonth: number; expYear: number }> { return no('The Okxmoney card'); }
+  async getCardDetails(): Promise<CardDetails> { return no('The Okxmoney card'); }
+  async freeze(): Promise<void> { no('The Okxmoney card'); }
+  async unfreeze(): Promise<void> { no('The Okxmoney card'); }
+  async setLimits(): Promise<void> { no('The Okxmoney card'); }
   async listTransactions(): Promise<IssuerCardTx[]> { return []; }
-  async provisionWallet(): Promise<{ payload: string }> { return no('The Smoney card'); }
-  async parseAuthorizationWebhook(): Promise<AuthorizationRequest> { return no('The Smoney card'); }
-  async handleWebhook(): Promise<IssuerCardTx[]> { return no('The Smoney card'); }
+  async provisionWallet(): Promise<{ payload: string }> { return no('The Okxmoney card'); }
+  async parseAuthorizationWebhook(): Promise<AuthorizationRequest> { return no('The Okxmoney card'); }
+  async handleWebhook(): Promise<IssuerCardTx[]> { return no('The Okxmoney card'); }
 }
 
 export class DisabledOtpSender implements OtpSender {

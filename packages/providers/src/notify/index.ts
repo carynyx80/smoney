@@ -33,7 +33,7 @@ export class TwilioOtpSender implements OtpSender {
     const to = TWILIO_FROM.startsWith('whatsapp:') ? `whatsapp:${phone}` : phone;
     await httpJson('Twilio', `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`, {
       headers: { authorization: `Basic ${Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64')}` },
-      form: { To: to, From: TWILIO_FROM, Body: `Your Smoney code is ${code}. It expires in 10 minutes. Never share it.` },
+      form: { To: to, From: TWILIO_FROM, Body: `Your Okxmoney code is ${code}. It expires in 10 minutes. Never share it.` },
     });
   }
 }

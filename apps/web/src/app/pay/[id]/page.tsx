@@ -51,7 +51,7 @@ export default function HostedCheckoutPage() {
       setPolling(true);
       q.reload();
     } catch (e2) {
-      setErr(e2 instanceof ApiError && e2.status === 404 ? `We couldn't find @${u} on Smoney. Check the spelling, or sign up first.` : e2 instanceof Error ? e2.message : 'Something went wrong');
+      setErr(e2 instanceof ApiError && e2.status === 404 ? `We couldn't find @${u} on Okxmoney. Check the spelling, or sign up first.` : e2 instanceof Error ? e2.message : 'Something went wrong');
     } finally {
       setBusy(false);
     }
@@ -86,8 +86,8 @@ export default function HostedCheckoutPage() {
             ) : waiting ? (
               <div className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-6 text-center" aria-live="polite">
                 <span className="grid h-12 w-12 place-items-center rounded-full border border-[rgba(var(--accent-b-rgb),.4)] text-[var(--accent-b)]"><IconPhone size={22} /></span>
-                <p className="text-lg font-semibold">Approve in your Smoney app</p>
-                <p className="text-sm text-[var(--muted)]">We sent a request to {approval?.payer?.handle ? <span className="mono">@{approval.payer.handle}</span> : 'your account'}. Open Smoney and slide to pay.</p>
+                <p className="text-lg font-semibold">Approve in your Okxmoney app</p>
+                <p className="text-sm text-[var(--muted)]">We sent a request to {approval?.payer?.handle ? <span className="mono">@{approval.payer.handle}</span> : 'your account'}. Open Okxmoney and slide to pay.</p>
                 <p className="flex items-center gap-2 text-[13px] text-[var(--muted-2)]"><Spinner size={12} /> Waiting · <span className="mono">{mmss(left)}</span></p>
                 {/* The approval id is the checkout id. */}
                 <a className="text-[13px] underline" href={`/approve/${encodeURIComponent(id)}`} target="_blank" rel="noopener noreferrer">No notification? Approve on the web</a>
@@ -95,13 +95,13 @@ export default function HostedCheckoutPage() {
               </div>
             ) : (
               <form onSubmit={identify} className="flex flex-col gap-3">
-                <label htmlFor="payer" className="text-[13px] font-medium">Your Smoney username</label>
+                <label htmlFor="payer" className="text-[13px] font-medium">Your Okxmoney username</label>
                 <div className="relative">
                   <span className="mono pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--muted-2)]">@</span>
                   <input id="payer" className="input mono !h-14 !pl-9 !text-[17px]" placeholder="yourname" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
                 </div>
                 <InlineError>{err}</InlineError>
-                <button type="submit" className="btn btn-primary btn-lg" disabled={busy || !username.trim()}>{busy ? 'Finding you…' : `Pay ${usd(c.amount)} with Smoney`}</button>
+                <button type="submit" className="btn btn-primary btn-lg" disabled={busy || !username.trim()}>{busy ? 'Finding you…' : `Pay ${usd(c.amount)} with Okxmoney`}</button>
                 <p className="text-center text-[12px] text-[var(--muted-2)]">No card details. You approve in your app.</p>
               </form>
             )}

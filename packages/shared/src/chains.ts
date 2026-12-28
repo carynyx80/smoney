@@ -1,6 +1,6 @@
 /**
  * Supported deposit networks. Adding a network = add an entry here + a ChainWatcher adapter.
- * X Layer (OKX's EVM L2, chain 196, gas in OKB) is Smoney's MAINNET home chain: the company wallet, the $SMY token, the buy-back and burn,
+ * X Layer (OKX's EVM L2, chain 196, gas in OKB) is Okxmoney's MAINNET home chain: the company wallet, the $SMY token, the buy-back and burn,
  * and airdrop payouts (USDC) live there. The other networks are accepted for deposits (see DECISIONS.md).
  */
 export type NetworkId = 'xlayer' | 'solana' | 'ethereum' | 'base' | 'bnb' | 'tron' | 'hyperliquid';

@@ -43,9 +43,9 @@ export async function listWallets(userId: string) {
 /** Step 1: the exact text to sign. Stored for 10 minutes; one use. */
 export async function walletChallenge(userId: string, handle: string, rawAddress: string) {
   const address = normalise(rawAddress);
-  if (reserved().has(address)) throw new AppError(400, 'reserved_address', 'That is the Smoney company wallet. Link the wallet you send from.');
+  if (reserved().has(address)) throw new AppError(400, 'reserved_address', 'That is the Okxmoney company wallet. Link the wallet you send from.');
   const message = [
-    'Smoney: link this wallet to my account',
+    'Okxmoney: link this wallet to my account',
     `Account: @${handle}`,
     `Wallet: ${address}`,
     `Nonce: ${randomBytes(12).toString('hex')}`,
@@ -74,7 +74,7 @@ export async function linkWallet(userId: string, input: { address: string; signa
   const taken = await prisma.linkedWallet.findUnique({ where: { address } });
   if (taken) {
     if (taken.userId === userId) return serializeWallet(taken);
-    throw new AppError(409, 'wallet_taken', 'That wallet is already linked to another Smoney account.');
+    throw new AppError(409, 'wallet_taken', 'That wallet is already linked to another Okxmoney account.');
   }
   if ((await prisma.linkedWallet.count({ where: { userId } })) >= MAX_WALLETS) throw new AppError(400, 'too_many_wallets', `You can link up to ${MAX_WALLETS} wallets.`);
   const row = await prisma.linkedWallet.create({ data: { userId, address, label: input.label?.trim().slice(0, 40) || null } });

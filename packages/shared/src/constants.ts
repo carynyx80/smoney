@@ -1,4 +1,4 @@
-export const APP_NAME = 'Smoney';
+export const APP_NAME = 'Okxmoney';
 export const TICKER = '$SMY';
 /**
  * $SMY launch on X Layer. `at: null` = no date announced yet: the site then says "date to be announced" and never "live".
@@ -16,7 +16,9 @@ export const CHECKOUT_APPROVAL_MINUTES = 10;
 export const CARD_REVEAL_SECONDS = 60;
 export const BUYBACK_THRESHOLD_USD = '100';
 export const BURN_ADDRESS = '0x000000000000000000000000000000000000dEaD';
-export const COMPLIANCE_NOTE = 'Smoney is software, not a bank. Cash-out and cards are provided by licensed partners and may need ID verification.';
+/** The name contains "OKX", so say plainly that this is a separate product. Shown in the footer and at sign-in. */
+export const AFFILIATION_NOTE = 'Okxmoney is an independent project. It is not made by, affiliated with or endorsed by OKX.';
+export const COMPLIANCE_NOTE = 'Okxmoney is software, not a bank. Cash-out and cards are provided by licensed partners and may need ID verification.';
 /** Sanctions / blocked countries (ISO-3166 alpha-2). Configurable. */
 export const BLOCKED_COUNTRIES = ['KP', 'IR', 'CU', 'SY', 'RU', 'BY'] as const;
 export const SEED_DEMO_NAMES = ['jordanlee', 'maria', 'maria.lopez', 'tunde', 'ada', 'kofi', 'lena', 'devon'];

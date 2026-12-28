@@ -15,7 +15,7 @@ const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
 const SOLANA_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const chipStatus = (s: string) => (s === 'broadcast' ? 'processing' : s);
 
-/** Send USDC/USDT from the Smoney balance to an outside wallet on a supported network. */
+/** Send USDC/USDT from the Okxmoney balance to an outside wallet on a supported network. */
 export function WalletWithdraw() {
   const { me } = useShell();
   const cfg = useApi<WithdrawConfig>('/v1/withdrawals/config');

@@ -1,9 +1,9 @@
 # @smoney/sdk
 
-Official JavaScript/TypeScript client for the [Smoney](https://smoney.app) API: pay anyone by their social username.
+Official JavaScript/TypeScript client for the [Okxmoney](https://www.okxmoney.ink) API: pay anyone by their social username.
 
 - Zero dependencies, Node 18+ (global `fetch`), full TypeScript types.
-- Base URL `https://api.smoney.app/v1` (override with `baseUrl`).
+- Base URL `https://www.okxmoney.ink/sm-api/v1` (override with `baseUrl`).
 - `sm_test_...` keys use the sandbox (fake money). `sm_live_...` keys move real balance.
 
 ```bash
@@ -24,8 +24,8 @@ const payment = await smoney.payments.create({
   idempotencyKey: crypto.randomUUID(), // sent as the Idempotency-Key header; replays return the same payment
 });
 
-payment.status;    // 'completed' (recipient is on Smoney) | 'pending_claim' (they get a claim link)
-payment.claim_url; // share this if the recipient is not on Smoney yet
+payment.status;    // 'completed' (recipient is on Okxmoney) | 'pending_claim' (they get a claim link)
+payment.claim_url; // share this if the recipient is not on Okxmoney yet
 ```
 
 If you omit `idempotencyKey` the SDK generates one per call. Pass your own to make retries safe.
@@ -38,7 +38,7 @@ If you omit `idempotencyKey` the SDK generates one per call. Pass your own to ma
 | `payments.get(id)` | `GET /payments/:id` |
 | `payments.list({ cursor, limit })` | `GET /payments` |
 | `payments.cancel(id)` | `POST /payments/:id/cancel` (refunds an unclaimed payment) |
-| `lookup(query)` | `POST /lookup`: username, profile URL, phone or `smoney.app/@name` |
+| `lookup(query)` | `POST /lookup`: username, profile URL, phone or `okxmoney.ink/@name` |
 | `paymentLinks.create({ type: 'FIXED'|'OPEN'|'TIP', amount?, suggestedAmounts? })` | `POST /payment-links` |
 | `paymentLinks.list()` / `paymentLinks.delete(id)` | `GET` / `DELETE /payment-links` |
 | `checkouts.create({ amount, description, successUrl, cancelUrl })` / `checkouts.get(id)` | `POST` / `GET /checkouts` |
@@ -60,7 +60,7 @@ try {
 
 ## Verify webhooks
 
-Smoney signs every webhook with `Smoney-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(endpointSecret, t + "." + rawBody)`. Reject anything older than 5 minutes (the default tolerance).
+Okxmoney signs every webhook with `Smoney-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(endpointSecret, t + "." + rawBody)`. Reject anything older than 5 minutes (the default tolerance).
 
 ```js
 import express from 'express';

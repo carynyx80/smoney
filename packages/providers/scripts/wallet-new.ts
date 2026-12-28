@@ -1,5 +1,5 @@
 /**
- * Make a new master seed for Smoney. Run on YOUR machine:  pnpm wallet:new
+ * Make a new master seed for Okxmoney. Run on YOUR machine:  pnpm wallet:new
  * Prints a 24-word phrase (paste it into Railway as HD_MASTER_SEED on the api and worker services,
  * and keep an offline backup) plus the public hot wallet address to fund with gas and payout USDC.
  * Nothing is saved or sent anywhere.

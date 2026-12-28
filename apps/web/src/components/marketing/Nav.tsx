@@ -54,7 +54,7 @@ export function Nav() {
             transition: 'background 250ms var(--ease), border-color 250ms var(--ease), backdrop-filter 250ms var(--ease)',
           }}
         >
-          <Link href="/" aria-label="Smoney home" className="flex min-h-[44px] shrink-0 items-center rounded-full">
+          <Link href="/" aria-label="Okxmoney home" className="flex min-h-[44px] shrink-0 items-center rounded-full">
             <Logo size={28} />
           </Link>
           <ul className="hidden items-center gap-0.5 lg:flex">

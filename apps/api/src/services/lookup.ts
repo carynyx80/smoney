@@ -1,7 +1,7 @@
 /**
  * Username lookup (the "magic moment").
- *  parse → Smoney users first (indexed Identity) → public resolvers in parallel (1.8s each, 2.5s cap)
- *  → dedupe (Smoney identity merged with the same platform+handle public match) → rank → cache 10 min.
+ *  parse → Okxmoney users first (indexed Identity) → public resolvers in parallel (1.8s each, 2.5s cap)
+ *  → dedupe (Okxmoney identity merged with the same platform+handle public match) → rank → cache 10 min.
  * One slow or failing provider never fails the lookup; it is listed in `failedProviders`.
  */
 import { prisma } from '@smoney/db';
@@ -72,7 +72,7 @@ function fromIdentity(i: SmoneyIdentityRow): ProfileMatch {
     displayName: i.displayName,
     avatarUrl: i.avatarUrl,
     followerCount: i.followerCount,
-    verified: true, // Smoney users get the verified tick
+    verified: true, // Okxmoney users get the verified tick
     onSmoney: true,
     smoneyUserId: i.userId,
   };
@@ -93,7 +93,7 @@ function fromPublic(p: PublicProfile): ProfileMatch {
   };
 }
 
-/** Merge Smoney identities with public results; same platform + handle appear once (Smoney wins). */
+/** Merge Okxmoney identities with public results; same platform + handle appear once (Okxmoney wins). */
 export function dedupeMatches(smoney: ProfileMatch[], publicMatches: ProfileMatch[]): ProfileMatch[] {
   const byKey = new Map<string, ProfileMatch>();
   const key = (m: ProfileMatch) => `${m.platform}:${normaliseHandle(m.handle)}`;
@@ -112,7 +112,7 @@ export function dedupeMatches(smoney: ProfileMatch[], publicMatches: ProfileMatc
   return [...byKey.values()];
 }
 
-/** Smoney users first, then verified, then follower count. Stable for ties. */
+/** Okxmoney users first, then verified, then follower count. Stable for ties. */
 export function rankMatches(matches: ProfileMatch[]): ProfileMatch[] {
   return matches
     .map((m, i) => ({ m, i }))

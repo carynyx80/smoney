@@ -66,7 +66,7 @@ export function TokenSection() {
   const data = useBurnOverview();
   const split = [
     { k: 'Buy back & burn $SMY', v: FEE_SPLIT_BPS.BURN / 100, c: 'var(--accent-b)' },
-    { k: 'Treasury: airdrops, marketing, running Smoney', v: FEE_SPLIT_BPS.OPS / 100, c: 'var(--accent-a)' },
+    { k: 'Treasury: airdrops, marketing, running Okxmoney', v: FEE_SPLIT_BPS.OPS / 100, c: 'var(--accent-a)' },
   ];
   return (
     <section id="token" aria-labelledby="token-h" className="section-bg mk-section scroll-mt-24">
@@ -77,7 +77,7 @@ export function TokenSection() {
             <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $SMY</h2></Reveal>
             <Reveal delay={0.12}>
               <p className="mk-lead mt-5">
-                $SMY is the community token. It launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every fee buys $SMY on X Layer and burns it. The other 90% goes to the Smoney treasury, which pays for airdrops, marketing and running Smoney. The token lives on X Layer. You never need it to use the app.
+                $SMY is the community token. It launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every fee buys $SMY on X Layer and burns it. The other 90% goes to the Okxmoney treasury, which pays for airdrops, marketing and running Okxmoney. The token lives on X Layer. You never need it to use the app.
               </p>
             </Reveal>
             <Reveal delay={0.18}>

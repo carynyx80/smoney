@@ -124,7 +124,7 @@ function LinkPreview({ l, url }: { l: any; url: string }) {
         {l.type === 'FIXED' ? <p className="mono text-3xl">{usd(l.amount)}</p> : (
           <div className="flex flex-wrap justify-center gap-2">{sugg.map((s) => <span key={s} className="btn btn-ghost mono !h-9 !px-4">{usd(s)}</span>)}</div>
         )}
-        <span className="btn btn-primary w-full">Pay with Smoney</span>
+        <span className="btn btn-primary w-full">Pay with Okxmoney</span>
       </div>
       <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !gap-2"><IconExternal size={16} /> Open the real page</a>
     </div>
@@ -186,7 +186,7 @@ function CreateLink() {
       {type === 'FIXED' ? (
         <TextField label="Amount" inputMode="decimal" className="mono" placeholder="25.00" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
       ) : (
-        <TextField label="Suggested amounts" hint={type === 'TIP' ? 'Shown as quick buttons on smoney.work/tip/you' : 'Quick picks; people can still type any amount'} className="mono" value={suggested} onChange={(e) => setSuggested(e.target.value)} />
+        <TextField label="Suggested amounts" hint={type === 'TIP' ? 'Shown as quick buttons on okxmoney.ink/tip/you' : 'Quick picks; people can still type any amount'} className="mono" value={suggested} onChange={(e) => setSuggested(e.target.value)} />
       )}
       <TextField label="Note (optional)" placeholder={type === 'TIP' ? 'Thanks for watching!' : 'Design consult, 1 hour'} maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} />
       <TextField label="Expires (optional)" type="date" min={new Date().toISOString().slice(0, 10)} value={expiry} onChange={(e) => setExpiry(e.target.value)} />
@@ -226,8 +226,8 @@ function ButtonBuilder() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="flex h-fit flex-col gap-4">
-        <h2 className="text-lg font-semibold">Pay with Smoney button</h2>
-        <p className="text-sm text-[var(--muted)]">Drop it on any site. Buyers type their username and approve in their Smoney app.</p>
+        <h2 className="text-lg font-semibold">Pay with Okxmoney button</h2>
+        <p className="text-sm text-[var(--muted)]">Drop it on any site. Buyers type their username and approve in their Okxmoney app.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Amount" inputMode="decimal" className="mono" value={amount} onChange={(e) => { setAmount(e.target.value.replace(/[^\d.]/g, '')); setCheckout(null); }} />
           <TextField label="Description" value={description} maxLength={280} onChange={(e) => { setDescription(e.target.value); setCheckout(null); }} />
@@ -242,7 +242,7 @@ function ButtonBuilder() {
       </Card>
       <Card className="flex flex-col items-center gap-4 text-center">
         <SectionTitle>Preview</SectionTitle>
-        <button type="button" className="btn btn-primary !gap-2" tabIndex={-1} aria-hidden><Logo size={18} /> Tip with Smoney · <span className="mono">{usd(amt ?? '0')}</span></button>
+        <button type="button" className="btn btn-primary !gap-2" tabIndex={-1} aria-hidden><Logo size={18} /> Tip with Okxmoney · <span className="mono">{usd(amt ?? '0')}</span></button>
         {hosted ? (
           <>
             <Qr value={hosted} size={180} label="Scan to pay" />

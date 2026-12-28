@@ -5,7 +5,7 @@ export const LINKABLE_PLATFORMS = ['x', 'instagram', 'tiktok', 'facebook', 'tele
 export const RESOLVER_PLATFORMS = ['x', 'tiktok', 'instagram', 'telegram', 'youtube', 'facebook', 'github'] as const;
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
-  x: 'X', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', telegram: 'Telegram', youtube: 'YouTube', github: 'GitHub', whatsapp: 'WhatsApp', smoney: 'Smoney',
+  x: 'X', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', telegram: 'Telegram', youtube: 'YouTube', github: 'GitHub', whatsapp: 'WhatsApp', smoney: 'Okxmoney',
 };
 
 /** Per-platform handle rules (lower-cased, no @). */
@@ -93,7 +93,7 @@ export function parseLookupQuery(input: string): ParsedQuery {
       const phone = normalisePhone(num);
       return phone ? { kind: 'phone', phone } : { kind: 'invalid', reason: 'bad_phone' };
     }
-    if (['smoney.work', 'smoney.app'].some((d) => host === d || host.endsWith(`.${d}`))) {
+    if (['okxmoney.ink', 'smoney.work', 'smoney.app'].some((d) => host === d || host.endsWith(`.${d}`))) {
       const m = /^\/@([^/?#]+)/.exec(path);
       if (m) return { kind: 'smoney', handle: normaliseHandle(m[1]!) };
       return { kind: 'invalid', reason: 'bad_smoney_link' };

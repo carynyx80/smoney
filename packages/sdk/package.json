@@ -1,7 +1,7 @@
 {
   "name": "@smoney/sdk",
   "version": "0.1.0",
-  "description": "Official JavaScript SDK for the Smoney API",
+  "description": "Official JavaScript SDK for the Okxmoney API",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

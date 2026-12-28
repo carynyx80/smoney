@@ -116,7 +116,7 @@ export async function deleteBeneficiary(userId: string, id: string) {
 
 /**
  * Market FX rate for quoteCashOut. Real partners quote their own rate; the bundled mock already applies
- * Smoney's FX spread in its quote, so back it out to avoid charging the spread twice.
+ * Okxmoney's FX spread in its quote, so back it out to avoid charging the spread twice.
  */
 export function marketRateOf(provider: { mode?: string }, fxRate: number): number {
   return provider.mode === 'mock' ? fxRate / (1 - FEE_CONFIG.offRampFxSpreadBps / 10_000) : fxRate;

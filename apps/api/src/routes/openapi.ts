@@ -41,7 +41,7 @@ export function buildOpenApi() {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Smoney API',
+      title: 'Okxmoney API',
       version: '1.0.0',
       description:
         'Send money to anyone by username. Auth with `Authorization: Bearer sm_test_…` (sandbox, fake money) or `sm_live_…`. Errors are `{ "error": { "code", "message" } }`. Webhooks are signed with `Smoney-Signature: t=<unix>,v1=<hex hmac-sha256 of "t.rawBody">`; reject events older than 5 minutes.',
@@ -49,9 +49,9 @@ export function buildOpenApi() {
     servers: [{ url: env.API_URL.replace(/\/$/, '') }],
     components: { schemas: components, securitySchemes: { bearer: { type: 'http', scheme: 'bearer', description: 'sm_test_… or sm_live_… API key' } } },
     paths: {
-      '/v1/lookup': { post: op('Find people by username, profile link, phone or Smoney link', 'read', { requestBody: { required: true, ...json('LookupRequest') }, responses: { '200': { description: 'Matches', ...json('LookupResponse') }, ...errors } }) },
+      '/v1/lookup': { post: op('Find people by username, profile link, phone or Okxmoney link', 'read', { requestBody: { required: true, ...json('LookupRequest') }, responses: { '200': { description: 'Matches', ...json('LookupResponse') }, ...errors } }) },
       '/v1/payments': {
-        post: op('Send a payment', 'payments:write', { parameters: [idem], requestBody: { required: true, ...json('CreatePaymentRequest') }, responses: { '201': { description: '`completed` for Smoney users, `pending_claim` (with claim_url) otherwise', ...json('Payment') }, '402': { description: 'Insufficient funds', ...json('Error') }, '422': { description: 'Idempotency-Key reused with a different body', ...json('Error') }, ...errors } }),
+        post: op('Send a payment', 'payments:write', { parameters: [idem], requestBody: { required: true, ...json('CreatePaymentRequest') }, responses: { '201': { description: '`completed` for Okxmoney users, `pending_claim` (with claim_url) otherwise', ...json('Payment') }, '402': { description: 'Insufficient funds', ...json('Error') }, '422': { description: 'Idempotency-Key reused with a different body', ...json('Error') }, ...errors } }),
         get: op('List payments (cursor pagination)', 'read', { parameters: [{ name: 'limit', in: 'query', schema: { type: 'integer', maximum: 100 } }, { name: 'cursor', in: 'query', schema: { type: 'string' } }], responses: { '200': { description: 'Page', ...json('PaymentList') }, ...errors } }),
       },
       '/v1/payments/{id}': { get: op('Get a payment', 'read', { parameters: [idParam], responses: { '200': { description: 'Payment', ...json('Payment') }, ...errors } }) },

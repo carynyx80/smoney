@@ -1,4 +1,4 @@
-/** Browser/server API client for the Smoney Fastify API. Cookies carry the session. */
+/** Browser/server API client for the Okxmoney Fastify API. Cookies carry the session. */
 /** Direct API origin (used for WebSockets and docs). */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 /** HTTP calls go through the Next.js same-origin proxy (/sm-api -> API). */

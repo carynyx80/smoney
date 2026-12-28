@@ -1,6 +1,6 @@
-# Smoney: Social Money ($SMY)
+# Okxmoney: Social Money ($SMY)
 
-**Pay anyone by their @.** Paste a username like `jordanlee`, Smoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Smoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
+**Pay anyone by their @.** Paste a username like `jordanlee`, Okxmoney finds every social profile with that name, you tap the right person, enter an amount and send. If they're not on Okxmoney yet, the money waits safely and they claim it by signing in with that same social account. If nobody claims it in 30 days, it comes back to you.
 
 The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto stays in the background.
 
@@ -10,19 +10,19 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 
 | | Feature |
 |---|---|
-| 🔎 | **Magic lookup**: bare username, profile link (`x.com/…`, `tiktok.com/@…`, `instagram.com/…`, `t.me/…`, `youtube.com/@…`, `github.com/…`, `facebook.com/…`), phone / `wa.me` link, or `smoney.app/@name`. Smoney users first, then public profiles from 7 platforms in parallel, each with a 1.8s timeout. |
-| 💸 | **Send to anyone**: instant and free between Smoney users; about 1% to people not on Smoney yet (held for 30 days, then refunded automatically). Slide to send. |
+| 🔎 | **Magic lookup**: bare username, profile link (`x.com/…`, `tiktok.com/@…`, `instagram.com/…`, `t.me/…`, `youtube.com/@…`, `github.com/…`, `facebook.com/…`), phone / `wa.me` link, or `okxmoney.ink/@name`. Okxmoney users first, then public profiles from 7 platforms in parallel, each with a 1.8s timeout. |
+| 💸 | **Send to anyone**: instant and free between Okxmoney users; about 1% to people not on Okxmoney yet (held for 30 days, then refunded automatically). Slide to send. |
 | 📩 | **Claim links**: the recipient signs in with the matching social account (or a WhatsApp code for phone numbers) and the money lands in their balance. |
 | ➕ | **Add money**: Apple Pay, Google Pay, card or bank transfer through licensed partners, plus crypto deposits on X Layer (home chain), Solana, Ethereum, Base, BNB Chain, Tron and Hyperliquid. USDT is converted to USDC automatically. |
 | 🏦 | **Cash out** to local banks and mobile money in Nigeria, Ghana, Kenya, South Africa, the US, UK, Germany, France, Spain, Mexico, Brazil, India and the Philippines, with a locked quote and a countdown. |
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
-| 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Smoney** checkout (button + QR + in-app approval). |
+| 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Okxmoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
 | 🔥 | **$SMY** (launching on X Layer, date to be announced): 10% of fees buy back and burn $SMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
 ### Chains: X Layer is home
-- **X Layer is Smoney's mainnet home chain** (OKX's EVM L2, chain id 196, gas paid in OKB): the company wallet, settlement, the $SMY ERC-20 token, buy-back and burn, and airdrop payouts in USDC (`SMONEY_TOKEN_CHAIN=xlayer`).
+- **X Layer is Okxmoney's mainnet home chain** (OKX's EVM L2, chain id 196, gas paid in OKB): the company wallet, settlement, the $SMY ERC-20 token, buy-back and burn, and airdrop payouts in USDC (`SMONEY_TOKEN_CHAIN=xlayer`).
 - Solana, Ethereum, Base, BNB Chain, Tron and Hyperliquid (HyperEVM) are supported deposit networks. See DECISIONS.md.
 - Both run through the same `ChainWatcher` / `BuybackProvider` interfaces, so changing venue is a config change. The network list lives in one file: `packages/shared/src/chains.ts`.
 
@@ -77,13 +77,13 @@ Pre-commit secret scan (no husky): `ln -sf ../../scripts/pre-commit.sh .git/hook
 
    | Name | Example | Notes |
    |---|---|---|
-   | `NEXT_PUBLIC_API_URL` | `https://api.smoney.app` | Railway API public URL. Used for the `/sm-api/*` proxy and WebSockets. |
-   | `NEXT_PUBLIC_WEB_URL` | `https://smoney.app` | Canonical web origin (claim/share links). |
+   | `NEXT_PUBLIC_API_URL` | `https://api.okxmoney.ink` | Railway API public URL. Used for the `/sm-api/*` proxy and WebSockets. |
+   | `NEXT_PUBLIC_WEB_URL` | `https://www.okxmoney.ink` | Canonical web origin (claim/share links). |
    | `NEXT_PUBLIC_PAPER_MODE` | `true` | Shows the paper-mode badge and demo login. Must match the API's `PAPER_MODE`. |
    | `NEXT_PUBLIC_SMONEY_TOKEN_ADDRESS` | *(empty)* | Empty shows "Not live yet" on token pages. |
 
 5. **Preview vs production:** every PR gets a preview URL. Point previews at a staging API (set `NEXT_PUBLIC_API_URL` for the Preview environment only) and add the preview domain pattern to the staging API's `CORS_ORIGINS`. Production uses the production API.
-6. **Custom domain:** Project → Settings → Domains → add `smoney.app` (and `www` redirect). Then set the API's `WEB_URL=https://smoney.app` and `OAUTH_REDIRECT_BASE=https://smoney.app/sm-api`.
+6. **Custom domain:** Project → Settings → Domains → add `okxmoney.ink` (and `www` redirect). Then set the API's `WEB_URL=https://www.okxmoney.ink` and `OAUTH_REDIRECT_BASE=https://www.okxmoney.ink/sm-api`.
 
 The browser talks to the API through the same-origin rewrite `/sm-api/* → NEXT_PUBLIC_API_URL/*`, so session cookies are first-party. WebSockets connect straight to the API.
 
@@ -102,10 +102,10 @@ The browser talks to the API through the same-origin rewrite `/sm-api/* → NEXT
    REDIS_URL=${{Redis.REDIS_URL}}
    NODE_ENV=production
    PAPER_MODE=true
-   WEB_URL=https://smoney.app
-   API_URL=https://api.smoney.app
-   CORS_ORIGINS=https://smoney.app
-   OAUTH_REDIRECT_BASE=https://smoney.app/sm-api
+   WEB_URL=https://www.okxmoney.ink
+   API_URL=https://www.okxmoney.ink/sm-api
+   CORS_ORIGINS=https://www.okxmoney.ink
+   OAUTH_REDIRECT_BASE=https://www.okxmoney.ink/sm-api
    SESSION_SECRET=<openssl rand -hex 32>
    APP_ENCRYPTION_KEY=<openssl rand -hex 32>
    PHONE_HASH_PEPPER=<openssl rand -hex 16>
@@ -113,7 +113,7 @@ The browser talks to the API through the same-origin rewrite `/sm-api/* → NEXT
    ```
    Put the shared ones in **Shared Variables** and reference them from both services (`${{shared.SESSION_SECRET}}`); the worker needs the same `DATABASE_URL`, `REDIS_URL`, `APP_ENCRYPTION_KEY`, `PAPER_MODE` and provider keys as the API. Do not set `PORT`; Railway injects it and the API listens on it.
 6. **Health check:** already `/health` in `railway.api.json` (`/ready` also checks the database).
-7. **Public domain:** `api` → Settings → Networking → *Generate Domain* or add a custom domain `api.smoney.app` (CNAME). Put that URL into Vercel's `NEXT_PUBLIC_API_URL`.
+7. **Public domain:** `api` → Settings → Networking → *Generate Domain* or add a custom domain `api.okxmoney.ink` (CNAME). Put that URL into Vercel's `NEXT_PUBLIC_API_URL`.
 8. **CORS and web URL:** `WEB_URL` and `CORS_ORIGINS` must contain the exact Vercel origin(s), otherwise browsers block requests.
 9. **WebSockets:** nothing to turn on. Railway proxies `Upgrade` requests over the same public domain; the app connects to `wss://<api-domain>/v1/ws`. Keep `numReplicas: 1` or add Redis pub/sub before scaling out.
 
@@ -162,7 +162,7 @@ Check Admin → Provider health after each step. Every switch can be rolled back
 
 ## 7. API, webhooks and sandbox
 
-- Base URL: `https://api.smoney.app/v1`. OpenAPI: `https://api.smoney.app/openapi.json`. Human docs: `https://smoney.app/docs`. For LLMs: `https://smoney.app/llms.txt`.
+- Base URL: `https://www.okxmoney.ink/sm-api/v1`. OpenAPI: `https://www.okxmoney.ink/sm-api/openapi.json`. Human docs: `https://www.okxmoney.ink/docs`. For LLMs: `https://www.okxmoney.ink/llms.txt`.
 - Auth: `Authorization: Bearer sm_live_…` or `sm_test_…`. Scopes: `read`, `payments:write`, `links:write`, `webhooks:write`. 120 requests/minute per key (`429` + `Retry-After`).
 - Money-moving POSTs need an `Idempotency-Key` header. Replays return the original response; the same key with a different body returns `422`.
 - Errors: `{ "error": { "code": "insufficient_funds", "message": "…" } }`.
@@ -209,8 +209,8 @@ With the SDK: `Smoney.webhooks.verify(secret, header, rawBody)` or `Smoney.webho
 
 ## 8. Compliance
 
-Smoney is software, not a bank. Holding customer funds, converting currencies, paying out to bank accounts and issuing cards are regulated activities. **Cash-out and the card must run through licensed partners**: a licensed on-ramp and off-ramp provider, and a card issuer on the Mastercard network that is responsible for KYC and AML on its side. Smoney performs **KYC at the card step** (and when a limit rule requires it for larger amounts or cash-outs) through the KYC provider. A sanctions and country block list (config: `BLOCKED_COUNTRIES`) is enforced at sign-up, lookup, send, cash-out and card issuance.
+Okxmoney is software, not a bank. Holding customer funds, converting currencies, paying out to bank accounts and issuing cards are regulated activities. **Cash-out and the card must run through licensed partners**: a licensed on-ramp and off-ramp provider, and a card issuer on the Mastercard network that is responsible for KYC and AML on its side. Okxmoney performs **KYC at the card step** (and when a limit rule requires it for larger amounts or cash-outs) through the KYC provider. A sanctions and country block list (config: `BLOCKED_COUNTRIES`) is enforced at sign-up, lookup, send, cash-out and card issuance.
 
-In-app disclosure: *"Cash-out and cards are provided by licensed partners and may need ID verification."* Smoney makes no claim of being a bank.
+In-app disclosure: *"Cash-out and cards are provided by licensed partners and may need ID verification."* Okxmoney makes no claim of being a bank.
 
 **Production use needs legal review and the relevant licences or partner agreements in each country served.** Paper mode moves no real money.

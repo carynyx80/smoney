@@ -15,8 +15,8 @@ export const FEE_CONFIG = {
 
 /** Fee split, must sum to 10000. Rounding remainder goes to OPS. */
 /**
- * Where every fee goes. BURN: buys back and burns $SMY (from token launch). OPS: the Smoney treasury,
- * which pays airdrops, marketing and running Smoney. HOLDER_REWARDS is kept for the ledger shape but gets nothing.
+ * Where every fee goes. BURN: buys back and burns $SMY (from token launch). OPS: the Okxmoney treasury,
+ * which pays airdrops, marketing and running Okxmoney. HOLDER_REWARDS is kept for the ledger shape but gets nothing.
  */
 export const FEE_SPLIT_BPS = { BURN: 1000, HOLDER_REWARDS: 0, OPS: 9000 } as const;
 
@@ -73,7 +73,7 @@ export function quoteCashOut(amount: bigint, marketFxRate: number, tier: TierId 
 }
 
 export interface OnRampQuoteCalc { receiveUsdc: bigint; providerFee: bigint; smoneySpread: bigint; youPay: bigint }
-/** Add money: user wants `receiveUsdc`; pays that + provider fee + Smoney spread. */
+/** Add money: user wants `receiveUsdc`; pays that + provider fee + Okxmoney spread. */
 export function quoteOnRamp(receiveUsdc: bigint, providerFeeBps = 150, providerFixed = toMicro('0.30')): OnRampQuoteCalc {
   const providerFee = bpsOf(receiveUsdc, providerFeeBps) + providerFixed;
   const smoneySpread = bpsOf(receiveUsdc, FEE_CONFIG.onRampSpreadBps);

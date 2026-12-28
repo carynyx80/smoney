@@ -12,7 +12,7 @@ export function fiatFor(microUsd: bigint, currency: string): number {
   return Math.ceil((Number(microUsd) / 1e6) * rate * 100) / 100;
 }
 
-/** Instant-success on-ramp with deterministic quotes (1.5% + $0.30 provider fee, Smoney spread from fees.ts). */
+/** Instant-success on-ramp with deterministic quotes (1.5% + $0.30 provider fee, Okxmoney spread from fees.ts). */
 export class MockOnRamp implements OnRampProvider {
   readonly name = 'mock-onramp';
   readonly mode = 'mock' as const;

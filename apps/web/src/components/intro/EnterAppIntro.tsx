@@ -62,7 +62,7 @@ export interface EnterAppIntroProps {
 
 /**
  * Full-screen ~2s intro: an accent line draws, folds into an "@" that spins once and morphs into
- * the Smoney mark, then an accent light burst wipes outward. rAF timing + hard 2.5s timeout.
+ * the Okxmoney mark, then an accent light burst wipes outward. rAF timing + hard 2.5s timeout.
  */
 export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
   const [t, setT] = useState(0);
@@ -156,7 +156,7 @@ export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Opening Smoney"
+      aria-label="Opening Okxmoney"
       className="fixed inset-0 z-[1000] overflow-hidden bg-black"
       style={{ opacity: 1 - fadeAll * 0.15 }}
     >
@@ -183,7 +183,7 @@ export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
       >
         @
       </div>
-      {/* Smoney mark */}
+      {/* Okxmoney mark */}
       <div
         aria-hidden="true"
         className="absolute left-1/2 top-1/2"
@@ -221,7 +221,7 @@ export function EnterAppIntro({ audio, onDone }: EnterAppIntroProps) {
           Skip
         </button>
       </div>
-      <p className="sr-only" aria-live="polite">Opening Smoney. Press Escape to skip.</p>
+      <p className="sr-only" aria-live="polite">Opening Okxmoney. Press Escape to skip.</p>
     </div>,
     document.body,
   );

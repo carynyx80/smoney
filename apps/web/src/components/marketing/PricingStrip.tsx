@@ -3,7 +3,7 @@ import { CountUp } from '@/components/ui/CountUp';
 
 const STATS = [
   { big: <CountUp value={0} prefix="$" />, label: 'to join' },
-  { big: <CountUp value={0} suffix="%" />, label: 'to send to other Smoney users' },
+  { big: <CountUp value={0} suffix="%" />, label: 'to send to other Okxmoney users' },
   { big: <CountUp value={1} suffix="%" />, label: 'to send to someone new or cash out' },
   { big: <span className="mono">Free</span>, label: 'virtual Mastercard' },
 ];

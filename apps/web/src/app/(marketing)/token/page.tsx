@@ -7,7 +7,7 @@ import { LaunchCountdown } from '@/components/marketing/LaunchCountdown';
 import { TOKEN_LAUNCH } from '@smoney/shared';
 
 export const metadata: Metadata = {
-  title: `$SMY launches on ${TOKEN_LAUNCH.chain} · Smoney`,
+  title: `$SMY launches on ${TOKEN_LAUNCH.chain} · Okxmoney`,
   description: `The $SMY token launches on ${TOKEN_LAUNCH.chain} on ${TOKEN_LAUNCH.label}. 10% of every fee buys back and burns $SMY.`,
 };
 
@@ -15,7 +15,7 @@ const POINTS = [
   { k: 'Launch', v: TOKEN_LAUNCH.short },
   { k: 'Home chain', v: 'X Layer mainnet' },
   { k: 'Buy-backs', v: '10% of fees, bought on X Layer and burned' },
-  { k: 'Treasury', v: '90% of fees: airdrops, marketing, running Smoney' },
+  { k: 'Treasury', v: '90% of fees: airdrops, marketing, running Okxmoney' },
 ];
 
 export default function TokenComingSoonPage() {
@@ -34,7 +34,7 @@ export default function TokenComingSoonPage() {
               <p className="mono mt-4 text-[15px] text-[var(--accent-a)]">{TOKEN_LAUNCH.short}</p>
               <LaunchCountdown size="lg" className="mt-8" />
               <p className="mk-lead mx-auto mt-5 max-w-[560px]">
-                The $SMY token launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every Smoney fee buys back and burns $SMY, and the other 90% funds airdrops, marketing and running Smoney. You will never need the token to send or receive money.
+                The $SMY token launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every Okxmoney fee buys back and burns $SMY, and the other 90% funds airdrops, marketing and running Okxmoney. You will never need the token to send or receive money.
               </p>
               <dl className="mx-auto mt-10 grid max-w-[620px] gap-3 text-left sm:grid-cols-2">
                 {POINTS.map((p) => (
@@ -48,7 +48,7 @@ export default function TokenComingSoonPage() {
                 There is no official contract address yet. It will be posted here and on x.com/smoneywork at launch. Ignore anyone selling $SMY before then.
               </p>
               <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link href="/signin" className="btn btn-primary btn-lg">Start using Smoney</Link>
+                <Link href="/signin" className="btn btn-primary btn-lg">Start using Okxmoney</Link>
                 <Link href="/#token" className="btn btn-ghost btn-lg">How the token will work</Link>
               </div>
             </div>

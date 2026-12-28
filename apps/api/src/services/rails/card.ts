@@ -54,7 +54,7 @@ export async function submitKyc(userId: string, payload: KycPayload, log?: Log) 
     if (status === 'APPROVED') await tx.user.update({ where: { id: userId }, data: { kycLevel: res.level, country: payload.country.toUpperCase() } });
   });
   await audit({ actorId: userId, action: 'kyc.decision', target: c.id, before: { kycLevel: before.kycLevel }, after: { status, level: res.level } });
-  // After approval the cardholder is created with the verified details (never stored by Smoney).
+  // After approval the cardholder is created with the verified details (never stored by Okxmoney).
   if (status === 'APPROVED') {
     try { await ensureCardholder(userId, payload); } catch (err) { log?.warn({ err }, 'cardholder creation failed; will retry at issue'); }
   }
@@ -230,7 +230,7 @@ export async function authorizeCardTransaction(auth: AuthorizationRequest, log?:
   const item = serializeCardTx(txRow);
   await sideEffects(log,
     () => emitWebhookEvent(user.id, 'card.transaction', { id: txRow.id, merchant: txRow.merchant, amount: usd(txRow.amount), currency: txRow.currency, status: txRow.status.toLowerCase(), declineReason: txRow.declineReason }, 'LIVE'),
-    () => notify(user.id, 'card.transaction', approved ? `${formatUsd(txRow.amount)} at ${txRow.merchant}` : `Card declined at ${txRow.merchant}`, approved ? 'Paid with your Smoney card.' : declineCopy(txRow.declineReason), { cardTransactionId: txRow.id }),
+    () => notify(user.id, 'card.transaction', approved ? `${formatUsd(txRow.amount)} at ${txRow.merchant}` : `Card declined at ${txRow.merchant}`, approved ? 'Paid with your Okxmoney card.' : declineCopy(txRow.declineReason), { cardTransactionId: txRow.id }),
     () => pushRealtime(user.id, { type: 'activity', item: { id: txRow.id, kind: 'card', title: txRow.merchant, subtitle: approved ? 'Card' : 'Card · declined', amount: `−${usd(txRow.amount)}`, status: approved ? 'completed' : 'failed', createdAt: txRow.createdAt.toISOString(), card: item } }),
     () => (approved ? pushBalance(user.id) : undefined),
   );

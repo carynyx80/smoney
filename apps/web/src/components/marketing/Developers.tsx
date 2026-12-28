@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useId, useState } from 'react';
 import { Reveal } from '@/components/ui/Reveal';
 
-const CURL = `curl https://www.smoney.work/sm-api/v1/payments \\
+const CURL = `curl https://www.okxmoney.ink/sm-api/v1/payments \\
   -H "Authorization: Bearer sm_test_..." \\
   -H "Idempotency-Key: 4f1c2a9e-..." \\
   -H "Content-Type: application/json" \\
@@ -35,7 +35,7 @@ const RESPONSE = `{
   "fee": "0.25",
   "currency": "USDC",
   "to": { "platform": "x", "handle": "jordanlee" },
-  "claim_url": "https://smoney.work/claim/cl_...",
+  "claim_url": "https://www.okxmoney.ink/claim/cl_...",
   "expires_at": "2027-01-08T12:00:00Z",
   "created_at": "2026-12-09T12:00:00Z"
 }`;
@@ -43,7 +43,7 @@ const RESPONSE = `{
 const BULLETS = [
   ['Pay by username', 'Send to any X, TikTok, Instagram or GitHub handle with one call.'],
   ['Payment links', 'Fixed, open or Tip me links you can share anywhere.'],
-  ['Tip me buttons', 'Drop one script tag on your site for a "Tip with Smoney" button.'],
+  ['Tip me buttons', 'Drop one script tag on your site for a "Tip with Okxmoney" button.'],
   ['Webhooks', 'Signed events for created, claimed and refunded payments.'],
   ['Sandbox', 'Test keys with $10,000 of fake money. Nothing real moves.'],
 ];
@@ -57,7 +57,7 @@ export function Developers() {
       <div className="container-x grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
         <div className="min-w-0">
           <Reveal><p className="mono-label mb-4">Developers</p></Reveal>
-          <Reveal delay={0.06}><h2 id="dev-h" className="mk-h2">Add Smoney to your app in minutes</h2></Reveal>
+          <Reveal delay={0.06}><h2 id="dev-h" className="mk-h2">Add Okxmoney to your app in minutes</h2></Reveal>
           <Reveal delay={0.12}>
             <ul className="mt-8 flex flex-col gap-4">
               {BULLETS.map(([t, d]) => (

@@ -1,6 +1,6 @@
 /**
  * Payment links (FIXED / OPEN / TIP), tip pages, merchant checkouts ("Pay with username") and approvals.
- * All money moves are internal ledger transfers between Smoney balances (0% fee).
+ * All money moves are internal ledger transfers between Okxmoney balances (0% fee).
  */
 import { randomBytes } from 'node:crypto';
 import { prisma, type Checkout, type LedgerMode, type PaymentLink, type Prisma } from '@smoney/db';
@@ -127,7 +127,7 @@ async function findSmoneyUser(username: string) {
 
 export async function tipPage(handle: string) {
   const user = await findSmoneyUser(handle);
-  if (!user) throw new AppError(404, 'not_found', 'No Smoney user with that username.');
+  if (!user) throw new AppError(404, 'not_found', 'No Okxmoney user with that username.');
   const link = await prisma.paymentLink.findFirst({ where: { userId: user.id, type: 'TIP', active: true, mode: 'LIVE' }, orderBy: { createdAt: 'desc' } });
   return {
     recipient: await publicProfile(user.id),
@@ -140,7 +140,7 @@ export async function tipPage(handle: string) {
 /** Tip by handle (no link needed): creates/uses the recipient's TIP link so stats are tracked. */
 export async function ensureTipLink(handle: string) {
   const user = await findSmoneyUser(handle);
-  if (!user) throw new AppError(404, 'not_found', 'No Smoney user with that username.');
+  if (!user) throw new AppError(404, 'not_found', 'No Okxmoney user with that username.');
   const link = await prisma.paymentLink.findFirst({ where: { userId: user.id, type: 'TIP', active: true, mode: 'LIVE' } });
   if (link) return link.slug;
   return (await createLink(user.id, 'LIVE', { type: 'TIP' })).slug;
@@ -224,9 +224,9 @@ export async function viewCheckout(id: string) {
 /** Payer types their username on the hosted page → approval request pushed to their app. */
 export async function identifyCheckoutPayer(id: string, username: string, log?: Log) {
   const c = await freshCheckout(id);
-  if (c.status !== 'OPEN') throw new AppError(409, 'checkout_not_open', c.status === 'PAID' ? 'This checkout is already paid.' : c.status === 'AWAITING_APPROVAL' ? 'An approval is already pending. Check your Smoney app.' : 'This checkout is no longer open.');
+  if (c.status !== 'OPEN') throw new AppError(409, 'checkout_not_open', c.status === 'PAID' ? 'This checkout is already paid.' : c.status === 'AWAITING_APPROVAL' ? 'An approval is already pending. Check your Okxmoney app.' : 'This checkout is no longer open.');
   const payer = await findSmoneyUser(username);
-  if (!payer || payer.status === 'FROZEN') throw new AppError(404, 'user_not_found', 'No Smoney user with that username. Check the spelling or sign up first.');
+  if (!payer || payer.status === 'FROZEN') throw new AppError(404, 'user_not_found', 'No Okxmoney user with that username. Check the spelling or sign up first.');
   if (payer.id === c.merchantId) throw new AppError(400, 'self_payment', 'You cannot pay your own checkout.');
   const approvalToken = randomToken(24);
   const approvalExpiresAt = new Date(Date.now() + CHECKOUT_APPROVAL_MINUTES * 60_000);

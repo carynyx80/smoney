@@ -51,7 +51,7 @@ describe('Solana wallets', () => {
   });
 
   it('verifies a signMessage signature in base58, base64 or hex', () => {
-    const msg = 'Smoney: link this wallet to my account\nNonce: abc';
+    const msg = 'Okxmoney: link this wallet to my account\nNonce: abc';
     const sig = sign(null, Buffer.from(msg, 'utf8'), kp.privateKey);
     expect(verifySolanaSignature(address, msg, base58Encode(sig))).toBe(true);
     expect(verifySolanaSignature(address, msg, sig.toString('base64'))).toBe(true);

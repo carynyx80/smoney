@@ -17,7 +17,7 @@ export default function AddMoneyPage() {
   const fiatOn = me.features ? me.features.onramp : true;
   const [tab, setTab] = useState<'fiat' | 'crypto'>(fiatOn ? 'fiat' : 'crypto');
   useEffect(() => { if (!fiatOn || new URLSearchParams(window.location.search).get('tab') === 'crypto') setTab('crypto'); }, [fiatOn]);
-  const subtitle = fiatOn ? 'Top up from a bank, a card, or USDC / USDT.' : 'Send USDC to your own Smoney address. It shows up in your balance after a few confirmations.';
+  const subtitle = fiatOn ? 'Top up from a bank, a card, or USDC / USDT.' : 'Send USDC to your own Okxmoney address. It shows up in your balance after a few confirmations.';
   return (
     <div className="mx-auto max-w-[720px]">
       <PageHeader title="Add money" subtitle={subtitle} />
@@ -123,7 +123,7 @@ function FromFiat() {
             <p className="py-1.5 text-[15px]">You pay <span className="mono font-medium">{youPay ? payText(youPay) : '—'}</span>, you get <span className="mono font-medium">{youGet ? usd(youGet) : '—'}</span></p>
             <div className="my-1 h-px bg-[var(--line)]" />
             <KV k="Payment partner fee" v={providerFee ? usd(providerFee) : '—'} />
-            <KV k="Smoney fee (0.5%)" v={spread ? usd(spread) : '—'} />
+            <KV k="Okxmoney fee (0.5%)" v={spread ? usd(spread) : '—'} />
             {quote?.provider && <KV k="Partner" v={<span className="font-sans">{/mock/i.test(quote.provider) ? 'Test payment (beta)' : quote.provider}</span>} />}
           </>
         )}
@@ -172,7 +172,7 @@ function FromCrypto() {
           </div>
           {sel.direct && <LinkedWallets compact />}
           <Card className="flex flex-col items-center gap-4 text-center">
-            <p className="text-sm text-[var(--muted)]">{sel.direct ? `Smoney deposit address on ${sel.name ?? chain?.name}` : `Your ${sel.name ?? chain?.name} deposit address`}</p>
+            <p className="text-sm text-[var(--muted)]">{sel.direct ? `Okxmoney deposit address on ${sel.name ?? chain?.name}` : `Your ${sel.name ?? chain?.name} deposit address`}</p>
             <Qr value={sel.address} size={176} />
             <div className="w-full text-left"><CopyRow value={sel.address} /></div>
             <p className="text-sm">Supported: <span className="mono">{tokens.join(', ')}</span></p>

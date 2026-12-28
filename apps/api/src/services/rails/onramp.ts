@@ -19,7 +19,7 @@ export async function createOnRampQuote(userId: string, amountUsdc: bigint, meth
   const provider = pickOnRamp(country, method);
   const currency = currencyForCountry(country);
   const pq = await provider.getQuote(amountUsdc, currency, method, country);
-  // Smoney spread is always computed by the shared fee function; provider fee is passed through.
+  // Okxmoney spread is always computed by the shared fee function; provider fee is passed through.
   const calc = quoteOnRamp(amountUsdc);
   const providerFee = pq.providerFee ?? calc.providerFee;
   const smoneySpread = calc.smoneySpread;
@@ -72,7 +72,7 @@ export async function createOnRampOrder(userId: string, quoteId: string, log?: {
 
 /**
  * Credit an on-ramp order exactly once (idempotent on providerEventId and the ledger idempotency key).
- * ONRAMP_CLEARING → USER for the USDC amount; the Smoney spread is collected from clearing into the fee split.
+ * ONRAMP_CLEARING → USER for the USDC amount; the Okxmoney spread is collected from clearing into the fee split.
  */
 export async function creditOnRampOrder(orderId: string, providerEventId: string, log?: { warn: (o: object, m: string) => void }): Promise<boolean> {
   const done = await prisma.$transaction(async (tx) => {

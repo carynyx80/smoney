@@ -15,9 +15,9 @@ import { Footer } from '@/components/marketing/Footer';
 import { MobileEnterBar } from '@/components/marketing/MobileEnterBar';
 
 export const metadata: Metadata = {
-  title: 'Smoney: Pay anyone by their @',
+  title: 'Okxmoney: Pay anyone by their @',
   description: 'Paste a username. Send money. Pay anyone by their social handle, cash out to almost any bank, and spend with a free virtual Mastercard.',
-  openGraph: { title: 'Smoney: Pay anyone by their @', description: 'Paste a username. Send money.', type: 'website' },
+  openGraph: { title: 'Okxmoney: Pay anyone by their @', description: 'Paste a username. Send money.', type: 'website' },
 };
 
 export default function HomePage() {

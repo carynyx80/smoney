@@ -62,7 +62,7 @@ export default function SignInPage() {
       <PublicShell>
         <div className="flex flex-1 flex-col justify-center">
           <p className="mono-label">Public beta · test money</p>
-          <h1 className="mt-2 text-[34px] tracking-tight">{mode === 'join' ? 'Join the Smoney beta' : 'Welcome back'}</h1>
+          <h1 className="mt-2 text-[34px] tracking-tight">{mode === 'join' ? 'Join the Okxmoney beta' : 'Welcome back'}</h1>
           <p className="mt-2 text-[var(--muted)]">{mode === 'join' ? 'Get $500 of test money, try every feature, and finish tasks to compete for the $10,000 airdrop.' : 'Log in with your beta username and passcode.'}</p>
           <div className="mt-6 grid grid-cols-2 rounded-xl border border-[var(--line)] p-1" role="tablist">
             {(['join', 'login'] as const).map((m) => (
@@ -93,7 +93,7 @@ export default function SignInPage() {
   return (
     <PublicShell>
       <div className="flex flex-1 flex-col justify-center">
-        <h1 className="text-[32px] font-semibold tracking-tight">Sign in to Smoney</h1>
+        <h1 className="text-[32px] font-semibold tracking-tight">Sign in to Okxmoney</h1>
         <p className="mt-2 text-[var(--muted)]">Use the account people already know you by. No passwords.</p>
         <div className="mt-8 flex flex-col gap-3">
           {cfg.loading && !features && !isPaperBuild() && <div className="h-14 animate-pulse rounded-2xl bg-[var(--surface-2)]" />}

@@ -19,7 +19,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
     <html lang="en">
       <body style={{ background: '#000', color: '#fff', fontFamily: 'system-ui, sans-serif', minHeight: '100vh', display: 'grid', placeItems: 'center', margin: 0, padding: 24 }}>
         <div style={{ textAlign: 'center', maxWidth: 360 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{isStaleBuild(error) ? 'Updating Smoney…' : 'Something went wrong'}</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 600, margin: 0 }}>{isStaleBuild(error) ? 'Updating Okxmoney…' : 'Something went wrong'}</h1>
           <p style={{ color: '#a1a1aa', fontSize: 15, lineHeight: 1.5, marginTop: 12 }}>
             {isStaleBuild(error) ? 'A new version just went live. One moment.' : 'Please try again. Your money is safe.'}
           </p>

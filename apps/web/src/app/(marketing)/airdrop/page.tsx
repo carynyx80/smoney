@@ -6,8 +6,8 @@ import { Footer } from '@/components/marketing/Footer';
 import { AirdropPublic } from '@/components/airdrop/Airdrop';
 
 export const metadata: Metadata = {
-  title: `Airdrop: $${AIRDROP.poolUsd.toLocaleString('en-US')} for ${AIRDROP.winners} beta testers · Smoney`,
-  description: `Try the Smoney beta with test money, finish tasks, and the top ${AIRDROP.winners} split $${AIRDROP.poolUsd.toLocaleString('en-US')}. Funded by ${AIRDROP.source}.`,
+  title: `Airdrop: $${AIRDROP.poolUsd.toLocaleString('en-US')} for ${AIRDROP.winners} beta testers · Okxmoney`,
+  description: `Try the Okxmoney beta with test money, finish tasks, and the top ${AIRDROP.winners} split $${AIRDROP.poolUsd.toLocaleString('en-US')}. Funded by ${AIRDROP.source}.`,
 };
 
 export default function AirdropPage() {
@@ -17,9 +17,9 @@ export default function AirdropPage() {
       <main id="main" className="section-bg">
         <section className="mk-section !pt-[120px] sm:!pt-[140px]">
           <div className="container-x mx-auto max-w-[1040px]">
-            <h1 className="mk-h2">The Smoney beta airdrop</h1>
+            <h1 className="mk-h2">The Okxmoney beta airdrop</h1>
             <p className="mk-lead mt-4 max-w-[620px]">
-              Use Smoney with test money, finish the tasks, post about it, and climb the leaderboard. The top {AIRDROP.winners} each get ${AIRDROP.perWinnerUsd} in real USDC, paid from {AIRDROP.source}.
+              Use Okxmoney with test money, finish the tasks, post about it, and climb the leaderboard. The top {AIRDROP.winners} each get ${AIRDROP.perWinnerUsd} in real USDC, paid from {AIRDROP.source}.
             </p>
             <p className="mt-4 text-[14px] text-[var(--muted)]">The $SMY token launches on {TOKEN_LAUNCH.chain} on <span className="text-white">{TOKEN_LAUNCH.label}</span>.</p>
             <div className="mt-6 flex flex-wrap gap-3">

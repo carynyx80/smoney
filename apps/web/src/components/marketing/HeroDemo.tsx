@@ -136,7 +136,7 @@ export function HeroDemo() {
                         <span className="mono block truncate text-[12px] text-[var(--muted-2)]">@{HANDLE} · {r.followers}</span>
                       </span>
                       {r.onSmoney ? (
-                        <span className="chip shrink-0 !px-2 !py-1 !text-[10px]">On Smoney</span>
+                        <span className="chip shrink-0 !px-2 !py-1 !text-[10px]">On Okxmoney</span>
                       ) : (
                         <span className="shrink-0 text-[11px] text-[var(--muted-2)]">Invite</span>
                       )}

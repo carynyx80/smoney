@@ -1,5 +1,5 @@
 #!/bin/sh
-# Smoney pre-commit hook (no husky needed): blocks commits that contain likely secrets.
+# Okxmoney pre-commit hook (no husky needed): blocks commits that contain likely secrets.
 # Install once:   ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit && chmod +x scripts/pre-commit.sh
 # Bypass (only if you are sure it's a false positive): add `secret-scan:ignore` to that line.
 set -e

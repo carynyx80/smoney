@@ -106,12 +106,12 @@ function ShellInner({ children }: { children: ReactNode }) {
   const nav = NAV.filter((n) => (!n.admin || isStaff(me)) && (n.href !== '/app/card' || cardOn));
   const BOTTOM = cardOn ? BOTTOM_ALL : BOTTOM_NO_CARD;
   const current = nav.slice().sort((a, b) => b.href.length - a.href.length).find((n) => isActive(path, n.href));
-  const title = current?.label ?? 'Smoney';
+  const title = current?.label ?? 'Okxmoney';
   const isRoot = path === '/app';
   const ident = primaryIdentity(me);
 
   if (error && !(error instanceof ApiError && error.status === 401) && !me) {
-    return <div className="grid min-h-dvh place-items-center"><ErrorState error={error} onRetry={reload} title="Couldn't reach Smoney" /></div>;
+    return <div className="grid min-h-dvh place-items-center"><ErrorState error={error} onRetry={reload} title="Couldn't reach Okxmoney" /></div>;
   }
 
   return (
@@ -121,7 +121,7 @@ function ShellInner({ children }: { children: ReactNode }) {
 
         {/* Desktop sidebar */}
         <aside className={cx('fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-[var(--line)] bg-[var(--surface-0)] transition-[width] duration-300 lg:flex', collapsed ? 'w-[76px]' : 'w-[248px]')} style={{ transitionTimingFunction: 'var(--ease)' }} aria-label="Main">
-          <Link href="/app" className={cx('flex h-[72px] items-center gap-2.5', collapsed ? 'justify-center' : 'px-6')} aria-label="Smoney home">
+          <Link href="/app" className={cx('flex h-[72px] items-center gap-2.5', collapsed ? 'justify-center' : 'px-6')} aria-label="Okxmoney home">
             <Logo size={28} withWordmark={!collapsed} />
           </Link>
           <nav className="no-scrollbar flex-1 overflow-y-auto px-3 py-2">
@@ -174,7 +174,7 @@ function ShellInner({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[rgba(0,0,0,.72)] pt-[env(safe-area-inset-top)] backdrop-blur-[14px] lg:hidden">
           <div className="flex h-14 items-center gap-2 px-3">
             {isRoot ? (
-              <Link href="/app" aria-label="Smoney home" className="px-1"><Logo size={26} withWordmark={false} /></Link>
+              <Link href="/app" aria-label="Okxmoney home" className="px-1"><Logo size={26} withWordmark={false} /></Link>
             ) : (
               <button type="button" className="icon-btn !h-9 !w-9 !border-transparent" aria-label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push('/app'))}><IconBack size={20} /></button>
             )}

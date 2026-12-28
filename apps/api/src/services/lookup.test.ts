@@ -24,9 +24,14 @@ describe('lookup query parsing', () => {
     expect(parseLookupQuery('api.whatsapp.com/send?phone=447700900123')).toEqual({ kind: 'phone', phone: '+447700900123' });
   });
 
+  it.each(['okxmoney.ink', 'www.okxmoney.ink', 'smoney.work', 'www.smoney.work', 'smoney.app'])('pay links on %s resolve, including links shared before the rename', (host) => {
+    for (const q of [`${host}/@JordanLee`, `https://${host}/@JordanLee`]) expect(parseLookupQuery(q)).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+    expect(parseLookupQuery(`https://${host}.example.com/@JordanLee`).kind).toBe('invalid');
+  });
+
   it('smoney links resolve directly; bare handles are normalised; junk is rejected', () => {
-    expect(parseLookupQuery('smoney.app/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
-    expect(parseLookupQuery('https://www.smoney.work/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+    expect(parseLookupQuery('okxmoney.ink/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
+    expect(parseLookupQuery('https://www.okxmoney.ink/@JordanLee')).toEqual({ kind: 'smoney', handle: 'jordanlee' });
     expect(parseLookupQuery('  @JordanLee ')).toEqual({ kind: 'handle', handle: 'jordanlee' });
     expect(normaliseHandle('@@Maria')).toBe('maria');
     expect(parseLookupQuery('').kind).toBe('invalid');
@@ -59,7 +64,7 @@ function deps(over: Partial<LookupDeps> = {}): LookupDeps {
 const jordan: SmoneyIdentityRow = { userId: 'user_jordan', platform: 'x', platformUserId: 'x_jordanlee', handle: 'jordanlee', displayName: 'Jordan Lee', avatarUrl: null, followerCount: null, verified: false };
 
 describe('lookup engine', () => {
-  it('Smoney users first, then verified, then followers; dedupes the Smoney identity with its public profile', async () => {
+  it('Okxmoney users first, then verified, then followers; dedupes the Okxmoney identity with its public profile', async () => {
     const d = deps({
       findSmoneyIdentities: async () => [jordan],
       resolvers: [
@@ -72,7 +77,7 @@ describe('lookup engine', () => {
     expect(r.kind).toBe('handle');
     expect(r.matches.map((m) => `${m.platform}:${m.onSmoney}`)).toEqual(['x:true', 'instagram:false', 'tiktok:false']);
     expect(r.matches).toHaveLength(3);
-    // merged: Smoney row kept, public followers/avatar filled in
+    // merged: Okxmoney row kept, public followers/avatar filled in
     expect(r.matches[0]).toMatchObject({ smoneyUserId: 'user_jordan', followerCount: 12400, verified: true });
     expect(r.matches[0]!.avatarUrl).toContain('dicebear');
     expect(r.failedProviders).toEqual([]);
@@ -151,7 +156,7 @@ describe('lookup engine', () => {
     const phone = await lookup('wa.me/2348012345678', { deps: deps({ resolvers: [x] }) });
     expect(phone).toMatchObject({ kind: 'phone', phone: '+2348012345678', matches: [] });
     expect(x.resolve).not.toHaveBeenCalled();
-    const sm = await lookup('smoney.app/@jordanlee', { deps: deps({ resolvers: [x], findSmoneyUserByHandle: async () => ({ ...jordan, platform: 'smoney', platformUserId: 'user_jordan', verified: true }) }) });
+    const sm = await lookup('okxmoney.ink/@jordanlee', { deps: deps({ resolvers: [x], findSmoneyUserByHandle: async () => ({ ...jordan, platform: 'smoney', platformUserId: 'user_jordan', verified: true }) }) });
     expect(sm.kind).toBe('smoney');
     expect(sm.matches).toHaveLength(1);
     expect(sm.matches[0]!.onSmoney).toBe(true);
@@ -186,7 +191,7 @@ describe('unconfirmed platforms', () => {
     expect(res.matches.map((m) => m.platform)).toEqual(['instagram', 'tiktok']);
   });
 
-  it('does not add an unconfirmed card when someone on Smoney already has that handle there', async () => {
+  it('does not add an unconfirmed card when someone on Okxmoney already has that handle there', async () => {
     const disabled = { ...resolver('x', async () => null), canConfirm: false } as unknown as ProfileResolver;
     const res = await lookup('jordanlee', { deps: deps({ resolvers: [disabled], findSmoneyIdentities: async () => [jordan] }) });
     expect(res.matches).toHaveLength(1);

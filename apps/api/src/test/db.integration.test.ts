@@ -193,7 +193,7 @@ describe.skipIf(!hasDb)('DB integration', () => {
       await expect(escrow.cancelPayment(s.id, p.id, 'LIVE')).resolves.toMatchObject({ status: 'cancelled' });
     });
 
-    it('internal transfer to a Smoney user completes instantly and free', async () => {
+    it('internal transfer to an Okxmoney user completes instantly and free', async () => {
       const s = await makeUser('x', h('int8'), '100');
       const r = await makeUser('tiktok', h('intr8'), '0');
       const p = await payments.createPayment(s, { to: { platform: 'tiktok', handle: r.primaryHandle } , amount: '12.34' });

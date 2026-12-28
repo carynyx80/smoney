@@ -1,5 +1,5 @@
 /**
- * @smoney/sdk: official JavaScript/TypeScript client for the Smoney API.
+ * @smoney/sdk: official JavaScript/TypeScript client for the Okxmoney API.
  *
  *   import { Smoney } from '@smoney/sdk';
  *   const smoney = new Smoney(process.env.SMONEY_API_KEY!);
@@ -9,7 +9,7 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export const DEFAULT_BASE_URL = 'https://www.smoney.work/sm-api/v1';
+export const DEFAULT_BASE_URL = 'https://www.okxmoney.ink/sm-api/v1';
 
 export type Platform = 'x' | 'instagram' | 'tiktok' | 'facebook' | 'telegram' | 'youtube' | 'github' | 'whatsapp' | 'smoney';
 export interface Recipient { platform: Platform; handle: string; platformUserId?: string }
@@ -62,7 +62,7 @@ export interface WebhookEndpoint { id: string; url: string; events: WebhookEvent
 export interface WebhookEvent<T = Record<string, unknown>> { id: string; type: WebhookEventType; created_at: string; data: T }
 
 export interface SmoneyOptions {
-  /** Default https://www.smoney.work/sm-api/v1 */
+  /** Default https://www.okxmoney.ink/sm-api/v1 */
   baseUrl?: string;
   /** Request timeout in ms (default 30000). */
   timeoutMs?: number;
@@ -158,12 +158,12 @@ export class Smoney {
   };
 
   constructor(apiKey: string, options: SmoneyOptions = {}) {
-    if (!apiKey) throw new Error('Smoney: an API key is required (sm_test_... or sm_live_...)');
+    if (!apiKey) throw new Error('Okxmoney: an API key is required (sm_test_... or sm_live_...)');
     this.apiKey = apiKey;
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
     this.timeoutMs = options.timeoutMs ?? 30_000;
     const f = options.fetch ?? (globalThis as { fetch?: typeof fetch }).fetch;
-    if (!f) throw new Error('Smoney: global fetch is not available; pass options.fetch');
+    if (!f) throw new Error('Okxmoney: global fetch is not available; pass options.fetch');
     this.fetchImpl = f;
   }
 
@@ -210,7 +210,7 @@ export class Smoney {
       this.request('POST', `/payments/${encodeURIComponent(id)}/cancel`, { body: {}, idempotencyKey: opts.idempotencyKey ?? randomKey() }),
   };
 
-  /** Find who a username, profile link, phone number or smoney.work/@name belongs to. */
+  /** Find who a username, profile link, phone number or okxmoney.ink/@name belongs to. */
   lookup(query: string): Promise<LookupResult> {
     return this.request('POST', '/lookup', { body: { query } });
   }

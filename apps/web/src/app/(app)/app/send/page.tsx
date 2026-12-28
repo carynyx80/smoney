@@ -114,7 +114,7 @@ export default function SendPage() {
           {initialQuery !== null && (
             <RecipientLookup onSelect={pick} initialQuery={initialQuery} autoFocus confirmLabel={(r) => `Pay ${recipientLabel(r)}`} />
           )}
-          <p className="mt-6 text-center text-[13px] text-[var(--muted-2)]">Free to people on Smoney. 1% (min $0.10) to people who aren&apos;t yet.</p>
+          <p className="mt-6 text-center text-[13px] text-[var(--muted-2)]">Free to people on Okxmoney. 1% (min $0.10) to people who aren&apos;t yet.</p>
         </>
       )}
 
@@ -131,7 +131,7 @@ export default function SendPage() {
           </div>
           <Card className="!py-3">
             <KV k="Amount" v={formatUsd(quote.amount)} />
-            <KV k={onSmoney ? 'Fee (free on Smoney)' : 'Fee (1%, min $0.10)'} v={formatUsd(quote.fee)} />
+            <KV k={onSmoney ? 'Fee (free on Okxmoney)' : 'Fee (1%, min $0.10)'} v={formatUsd(quote.fee)} />
             <div className="my-1 h-px bg-[var(--line)]" />
             <KV k="You pay" v={formatUsd(quote.total)} strong />
             <KV k="They get" v={formatUsd(quote.recipientGets)} />
@@ -205,7 +205,7 @@ export default function SendPage() {
           onClose={() => setShareOpen(false)}
           url={result.claim_url}
           title="Share claim link"
-          text={`I sent you ${formatUsd(parseAmount(result.amount))} on Smoney. Claim it here:`}
+          text={`I sent you ${formatUsd(parseAmount(result.amount))} on Okxmoney. Claim it here:`}
           intro={<>Send this to {to ? recipientLabel(to) : 'them'} however you usually talk. They&apos;ll get a link to claim it. If they don&apos;t claim in 30 days, you get it back.</>}
         />
       )}

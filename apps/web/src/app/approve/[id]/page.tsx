@@ -66,14 +66,14 @@ export default function ApprovePage() {
         {me.error && !unauth && <div className="card"><ErrorState error={me.error} onRetry={me.reload} /></div>}
         {q.error && <div className="card"><ErrorState error={q.error} onRetry={q.reload} /></div>}
         {me.data && !q.loading && !q.error && !a && !done && (
-          <div className="card"><EmptyState title="Nothing to approve" body="This request was already handled or has expired." action={<Link href="/app" className="btn btn-ghost">Open Smoney</Link>} /></div>
+          <div className="card"><EmptyState title="Nothing to approve" body="This request was already handled or has expired." action={<Link href="/app" className="btn btn-ghost">Open Okxmoney</Link>} /></div>
         )}
         {done && (
           <div className="card flex flex-col items-center gap-4 p-8 text-center">
             {done === 'approved' && <span className="sm-pop grid h-16 w-16 place-items-center rounded-full bg-[var(--success)] text-[var(--ink)]"><IconCheck size={30} /></span>}
             <h1 className="text-2xl font-semibold">{done === 'approved' ? `Paid ${merchantName}` : 'Declined'}</h1>
             <p className="text-[var(--muted)]">{done === 'approved' ? 'You can close this page. The shop has been told.' : "Nothing was charged."}</p>
-            <Link href="/app" className="btn btn-ghost">Open Smoney</Link>
+            <Link href="/app" className="btn btn-ghost">Open Okxmoney</Link>
           </div>
         )}
         {a && !done && (

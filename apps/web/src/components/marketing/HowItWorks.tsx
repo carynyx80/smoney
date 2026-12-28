@@ -6,7 +6,7 @@ const STEPS = [
   {
     n: '01',
     title: 'Sign in with a social account',
-    line: 'Use X, Instagram, TikTok or Facebook. Your username becomes your Smoney name.',
+    line: 'Use X, Instagram, TikTok or Facebook. Your username becomes your Okxmoney name.',
     visual: (
       <div className="flex gap-2">
         {(['x', 'instagram', 'tiktok', 'facebook'] as const).map((p) => (
@@ -47,7 +47,7 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" aria-labelledby="how-h" className="mk-section scroll-mt-24 bg-black">
       <div className="container-x">
-        <SectionHeading id="how-h" eyebrow="How it works" title="Three steps. No account numbers." lead="If you can copy a username, you can send money with Smoney." center />
+        <SectionHeading id="how-h" eyebrow="How it works" title="Three steps. No account numbers." lead="If you can copy a username, you can send money with Okxmoney." center />
         <div className="relative mt-14 lg:mt-20">
           {/* connectors */}
           <span aria-hidden="true" className="absolute left-[calc(16.66%+28px)] right-[calc(16.66%+28px)] top-7 hidden h-px lg:block" style={{ background: 'linear-gradient(90deg, var(--accent-a), var(--accent-b))', opacity: 0.6 }} />

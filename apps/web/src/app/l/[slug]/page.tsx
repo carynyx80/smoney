@@ -23,7 +23,7 @@ export default function PaymentLinkPage() {
         {q.error && <div className="card"><ErrorState error={q.error instanceof ApiError && q.error.status === 404 ? "This link doesn't exist." : q.error} onRetry={q.reload} title="Can't open this link" /></div>}
         {l && (
           <PublicPayCard
-            payee={{ displayName: owner?.displayName ?? 'Smoney user', handle: owner?.handle ?? '', avatarUrl: owner?.avatarUrl }}
+            payee={{ displayName: owner?.displayName ?? 'Okxmoney user', handle: owner?.handle ?? '', avatarUrl: owner?.avatarUrl }}
             title={l.type === 'TIP' ? `Tip ${owner?.displayName ?? ''}`.trim() : `Pay ${owner?.displayName ?? ''}`.trim()}
             note={l.note}
             fixedAmount={l.type === 'FIXED' ? String(l.amount) : null}

@@ -43,7 +43,7 @@ export function Hero() {
               Pay anyone by their <span className="grad-text">@</span>.
             </motion.h1>
             <motion.p {...rise(2)} className="mt-6 max-w-[520px] text-[17px] leading-[1.55] text-[var(--muted)] sm:text-[18px]">
-              Paste a username, pick the right profile and send dollars in seconds. If they are not on Smoney yet, the money waits safely until they sign in.
+              Paste a username, pick the right profile and send dollars in seconds. If they are not on Okxmoney yet, the money waits safely until they sign in.
             </motion.p>
             <motion.div {...rise(3)} className="mt-8 flex flex-wrap items-center gap-3">
               <EnterAppButton size="lg" />
@@ -76,7 +76,7 @@ export function Hero() {
               <div className="h-[calc(100%-26px)]">
                 <HeroDemo />
               </div>
-              <p className="sr-only">Animation: typing the username jordanlee, picking the X profile, sending $25 and getting a Smoney virtual Mastercard.</p>
+              <p className="sr-only">Animation: typing the username jordanlee, picking the X profile, sending $25 and getting an Okxmoney virtual Mastercard.</p>
             </div>
             {/* floating card */}
             <motion.div
@@ -85,7 +85,7 @@ export function Hero() {
               animate={reduced ? undefined : { rotate: [8, 4.5, 8], y: [0, -12, 0] }}
               transition={{ duration: 6, ease: 'easeInOut', repeat: Infinity }}
             >
-              <VirtualCard last4="7310" holder="SMONEY MEMBER" />
+              <VirtualCard last4="7310" holder="OKXMONEY MEMBER" />
             </motion.div>
           </motion.div>
         </div>

@@ -25,7 +25,7 @@ export default function TipPage() {
     <PublicShell>
       <div className="flex flex-1 flex-col justify-center">
         {q.loading && <div className="card flex flex-col items-center gap-4 p-8"><Skeleton className="h-16 w-16 !rounded-full" /><Skeleton className="h-6 w-1/2" /><Skeleton className="h-11 w-full" /></div>}
-        {q.error && <div className="card"><ErrorState error={q.error instanceof ApiError && q.error.status === 404 ? `@${h} isn't on Smoney yet.` : q.error} onRetry={q.reload} title="Can't open this page" /></div>}
+        {q.error && <div className="card"><ErrorState error={q.error instanceof ApiError && q.error.status === 404 ? `@${h} isn't on Okxmoney yet.` : q.error} onRetry={q.reload} title="Can't open this page" /></div>}
         {d && (
           <PublicPayCard
             payee={{ displayName: user?.displayName ?? h, handle: payTo, avatarUrl: user?.avatarUrl }}

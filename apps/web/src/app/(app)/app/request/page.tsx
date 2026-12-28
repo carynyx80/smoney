@@ -65,13 +65,13 @@ function RequestOne() {
       <div className="flex flex-col items-center gap-4 py-4 text-center">
         <span className="sm-pop grid h-14 w-14 place-items-center rounded-full bg-[var(--success)] text-[var(--ink)]"><IconCheck size={26} /></span>
         <h2 className="text-xl font-semibold">Request sent</h2>
-        <p className="text-[var(--muted)]">We asked {from ? recipientLabel(from) : 'them'} for <span className="mono text-white">{usd(amt)}</span>. They&apos;ll see it in Smoney, or you can send them the link.</p>
+        <p className="text-[var(--muted)]">We asked {from ? recipientLabel(from) : 'them'} for <span className="mono text-white">{usd(amt)}</span>. They&apos;ll see it in Okxmoney, or you can send them the link.</p>
         {url && <div className="w-full"><CopyRow value={url} label="Request link" /></div>}
         <div className="flex w-full flex-col gap-2 sm:flex-row">
           {url && <button type="button" className="btn btn-primary flex-1" onClick={() => setShare(true)}>Share link</button>}
           <button type="button" className="btn btn-ghost flex-1" onClick={() => { setCreated(null); setFrom(null); setAmount(''); setNote(''); }}>New request</button>
         </div>
-        {url && <ShareSheet open={share} onClose={() => setShare(false)} url={url} title="Share request" text={`Can you send me ${usd(amt)} on Smoney?`} />}
+        {url && <ShareSheet open={share} onClose={() => setShare(false)} url={url} title="Share request" text={`Can you send me ${usd(amt)} on Okxmoney?`} />}
       </div>
     );
   }

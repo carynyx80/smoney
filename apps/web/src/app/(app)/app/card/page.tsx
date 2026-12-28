@@ -30,7 +30,7 @@ export default function CardPage() {
     return (
       <div className="mx-auto max-w-[640px]">
         <PageHeader title="Card" subtitle="Spend your balance anywhere cards are accepted." />
-        <Card><EmptyState title="Smoney Card is coming soon" body="Cards are not available yet. We will let you know when you can get one." /></Card>
+        <Card><EmptyState title="Okxmoney Card is coming soon" body="Cards are not available yet. We will let you know when you can get one." /></Card>
       </div>
     );
   }
@@ -64,8 +64,8 @@ function CardPageInner() {
 
   return (
     <div>
-      <PageHeader title="Card" subtitle="A virtual Mastercard that spends your Smoney balance." />
-      <MobileSubtitle>A virtual Mastercard that spends your Smoney balance.</MobileSubtitle>
+      <PageHeader title="Card" subtitle="A virtual Mastercard that spends your Okxmoney balance." />
+      <MobileSubtitle>A virtual Mastercard that spends your Okxmoney balance.</MobileSubtitle>
       {q.loading && <div className="grid gap-6 lg:grid-cols-2"><Skeleton className="aspect-[1.586] !rounded-[20px]" /><Skeleton className="h-72 !rounded-[20px]" /></div>}
       {q.error && !q.loading && <Card><ErrorState error={q.error} onRetry={q.reload} /></Card>}
       {!q.loading && !q.error && !card && (

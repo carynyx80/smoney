@@ -68,7 +68,7 @@ export function KycForm({ onDone, submitLabel = 'Verify and continue', intro }: 
         </SelectField>
       </div>
       <TextField label="Home address" autoComplete="street-address" placeholder="Street, city, postcode" value={form.addressLine} onChange={set('addressLine')} error={errors.addressLine} />
-      <Notice>Your details go to our licensed ID partner. Smoney never shows them to people you pay.</Notice>
+      <Notice>Your details go to our licensed ID partner. Okxmoney never shows them to people you pay.</Notice>
       <InlineError>{err}</InlineError>
       <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy}>{busy ? 'Checking…' : submitLabel}</button>
     </form>

@@ -92,8 +92,8 @@ export default function ClaimPage() {
           <div className="card flex flex-col items-center gap-4 p-8 text-center">
             <span className="sm-pop grid h-16 w-16 place-items-center rounded-full bg-[var(--success)] text-[var(--ink)]"><IconCheck size={30} /></span>
             <h1 className="text-2xl font-semibold"><span className="mono">{usd(claimed)}</span> is yours</h1>
-            <p className="text-[var(--muted)]">It&apos;s in your Smoney balance. Spend it with your card, send it on, or cash out to your bank.</p>
-            <Link href="/app" className="btn btn-primary btn-lg w-full" data-testid="go-to-app">Open Smoney<span className="arrow" aria-hidden>→</span></Link>
+            <p className="text-[var(--muted)]">It&apos;s in your Okxmoney balance. Spend it with your card, send it on, or cash out to your bank.</p>
+            <Link href="/app" className="btn btn-primary btn-lg w-full" data-testid="go-to-app">Open Okxmoney<span className="arrow" aria-hidden>→</span></Link>
           </div>
         )}
         {c && !claimed && (
@@ -147,7 +147,7 @@ export default function ClaimPage() {
                     </div>
                   </form>
                 )}
-                <p className="text-[12px] text-[var(--muted-2)]">Free to claim. Smoney checks that it&apos;s really you before releasing the money.</p>
+                <p className="text-[12px] text-[var(--muted-2)]">Free to claim. Okxmoney checks that it&apos;s really you before releasing the money.</p>
               </>
             )}
             <InlineError>{err}</InlineError>

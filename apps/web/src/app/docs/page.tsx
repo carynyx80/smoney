@@ -6,7 +6,7 @@ import { API_URL } from '@/lib/api';
 import '@/components/app/app.css';
 
 export const metadata: Metadata = {
-  title: 'Smoney API docs',
+  title: 'Okxmoney API docs',
   description: 'Send and accept payments by social username. REST API, webhooks, sandbox and JS SDK.',
 };
 
@@ -22,7 +22,7 @@ const ENDPOINTS: [string, string, string, string][] = [
   ['POST', '/v1/payment-links', 'links:write', 'Create a fixed, open or Tip me link'],
   ['GET', '/v1/payment-links', 'read', 'List payment links'],
   ['DELETE', '/v1/payment-links/{id}', 'links:write', 'Turn off a link'],
-  ['POST', '/v1/checkouts', 'payments:write', 'Create a hosted "Pay with Smoney" checkout'],
+  ['POST', '/v1/checkouts', 'payments:write', 'Create a hosted "Pay with Okxmoney" checkout'],
   ['GET', '/v1/checkouts/{id}', 'read', 'Get checkout status'],
   ['POST', '/v1/webhooks', 'webhooks:write', 'Add a webhook endpoint (secret returned once)'],
   ['GET', '/v1/webhooks', 'read', 'List webhook endpoints'],
@@ -50,7 +50,7 @@ const RESPONSE = `{
   "currency": "USDC",
   "to": { "platform": "tiktok", "handle": "maria.lopez" },
   "note": "Thanks for the clip",
-  "claim_url": "https://smoney.work/claim/3f9c...",
+  "claim_url": "https://www.okxmoney.ink/claim/3f9c...",
   "expires_at": "2027-01-08T12:00:00.000Z",
   "metadata": null,
   "created_at": "2026-12-09T12:00:00.000Z"
@@ -95,7 +95,7 @@ const payment = await smoney.payments.create({
 });
 // payment.status: 'completed' | 'pending_claim'`;
 
-const EMBED = `<script src="https://www.smoney.work/embed.js"
+const EMBED = `<script src="https://www.okxmoney.ink/embed.js"
   data-smoney-button data-to="x:jordanlee" data-amount="5"></script>`;
 
 const ERRORS = `{ "error": { "code": "insufficient_funds", "message": "Not enough balance" } }`;
@@ -121,7 +121,7 @@ export default function DocsPage() {
         <article className="flex min-w-0 flex-col gap-12">
           <header>
             <p className="mono-label">Developers</p>
-            <h1 className="mt-2 text-[40px] font-semibold tracking-tight">Smoney API</h1>
+            <h1 className="mt-2 text-[40px] font-semibold tracking-tight">Okxmoney API</h1>
             <p className="mt-3 max-w-2xl text-[17px] text-[var(--muted)]">Send money to anyone by their social username, accept payments with a username instead of a card, and get signed webhooks when things happen. JSON over HTTPS.</p>
             <p className="mt-4 text-sm">Base URL <code className="mono rounded bg-[var(--surface-2)] px-2 py-1">{BASE}</code></p>
             <div className="mt-5 flex flex-wrap gap-2"><Link href="/app/developers" className="btn btn-primary">Get API keys<span className="arrow" aria-hidden>→</span></Link><a href={`${API_URL}/openapi.json`} className="btn btn-ghost">openapi.json</a></div>
@@ -150,11 +150,11 @@ export default function DocsPage() {
 
           <section id="payments" className="flex flex-col gap-3 scroll-mt-8">
             <h2 className="text-2xl font-semibold">Create a payment</h2>
-            <p className="text-[var(--muted)]"><code className="mono">to.platform</code> is one of x, tiktok, instagram, facebook, telegram, youtube, github, whatsapp (phone in E.164) or smoney. Paid from your Smoney balance. If the person is on Smoney the status is <code className="mono">completed</code>. If not, it is <code className="mono">pending_claim</code> with a <code className="mono">claim_url</code>; unclaimed payments refund automatically after 30 days.</p>
+            <p className="text-[var(--muted)]"><code className="mono">to.platform</code> is one of x, tiktok, instagram, facebook, telegram, youtube, github, whatsapp (phone in E.164) or smoney. Paid from your Okxmoney balance. If the person is on Okxmoney the status is <code className="mono">completed</code>. If not, it is <code className="mono">pending_claim</code> with a <code className="mono">claim_url</code>; unclaimed payments refund automatically after 30 days.</p>
             <Code>{CREATE}</Code>
             <p className="text-sm text-[var(--muted)]">Response</p>
             <Code>{RESPONSE}</Code>
-            <p className="text-[var(--muted)]">Fees: free between Smoney users, 1% (min $0.10) to people not on Smoney yet, added on top. Replaying the same <code className="mono">Idempotency-Key</code> returns the original payment; reusing it with a different body returns <code className="mono">422</code>.</p>
+            <p className="text-[var(--muted)]">Fees: free between Okxmoney users, 1% (min $0.10) to people not on Okxmoney yet, added on top. Replaying the same <code className="mono">Idempotency-Key</code> returns the original payment; reusing it with a different body returns <code className="mono">422</code>.</p>
           </section>
 
           <section id="errors" className="flex flex-col gap-3 scroll-mt-8">
@@ -179,7 +179,7 @@ export default function DocsPage() {
           <section id="sdk" className="flex flex-col gap-3 scroll-mt-8">
             <h2 className="text-2xl font-semibold">JS SDK and button</h2>
             <Code>{SDK}</Code>
-            <p className="text-[var(--muted)]">Drop-in &ldquo;Tip with Smoney&rdquo; button. It opens the hosted pay page where the buyer types their username and approves in the app.</p>
+            <p className="text-[var(--muted)]">Drop-in &ldquo;Tip with Okxmoney&rdquo; button. It opens the hosted pay page where the buyer types their username and approves in the app.</p>
             <Code>{EMBED}</Code>
           </section>
 

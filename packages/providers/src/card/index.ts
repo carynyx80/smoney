@@ -15,7 +15,7 @@ interface MockCard { cardId: string; cardholderId: string; pan: string; cvv: str
 
 /**
  * Paper card issuer (Mastercard only). Issues a fake test card, records simulated transactions.
- * PAN/CVV exist only in memory here and are returned on demand; Smoney never stores them.
+ * PAN/CVV exist only in memory here and are returned on demand; Okxmoney never stores them.
  */
 export class MockCardIssuer implements CardIssuer {
   readonly name = 'mock-card';

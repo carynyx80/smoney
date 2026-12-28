@@ -1,5 +1,5 @@
-/*! Smoney tip button embed. Usage:
- * <script src="https://www.smoney.work/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
+/*! Okxmoney tip button embed. Usage:
+ * <script src="https://www.okxmoney.ink/embed.js" data-smoney-button data-to="x:jordanlee" data-amount="5"></script>
  */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
     '.smoney-tip__mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;background:linear-gradient(135deg,#9b5cff,#19f0a0)}';
 
   function originFrom(script) {
-    try { return new URL(script.src, window.location.href).origin; } catch (e) { return 'https://www.smoney.work'; }
+    try { return new URL(script.src, window.location.href).origin; } catch (e) { return 'https://www.okxmoney.ink'; }
   }
 
   function parseTo(to) {
@@ -36,7 +36,7 @@
     var to = parseTo(script.getAttribute('data-to'));
     if (!to.handle) return;
     var amount = script.getAttribute('data-amount') || '';
-    var label = script.getAttribute('data-label') || 'Tip with Smoney';
+    var label = script.getAttribute('data-label') || 'Tip with Okxmoney';
     var url = originFrom(script) + '/tip/' + encodeURIComponent(to.handle) +
       '?amount=' + encodeURIComponent(amount) + '&platform=' + encodeURIComponent(to.platform);
     var a = document.createElement('a');

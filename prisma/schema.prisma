@@ -465,7 +465,7 @@ model LinkedWallet {
   @@index([userId])
 }
 
-/// Send USDC/USDT from a Smoney balance to an outside wallet (mainnet). Paid from the hot wallet by the worker.
+/// Send USDC/USDT from an Okxmoney balance to an outside wallet (mainnet). Paid from the hot wallet by the worker.
 model ChainWithdrawal {
   id          String           @id @default(cuid())
   userId      String
@@ -865,7 +865,7 @@ enum PostSubmissionStatus {
   REJECTED
 }
 
-/// Beta airdrop: links to public posts about Smoney. The first one completes the "post" task;
+/// Beta airdrop: links to public posts about Okxmoney. The first one completes the "post" task;
 /// every approved one adds POST_BONUS_POINTS.
 model PostSubmission {
   id           String               @id @default(cuid())

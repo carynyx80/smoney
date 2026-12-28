@@ -65,7 +65,7 @@ export class YellowCardOffRamp implements OffRampProvider {
       country: b.country,
       localAmount: quote.receiveAmount,
       reason: 'other',
-      sender: { name: 'Smoney', country: 'US' },
+      sender: { name: 'Okxmoney', country: 'US' },
       destination: { accountName: b.accountName, accountNumber: b.fields.accountNumber, accountType: b.fields.accountType ?? 'bank', networkId: b.bankId },
       forceAccept: true,
     });

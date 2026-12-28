@@ -14,7 +14,7 @@ export interface Payee { displayName: string; handle: string; avatarUrl?: string
 
 /**
  * Shared pay card for /tip, /l and /r pages. Fixed amount or open with suggestions.
- * Requires a Smoney session to pay; otherwise sends to sign-in and back.
+ * Requires an Okxmoney session to pay; otherwise sends to sign-in and back.
  */
 export function PublicPayCard({ payee, title, note, fixedAmount, suggested, inactiveReason, onPay, payLabel = 'Pay' }: {
   payee: Payee;
@@ -58,7 +58,7 @@ export function PublicPayCard({ payee, title, note, fixedAmount, suggested, inac
       <div className="card flex flex-col items-center gap-4 p-8 text-center">
         <span className="sm-pop grid h-16 w-16 place-items-center rounded-full bg-[var(--success)] text-[var(--ink)]"><IconCheck size={30} /></span>
         <h1 className="text-2xl font-semibold">Sent <span className="mono">{usd(paid)}</span> to @{payee.handle}</h1>
-        <Link href="/app" className="btn btn-ghost">Open Smoney</Link>
+        <Link href="/app" className="btn btn-ghost">Open Okxmoney</Link>
       </div>
     );
   }
@@ -92,7 +92,7 @@ export function PublicPayCard({ payee, title, note, fixedAmount, suggested, inac
           <input className="input" placeholder="Add a message (optional)" maxLength={280} value={msg} onChange={(e) => setMsg(e.target.value)} aria-label="Message" />
           {signedIn && !self && (
             <div className="w-full text-left">
-              <KV k="Fee" v={`${formatUsd(quote.fee)} (free on Smoney)`} />
+              <KV k="Fee" v={`${formatUsd(quote.fee)} (free on Okxmoney)`} />
               <p className="text-[13px] text-[var(--muted)]">Paying from <span className="mono text-white">@{me.data?.user.primaryHandle}</span> · balance <span className="mono">{usd(me.data?.balance)}</span></p>
             </div>
           )}
@@ -103,7 +103,7 @@ export function PublicPayCard({ payee, title, note, fixedAmount, suggested, inac
             <div className="w-full"><SlideToSend label={`Slide to ${payLabel.toLowerCase()} ${amt ? formatUsd(micro) : ''}`.trim()} onConfirm={pay} disabled={!amt || micro < toMicro('1') || insufficient} successLabel="Sent" /></div>
           )}
           {unauth && (
-            <Link href={`/signin?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}`} className="btn btn-primary btn-lg w-full">{payLabel} with Smoney<span className="arrow" aria-hidden>→</span></Link>
+            <Link href={`/signin?next=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}`} className="btn btn-primary btn-lg w-full">{payLabel} with Okxmoney<span className="arrow" aria-hidden>→</span></Link>
           )}
           {unauth && <p className="text-[12px] text-[var(--muted-2)]">Sign in with X, Instagram, TikTok or Facebook. Takes seconds.</p>}
         </>

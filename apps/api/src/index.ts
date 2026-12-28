@@ -29,7 +29,7 @@ async function main() {
   process.on('SIGINT', () => void shutdown('SIGINT'));
 
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
-  app.log.info({ port: env.PORT, paperMode: env.PAPER_MODE }, 'Smoney API listening');
+  app.log.info({ port: env.PORT, paperMode: env.PAPER_MODE }, 'Okxmoney API listening');
 }
 
 main().catch((err) => {

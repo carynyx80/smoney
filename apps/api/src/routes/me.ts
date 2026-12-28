@@ -149,7 +149,7 @@ export async function meRoutes(app: FastifyInstance) {
 /** Attach a verified phone as a `whatsapp` identity (platformUserId = phone hash; phone never stored). */
 export async function linkWhatsapp(userId: string, phone: string | null, phoneHash: string) {
   const existing = await prisma.identity.findUnique({ where: { platform_platformUserId: { platform: 'whatsapp', platformUserId: phoneHash } } });
-  if (existing && existing.userId !== userId) throw conflict('identity_taken', 'That number is already linked to another Smoney account.');
+  if (existing && existing.userId !== userId) throw conflict('identity_taken', 'That number is already linked to another Okxmoney account.');
   if (existing) return existing;
   const ident = await prisma.identity.create({
     data: { userId, platform: 'whatsapp', platformUserId: phoneHash, handle: phone ? maskPhone(phone) : 'WhatsApp number', handleNormalised: phoneHash, displayName: phone ? maskPhone(phone) : 'WhatsApp number', phoneHash, verified: true },

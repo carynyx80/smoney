@@ -18,7 +18,7 @@ const RAIL: Record<string, { rail: string; currency: string }> = {
  *   GET  /transfers/{id}
  * Webhook signature: `X-Webhook-Signature: t=..,v0=..`; Bridge signs with RSA. This adapter accepts
  * an HMAC variant keyed by BRIDGE_WEBHOOK_SECRET; swap in RSA verification with Bridge's public key for production.
- * Keys: BRIDGE_API_KEY, BRIDGE_CUSTOMER_ID (the Smoney business customer), BRIDGE_WEBHOOK_SECRET.
+ * Keys: BRIDGE_API_KEY, BRIDGE_CUSTOMER_ID (the Okxmoney business customer), BRIDGE_WEBHOOK_SECRET.
  */
 export class BridgeOffRamp implements OffRampProvider {
   readonly name = 'bridge';

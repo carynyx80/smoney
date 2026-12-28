@@ -1,5 +1,5 @@
 /**
- * Smoney worker: background jobs (escrow refunds + reminders, webhook delivery, deposits poll/credit/sweep,
+ * Okxmoney worker: background jobs (escrow refunds + reminders, webhook delivery, deposits poll/credit/sweep,
  * payout sync, checkout expiry, provider state, buy-back, holder rewards, nightly reconciliation).
  *
  * With REDIS_URL: BullMQ queues with repeatable job schedulers (safe with several worker replicas:

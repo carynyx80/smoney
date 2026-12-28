@@ -1,4 +1,4 @@
-# Smoney API (Fastify + WebSockets). Runs TypeScript directly with tsx (see DECISIONS.md).
+# Okxmoney API (Fastify + WebSockets). Runs TypeScript directly with tsx (see DECISIONS.md).
 FROM node:20-slim
 
 # openssl is required by the Prisma query engine.

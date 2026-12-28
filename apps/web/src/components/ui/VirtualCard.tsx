@@ -12,18 +12,18 @@ function groupPan(pan: string) {
   return pan.replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim();
 }
 
-/** Smoney virtual Mastercard: gradient edge, animated sheen, Smoney mark. */
-export function VirtualCard({ last4 = '4821', holder = 'SMONEY MEMBER', frozen = false, revealed = null, className }: VirtualCardProps) {
+/** Okxmoney virtual Mastercard: gradient edge, animated sheen, Okxmoney mark. */
+export function VirtualCard({ last4 = '4821', holder = 'OKXMONEY MEMBER', frozen = false, revealed = null, className }: VirtualCardProps) {
   const number = revealed ? groupPan(revealed.pan) : `•••• •••• •••• ${last4}`;
   return (
-    <div className={`vcard w-full select-none ${className ?? ''}`} aria-label={`Smoney virtual Mastercard ending ${revealed ? revealed.pan.slice(-4) : last4}${frozen ? ', frozen' : ''}`} role="img">
+    <div className={`vcard w-full select-none ${className ?? ''}`} aria-label={`Okxmoney virtual Mastercard ending ${revealed ? revealed.pan.slice(-4) : last4}${frozen ? ', frozen' : ''}`} role="img">
       <div className="vcard-inner" style={{ containerType: 'inline-size', filter: frozen ? 'saturate(0.2) brightness(0.8)' : undefined, transition: 'filter 300ms var(--ease)' }}>
         <div className="vcard-sheen" aria-hidden="true" />
         <div className="absolute inset-0 flex flex-col justify-between p-[7%] text-white">
           <div className="flex items-start justify-between">
             <span className="inline-flex items-center gap-1.5">
               <LogoMark size={22} />
-              <span className="text-[13px] font-semibold tracking-tight">Smoney</span>
+              <span className="text-[13px] font-semibold tracking-tight">Okxmoney</span>
             </span>
             <span className="mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Virtual</span>
           </div>

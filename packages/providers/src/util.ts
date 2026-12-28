@@ -195,7 +195,7 @@ export function parseSigHeader(header: string | undefined): Record<string, strin
   return out;
 }
 
-/** Verify a `t=<unix>,<key>=<hex hmac of "t.body">` header (Stripe / Smoney style). */
+/** Verify a `t=<unix>,<key>=<hex hmac of "t.body">` header (Stripe / Okxmoney style). */
 export function verifyTimestampedHmac(secret: string, header: string | undefined, rawBody: string, key = 'v1', toleranceSec = 300, now = Date.now()): boolean {
   const parts = parseSigHeader(header);
   const t = Number(parts.t);

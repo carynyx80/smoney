@@ -21,7 +21,7 @@ export default function RequestLinkPage() {
         {q.error && <div className="card"><ErrorState error={q.error instanceof ApiError && q.error.status === 404 ? "This request doesn't exist." : q.error} onRetry={q.reload} title="Can't open this request" /></div>}
         {r && (
           <PublicPayCard
-            payee={{ displayName: who?.displayName ?? 'Smoney user', handle: who?.primaryHandle ?? who?.handle ?? '', avatarUrl: who?.avatarUrl, platform: who?.platform }}
+            payee={{ displayName: who?.displayName ?? 'Okxmoney user', handle: who?.primaryHandle ?? who?.handle ?? '', avatarUrl: who?.avatarUrl, platform: who?.platform }}
             title={`${who?.displayName ?? 'Someone'} is asking for money`}
             note={r.note}
             fixedAmount={String(r.amount)}

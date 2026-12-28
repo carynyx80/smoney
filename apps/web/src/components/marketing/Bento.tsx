@@ -158,10 +158,10 @@ export function Bento() {
           <Tile className="lg:col-span-3" title="Find anyone by name" line="Paste a username and see every matching profile with photo, platform and followers.">
             <LookupMock />
           </Tile>
-          <Tile className="lg:col-span-3" title="Apple Pay and Google Pay" line="Add money in a tap, then add your Smoney card to your phone's wallet app.">
+          <Tile className="lg:col-span-3" title="Apple Pay and Google Pay" line="Add money in a tap, then add your Okxmoney card to your phone's wallet app.">
             <WalletsMock />
           </Tile>
-          <Tile className="lg:col-span-2" title="Claim links" line="Not on Smoney yet? They get a link and claim with the same social account.">
+          <Tile className="lg:col-span-2" title="Claim links" line="Not on Okxmoney yet? They get a link and claim with the same social account.">
             <ClaimMock />
           </Tile>
           <Tile className="lg:col-span-2" title="Freeze in one tap" line="Lost your phone? Freeze your card instantly and unfreeze when you are ready.">

@@ -30,7 +30,7 @@ describe('Smoney.webhooks.verify', () => {
   });
 });
 
-describe('Smoney client', () => {
+describe('Okxmoney client', () => {
   it('sends auth + Idempotency-Key and maps errors to SmoneyError', async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fakeFetch = (async (url: string, init: RequestInit) => {

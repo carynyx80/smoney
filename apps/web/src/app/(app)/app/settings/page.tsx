@@ -82,7 +82,7 @@ function PaymentAddress() {
   return (
     <Card className="flex flex-col gap-3">
       <SectionTitle>Your payment address</SectionTitle>
-      <CopyRow value={`smoney.work/@${me.user.primaryHandle}`} />
+      <CopyRow value={`okxmoney.ink/@${me.user.primaryHandle}`} />
       <p className="text-[13px] text-[var(--muted)]">Anyone can pay you with this link or by searching any of your linked handles.</p>
     </Card>
   );
@@ -306,7 +306,7 @@ function DataAndDanger() {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `smoney-export-${me.user.primaryHandle}.json`;
+      a.download = `okxmoney-export-${me.user.primaryHandle}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch (e) {

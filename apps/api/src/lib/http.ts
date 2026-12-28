@@ -31,7 +31,7 @@ export function isBlockedCountry(country: string | null | undefined): boolean {
 }
 
 export function assertCountryAllowed(country: string | null | undefined): void {
-  if (isBlockedCountry(country)) throw new AppError(403, 'country_blocked', 'Smoney is not available in your country.');
+  if (isBlockedCountry(country)) throw new AppError(403, 'country_blocked', 'Okxmoney is not available in your country.');
 }
 
 /** Country hint from common CDN headers (Vercel / Cloudflare). */

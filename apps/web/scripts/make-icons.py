@@ -1,4 +1,4 @@
-"""Draws the Smoney two-arc S mark into the PNG/ICO icons in apps/web/public.
+"""Draws the Okxmoney two-arc S mark into the PNG/ICO icons in apps/web/public.
 
 Same shapes as MARK in src/components/ui/Logo.tsx (100x100 grid). Run: python3 apps/web/scripts/make-icons.py
 Needs Pillow only.

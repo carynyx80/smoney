@@ -40,7 +40,7 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
-/** Wallets the user proved they own. USDC sent from these to the Smoney address is credited to them. */
+/** Wallets the user proved they own. USDC sent from these to the Okxmoney address is credited to them. */
 export function LinkedWallets({ compact = false, purpose = 'deposits' }: { compact?: boolean; purpose?: 'deposits' | 'airdrop' }) {
   const q = useApi<{ items: Wallet[] }>('/v1/wallets');
   const items = asList<Wallet>(q.data, 'items');

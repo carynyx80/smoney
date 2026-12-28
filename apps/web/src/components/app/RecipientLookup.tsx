@@ -30,7 +30,7 @@ const HINTS: Record<string, string> = {
   unsupported_site: "We can't send to profiles on that site yet. Try X, TikTok, Instagram, Facebook, Telegram, YouTube, GitHub or a WhatsApp number.",
   no_handle: "That link doesn't point to a profile.",
   bad_phone: 'Phone numbers need a country code, like +234 801 234 5678.',
-  bad_smoney_link: 'Smoney links look like smoney.work/@name.',
+  bad_smoney_link: 'Okxmoney links look like okxmoney.ink/@name.',
 };
 
 interface Props {
@@ -237,7 +237,7 @@ export function MatchMeta({ m }: { m: ProfileMatch }) {
 }
 
 export function MatchCard({ m, onClick }: { m: ProfileMatch; onClick: () => void }) {
-  const label = `${m.displayName}, @${m.handle} on ${PLATFORM_LABEL[m.platform as Platform]}${m.onSmoney ? ', on Smoney' : ''}${m.unconfirmed ? ', not checked' : ''}`;
+  const label = `${m.displayName}, @${m.handle} on ${PLATFORM_LABEL[m.platform as Platform]}${m.onSmoney ? ', on Okxmoney' : ''}${m.unconfirmed ? ', not checked' : ''}`;
   return (
     <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
       className="card card-hover flex w-full cursor-pointer items-center gap-3 p-3.5 text-left sm:p-4" aria-label={label}>
@@ -266,9 +266,9 @@ function SingleMatch({ m, onConfirm, label }: { m: ProfileMatch; onConfirm: () =
       <div>
         <p className="flex items-center justify-center gap-2 text-lg font-semibold">{m.displayName} {m.onSmoney && <Verified label={false} />}</p>
         <div className="mt-1 flex justify-center"><MatchMeta m={m} /></div>
-        {m.onSmoney ? <p className="mt-2 text-[13px] text-[var(--success)]">On Smoney. Arrives instantly.</p>
+        {m.onSmoney ? <p className="mt-2 text-[13px] text-[var(--success)]">On Okxmoney. Arrives instantly.</p>
           : m.unconfirmed ? <p className="mt-2 max-w-sm text-[13px] text-[var(--muted)]">We can&apos;t look up {PLATFORM_LABEL[m.platform as Platform]} profiles, so check the spelling. The money waits safely until @{m.handle} signs in with {PLATFORM_LABEL[m.platform as Platform]}, and comes back to you if no one claims it.</p>
-          : <p className="mt-2 text-[13px] text-[var(--muted)]">Not on Smoney yet. They&apos;ll get a claim link.</p>}
+          : <p className="mt-2 text-[13px] text-[var(--muted)]">Not on Okxmoney yet. They&apos;ll get a claim link.</p>}
         {m.unconfirmed && <div className="mt-2"><OpenProfile m={m} /></div>}
       </div>
       <button type="button" className="btn btn-primary mt-1 w-full sm:w-auto" onClick={onConfirm}>{label ?? `Pay @${m.handle}`}<span className="arrow" aria-hidden>→</span></button>

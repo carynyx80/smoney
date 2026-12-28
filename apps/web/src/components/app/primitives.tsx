@@ -120,7 +120,7 @@ export function Avatar({ src, name, size = 40, platform }: { src?: string | null
 export function Verified({ label = true }: { label?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1 text-xs text-[var(--success)]">
-      <IconVerified /> {label && <span>On Smoney</span>}
+      <IconVerified /> {label && <span>On Okxmoney</span>}
     </span>
   );
 }

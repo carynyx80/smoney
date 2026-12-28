@@ -1,5 +1,5 @@
 /**
- * Withdrawals: send USDC/USDT from a Smoney balance to an outside wallet on a supported EVM network or Solana.
+ * Withdrawals: send USDC/USDT from an Okxmoney balance to an outside wallet on a supported EVM network or Solana.
  *
  * Flow: request -> balance debited into CHAIN_WITHDRAWALS (fee split out) -> worker signs the transfer
  * from the hot wallet, stores the signed tx + hash (BROADCAST), broadcasts, waits for the receipt -> SENT.
@@ -80,8 +80,8 @@ export async function createWithdrawal(userId: string, input: { network: string;
   if (input.amount < WITHDRAW_MIN()) throw new AppError(400, 'amount_too_small', `The minimum is ${formatUsd(WITHDRAW_MIN())}.`);
 
   const own = await prisma.depositAddress.findFirst({ where: { address: { equals: to, mode: 'insensitive' } }, select: { id: true } });
-  if (own) throw new AppError(400, 'internal_address', 'That is a Smoney deposit address. Send to the person by their @ instead.');
-  if (CHAINS.some((c) => directAddress(c.id)?.toLowerCase() === to.toLowerCase())) throw new AppError(400, 'internal_address', 'That is the Smoney deposit address. Send to your own wallet instead.');
+  if (own) throw new AppError(400, 'internal_address', 'That is an Okxmoney deposit address. Send to the person by their @ instead.');
+  if (CHAINS.some((c) => directAddress(c.id)?.toLowerCase() === to.toLowerCase())) throw new AppError(400, 'internal_address', 'That is the Okxmoney deposit address. Send to your own wallet instead.');
 
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true, kycLevel: true } });
   if (user.status === 'FROZEN' || user.status === 'DELETED') throw new AppError(403, 'account_frozen', 'Your account is frozen. Contact support.');
