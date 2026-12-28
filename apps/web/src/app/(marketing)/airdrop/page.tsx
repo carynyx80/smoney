@@ -21,7 +21,7 @@ export default function AirdropPage() {
             <p className="mk-lead mt-4 max-w-[620px]">
               Use Okxmoney with test money, finish the tasks, post about it, and climb the leaderboard. The top {AIRDROP.winners} each get ${AIRDROP.perWinnerUsd} in real USDC, paid from {AIRDROP.source}.
             </p>
-            <p className="mt-4 text-[14px] text-[var(--muted)]">The $OMY token launches on {TOKEN_LAUNCH.chain} on <span className="text-white">{TOKEN_LAUNCH.label}</span>.</p>
+            <p className="mt-4 text-[14px] text-[var(--muted)]">The $OMY token is <Link href="/token" className="text-white underline underline-offset-4">live on {TOKEN_LAUNCH.chain}</Link>. Prizes are paid in USDC, not $OMY.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/signin" className="btn btn-primary btn-lg">Join the beta<span className="arrow" aria-hidden>→</span></Link>
               <a href="https://x.com/okxmoneyink" target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">Follow @okxmoneyink for updates</a>

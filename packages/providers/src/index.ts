@@ -2,7 +2,7 @@
  * @okxmoney/providers: every external dependency behind an interface, with a deterministic mock
  * (forced when PAPER_MODE=true) and real/sandbox adapters selected by env.
  */
-import { CHAINS, type NetworkId, type TokenId } from '@okxmoney/shared';
+import { CHAINS, TOKEN_LAUNCH, type NetworkId, type TokenId } from '@okxmoney/shared';
 import { HealthTracker, instrument } from './health';
 import type {
   BuybackProvider, CardIssuer, ChainWatcher, DepositAddressProvider, EmailSender, GasStation, KycProvider, OAuthProvider,
@@ -211,9 +211,9 @@ export function createProviders(env: ProvidersEnv): Providers {
   const oauth = createOAuth(env, paper);
   const instrumentedOAuth = Object.fromEntries(Object.entries(oauth).map(([k, p]) => [k, I(p)])) as Record<OAuthPlatform, OAuthProvider>;
 
-  const tokenAddress = envStr(env, 'OKXMONEY_TOKEN_ADDRESS') ?? null;
+  const tokenAddress = envStr(env, 'OKXMONEY_TOKEN_ADDRESS') ?? TOKEN_LAUNCH.address;
   const token: TokenGateway = paper ? new MockTokenGateway('xlayer', tokenAddress)
-    : isEvmAddress(tokenAddress ?? '') && envStr(env, 'RPC_XLAYER') ? new XLayerTokenGateway(env)
+    : isEvmAddress(tokenAddress) && envStr(env, 'RPC_XLAYER') ? new XLayerTokenGateway({ ...env, OKXMONEY_TOKEN_ADDRESS: tokenAddress })
     : new PrelaunchTokenGateway('xlayer', null);
 
   return {

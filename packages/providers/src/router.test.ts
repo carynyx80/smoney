@@ -1,3 +1,4 @@
+import { TOKEN_LAUNCH } from '@okxmoney/shared';
 import { describe, expect, it } from 'vitest';
 import { HealthTracker, instrument, UNHEALTHY_AFTER } from './health';
 import { MockOnRamp } from './onramp/mock';
@@ -126,7 +127,7 @@ describe('createProviders', () => {
     expect(p.resolvers.map((r) => r.platform)).toEqual(['x', 'tiktok', 'instagram', 'telegram', 'youtube', 'facebook', 'github']);
     expect(Object.keys(p.chains).sort()).toEqual(['xlayer']);
     expect(Object.keys(p.oauth).sort()).toEqual(['facebook', 'github', 'instagram', 'telegram', 'tiktok', 'x', 'youtube']);
-    expect(p.token.address).toBeNull();
+    expect(p.token.address).toBe(TOKEN_LAUNCH.address);
     expect(await p.token.circulatingSupply()).toBe(1_000_000_000n);
     p.setDisabled('mock-kyc', true);
     expect(p.health().find((h) => h.name === 'mock-kyc')?.disabled).toBe(true);

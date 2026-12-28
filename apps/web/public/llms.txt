@@ -86,7 +86,7 @@ Renders a "Tip with Okxmoney" button that opens `https://www.okxmoney.ink/tip/{h
 
 ## $OMY
 
-Community ERC-20 token on X Layer. Launch date to be announced; there is no official contract address yet. 10% of fees buy back $OMY on X Layer and burn it; 90% go to the Okxmoney treasury (airdrops, marketing, operations). Not required to use Okxmoney.
+Community ERC-20 token on X Layer. Live since 28 December 2026. Official contract: 0x03796087Fad40A22C25B3000e2284A90eBa1f204 (its on-chain symbol is "okxmoney"). Once real payments open, 10% of fees buy back $OMY on X Layer and burn it; 90% go to the Okxmoney treasury (airdrops, marketing, operations). Not required to use Okxmoney.
 
 ## Notes
 

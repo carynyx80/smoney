@@ -46,7 +46,7 @@ function Pool({ info }: { info: Info }) {
             </p>
           </div>
         ) : (
-          <p className="mt-3 text-[13px] text-[var(--muted-2)]">The public pool wallet is published here when the token launches, so anyone can watch the fees arrive.</p>
+          <p className="mt-3 text-[13px] text-[var(--muted-2)]">The public pool wallet has not been published yet. Once it is, you will find it here and can watch the fees arrive.</p>
         )}
       </div>
     </Card>

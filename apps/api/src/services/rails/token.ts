@@ -1,7 +1,7 @@
 /**
  * $OMY: burn tracker data, off-chain staking, holder rewards, buy-back + burn, public fee calculator.
  * Worker entry points: runBuyback(force?), distributeHolderRewards().
- * The app works 100% without a live token (address null → "Not live yet").
+ * The app works 100% without the token.
  */
 import { prisma } from '@okxmoney/db';
 import { BUYBACK_THRESHOLD_USD, FEE_CONFIG, TIERS, getTier, quoteCashOut, quoteOnRamp, quoteSend, toMicro, type TierId, FEE_SPLIT_BPS } from '@okxmoney/shared';
@@ -33,8 +33,8 @@ export function serializeTiers() {
 /** Public burn + token data (also used by GET /v1/burn). */
 export async function burnOverview() {
   const since = new Date(Date.now() - 30 * DAILY_MS);
-  // Paper-mode burns are simulated, so nothing is public until the token has a contract; then only X Layer burns count.
-  const shown = providers.token.address ? { chain: 'xlayer' } : { id: { in: [] as string[] } };
+  // Paper-mode burns are simulated and the token is real, so none are public while the app runs on test money.
+  const shown = providers.token.address && !providers.paperMode ? { chain: 'xlayer' } : { id: { in: [] as string[] } };
   const [agg, burns, recent, rewards, reserve] = await Promise.all([
     prisma.burnRecord.aggregate({ where: shown, _sum: { usdSpent: true, tokensBurned: true }, _count: true }),
     prisma.burnRecord.findMany({ where: shown, orderBy: { createdAt: 'desc' }, take: 50 }),
@@ -51,6 +51,7 @@ export async function burnOverview() {
     tokenAddress: providers.token.address ?? null,
     chain: providers.token.chain,
     live: Boolean(providers.token.address),
+    burnsActive: !providers.paperMode,
     totalBurned: (agg._sum.tokensBurned ?? 0n).toString(),
     totalUsdSpent: usd(agg._sum.usdSpent ?? 0n),
     burnCount: agg._count,

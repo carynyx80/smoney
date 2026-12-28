@@ -2,6 +2,11 @@
 
 Choices made where the brief was unclear. Each is the simplest sensible option.
 
+## $OMY is live (28 December 2026)
+- Official contract: `0x03796087Fad40A22C25B3000e2284A90eBa1f204`, kept in `TOKEN_LAUNCH`. The site calls it $OMY; the contract's own symbol is `okxmoney`, and the site says so.
+- Paper-mode burns are simulated, so they are never shown publicly while the app runs on test money, and the offline fallback shows zeros.
+  Before going live with real money, delete the paper-mode `BurnRecord` rows, or they will appear as real burns.
+
 ## X Layer only (end of December 2026)
 - Owner decision: Okxmoney supports **X Layer and nothing else** for deposits, withdrawals and linked wallets (0x). This replaces the
   "Solana stays" and "other networks unchanged" points in the section below. The Solana and Tron adapters, the Solana token gateway and

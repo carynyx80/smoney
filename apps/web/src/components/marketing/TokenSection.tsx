@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { TIERS, fromMicro, FEE_SPLIT_BPS, TOKEN_LAUNCH } from '@okxmoney/shared';
-import { LaunchCountdown } from './LaunchCountdown';
+import { HOME_CHAIN, TIERS, fromMicro, FEE_SPLIT_BPS, TOKEN_LAUNCH } from '@okxmoney/shared';
 import { CountUp } from '@/components/ui/CountUp';
 import { Reveal } from '@/components/ui/Reveal';
 import { TOKEN_ADDRESS, useBurnOverview, type BurnOverview } from './burnData';
@@ -38,24 +37,20 @@ export function BurnBars({ daily, height = 96, label = '7-day burn in USD' }: { 
 
 export function ContractAddress({ address = TOKEN_ADDRESS }: { address?: string }) {
   const [copied, setCopied] = useState(false);
-  if (!address) {
-    return (
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3">
-        <span className="mono-label">Contract</span>
-        <span className="rounded-full border border-[rgba(217,178,95,.35)] bg-[rgba(217,178,95,.08)] px-2.5 py-1 text-[12px] font-semibold text-[var(--warning)]">Not live yet</span>
-      </div>
-    );
-  }
   const copy = async () => {
     try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* noop */ }
   };
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] py-2 pl-4 pr-2">
-      <span className="mono-label shrink-0">Contract</span>
-      <span className="mono min-w-0 flex-1 truncate text-[13px] text-[var(--text-2)]" title={address}>{address}</span>
-      <button type="button" onClick={copy} className="btn btn-ghost !h-10 shrink-0 !px-3 !text-[13px]" aria-label="Copy contract address">
-        {copied ? 'Copied' : 'Copy'}
-      </button>
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] py-3 pl-4 pr-3 text-left">
+      <div className="flex items-center justify-between gap-3">
+        <span className="mono-label">$OMY contract · {TOKEN_LAUNCH.chain}</span>
+        <span className="flex shrink-0 gap-2">
+          <a href={HOME_CHAIN.explorerAddress.replace('{address}', address)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !h-10 !px-3 !text-[13px]" aria-label="View the contract on the X Layer explorer">Explorer</a>
+          <button type="button" onClick={copy} className="btn btn-ghost !h-10 !px-3 !text-[13px]" aria-label="Copy contract address">{copied ? 'Copied' : 'Copy'}</button>
+        </span>
+      </div>
+      <p className="mono mt-2 break-all text-[13px] leading-[1.5] text-white">{address}</p>
+      <p className="mt-2 text-[12px] leading-[1.5] text-[var(--muted-2)]">This is the only official address. Wallets show the token as &ldquo;{TOKEN_LAUNCH.symbol}&rdquo;.</p>
       <span className="sr-only" aria-live="polite">{copied ? 'Address copied' : ''}</span>
     </div>
   );
@@ -74,10 +69,10 @@ export function TokenSection() {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div className="min-w-0">
             <Reveal><p className="mono-label mb-4">$OMY</p></Reveal>
-            <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">Every fee buys back and burns $OMY</h2></Reveal>
+            <Reveal delay={0.06}><h2 id="token-h" className="mk-h2">10% of fees will buy back and burn $OMY</h2></Reveal>
             <Reveal delay={0.12}>
               <p className="mk-lead mt-5">
-                $OMY is the community token. It launches on {TOKEN_LAUNCH.chain} on {TOKEN_LAUNCH.label}. From then on, 10% of every fee buys $OMY on X Layer and burns it. The other 90% goes to the Okxmoney treasury, which pays for airdrops, marketing and running Okxmoney. The token lives on X Layer. You never need it to use the app.
+                $OMY is the community token. It is live on {TOKEN_LAUNCH.chain}. Once Okxmoney opens for real payments, 10% of every fee buys $OMY and burns it. The other 90% goes to the Okxmoney treasury, which pays for airdrops, marketing and running Okxmoney. You never need the token to use the app.
               </p>
             </Reveal>
             <Reveal delay={0.18}>
@@ -98,10 +93,9 @@ export function TokenSection() {
             <Reveal delay={0.22}>
               <div className="mt-8 rounded-2xl border border-[var(--line)] bg-[var(--surface-1)] p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-[15px] text-white">$OMY launch</p>
-                  <p className="mono text-[13px] text-[var(--accent-a)]">{TOKEN_LAUNCH.short} · {TOKEN_LAUNCH.chain}</p>
+                  <p className="text-[15px] text-white">$OMY is live</p>
+                  <p className="mono text-[13px] text-[var(--accent-a)]">{TOKEN_LAUNCH.label} · {TOKEN_LAUNCH.chain}</p>
                 </div>
-                <LaunchCountdown className="mt-4" />
               </div>
             </Reveal>
             <Reveal delay={0.24}>
@@ -112,7 +106,7 @@ export function TokenSection() {
           <Reveal delay={0.1} className="min-w-0">
             <div className="two-corner-glow relative overflow-hidden rounded-[24px] border border-[var(--line)] p-5 sm:p-7">
               <div className="flex items-center justify-between gap-3">
-                <span className="chip"><span className="status-dot" aria-hidden="true" />{data?.live ? 'Live' : 'Demo data'}</span>
+                <span className="chip"><span className="status-dot" aria-hidden="true" />{!data ? 'Loading' : !data.live ? 'Not available right now' : data.burnsActive ? 'Live' : 'Burns start with real payments'}</span>
                 <span className="mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted-2)]">Burned on X Layer</span>
               </div>
               <dl className="mt-6 grid grid-cols-2 gap-4">
@@ -146,7 +140,7 @@ export function TokenSection() {
           <div className="mt-14 overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--surface-1)]">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] px-5 py-4 sm:px-6">
               <h3 className="text-[18px] font-semibold text-white">Staking tiers</h3>
-              <p className="text-[13px] text-[var(--muted-2)]">Stake $OMY for lower fees and higher limits.</p>
+              <p className="text-[13px] text-[var(--muted-2)]">Beta staking uses test balances. You cannot stake real $OMY yet.</p>
             </div>
             <div className="overflow-x-auto" data-lenis-prevent>
               <table className="w-full min-w-[560px] text-left text-[14px]">

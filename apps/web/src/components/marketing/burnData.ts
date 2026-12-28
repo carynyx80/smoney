@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { TOKEN_LAUNCH } from '@okxmoney/shared';
 
 export interface BurnItem { id: string; tokensBurned: number; usdSpent: number; price: number; burnTxHash: string; chain: string; createdAt: string }
 export interface BurnOverview {
   live: boolean;
   tokenAddress: string | null;
+  /** False while the app runs on test money: no real fees, so no real burns. */
+  burnsActive: boolean;
   totalBurned: number;
   totalUsdSpent: number;
   holderRewardsPaid: number;
@@ -28,51 +31,14 @@ const usd = (v: unknown) => {
   return n > 1e9 ? n / 1e6 : n;
 };
 
-const HEX = '0123456789abcdef';
-/** Fake X Layer transaction hash for demo rows. */
-function hash(seed: number) {
-  let h = seed * 2654435761;
-  let out = '0x';
-  for (let i = 0; i < 64; i++) { h = (h * 1103515245 + 12345) >>> 0; out += HEX[(h >>> 16) % 16]; }
-  return out;
-}
-
-/** Deterministic demo data used when the API is unreachable (paper mode preview). */
-export function demoBurnOverview(): BurnOverview {
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const pattern = [412, 538, 466, 702, 615, 840, 760];
-  const daily = pattern.map((usdV, i) => {
-    const d = new Date(today.getTime() - (6 - i) * 86_400_000);
-    return { date: d.toISOString().slice(0, 10), usd: usdV, burned: Math.round(usdV / 0.0213) };
-  });
-  const burns: BurnItem[] = Array.from({ length: 8 }, (_, i) => {
-    const usdSpent = [128.4, 102.15, 141.9, 117.33, 109.8, 133.05, 121.6, 100.4][i]!;
-    const price = 0.0213 - i * 0.00011;
-    return {
-      id: `demo-${i}`,
-      usdSpent,
-      price,
-      tokensBurned: Math.round(usdSpent / price),
-      burnTxHash: hash(i + 7),
-      chain: 'xlayer',
-      createdAt: new Date(Date.now() - (i * 3 + 1) * 3_600_000).toISOString(),
-    };
-  });
-  return {
-    live: false,
-    tokenAddress: null,
-    totalBurned: 4_812_450,
-    totalUsdSpent: 98_420.55,
-    holderRewardsPaid: 73_815.4,
-    circulatingSupply: 995_187_550,
-    daily,
-    burns,
-  };
+/** Shown when the API is unreachable: all zeros, never invented numbers, because $OMY is a real token. */
+export function emptyBurnOverview(): BurnOverview {
+  const daily = Array.from({ length: 7 }, (_, i) => ({ date: new Date(Date.now() - (6 - i) * 86_400_000).toISOString().slice(0, 10), burned: 0, usd: 0 }));
+  return { live: false, tokenAddress: null, burnsActive: false, totalBurned: 0, totalUsdSpent: 0, holderRewardsPaid: 0, circulatingSupply: 0, daily, burns: [] };
 }
 
 export function normaliseBurn(raw: any): BurnOverview {
-  const demo = demoBurnOverview();
+  const empty = emptyBurnOverview();
   const burns: BurnItem[] = Array.isArray(raw?.burns)
     ? raw.burns.map((b: any, i: number) => ({
         id: String(b.id ?? i),
@@ -86,10 +52,11 @@ export function normaliseBurn(raw: any): BurnOverview {
     : [];
   const daily = Array.isArray(raw?.daily) && raw.daily.length
     ? raw.daily.map((d: any) => ({ date: String(d.date), burned: num(d.burned), usd: usd(d.usd) })).slice(-7)
-    : demo.daily.map((d) => ({ ...d, burned: 0, usd: 0 }));
+    : empty.daily;
   return {
     live: true,
     tokenAddress: raw?.tokenAddress ? String(raw.tokenAddress) : null,
+    burnsActive: raw?.burnsActive === true,
     totalBurned: num(raw?.totalBurned),
     totalUsdSpent: usd(raw?.totalUsdSpent),
     holderRewardsPaid: usd(raw?.holderRewardsPaid),
@@ -99,7 +66,7 @@ export function normaliseBurn(raw: any): BurnOverview {
   };
 }
 
-/** Fetch the public burn overview; falls back to demo numbers when the API is unreachable. */
+/** Fetch the public burn overview; falls back to zeros when the API is unreachable. */
 export function useBurnOverview(pollMs = 0) {
   const [data, setData] = useState<BurnOverview | null>(null);
   useEffect(() => {
@@ -114,7 +81,7 @@ export function useBurnOverview(pollMs = 0) {
         const json = await r.json();
         if (alive) setData(normaliseBurn(json));
       } catch {
-        if (alive) setData((prev) => (prev && prev.live ? prev : demoBurnOverview()));
+        if (alive) setData((prev) => (prev && prev.live ? prev : emptyBurnOverview()));
       }
     };
     void load();
@@ -124,4 +91,4 @@ export function useBurnOverview(pollMs = 0) {
   return data;
 }
 
-export const TOKEN_ADDRESS = process.env.NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS ?? '';
+export const TOKEN_ADDRESS = process.env.NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS || TOKEN_LAUNCH.address;

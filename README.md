@@ -18,7 +18,7 @@ The unit of money is **USDC (1 USDC = 1 US dollar)**. People see dollars; crypto
 | 💳 | **Virtual Mastercard**: show details for 60 seconds, freeze, limits, Apple Pay / Google Pay, live transactions, in-app 3-D Secure codes. ID check only at this step. |
 | 🧾 | **Requests and split bills**, **payment links**, **Tip me** bio links, **Pay with Okxmoney** checkout (button + QR + in-app approval). |
 | 🧑‍💻 | **Developer API + JS SDK**: payments, lookup, links, checkouts, balance, signed webhooks, sandbox keys with fake money. |
-| 🔥 | **$OMY** (launching on X Layer, date to be announced): 10% of fees buy back and burn $OMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
+| 🔥 | **$OMY** (live on X Layer, contract `0x03796087Fad40A22C25B3000e2284A90eBa1f204`): 10% of fees buy back and burn $OMY; 90% go to the treasury (airdrops, marketing, operations). Public burn tracker at `/burn`. Staking tiers cut fees. The app works fully without the token. |
 | 🛡️ | **Admin**: ledger and reconciliation, escrows, provider health with on/off switches, deposits and recovery tickets, cash-outs, KYC, risk flags, users, audit log. |
 
 ### Network: X Layer only
@@ -77,7 +77,7 @@ Pre-commit secret scan (no husky): `ln -sf ../../scripts/pre-commit.sh .git/hook
    | `API_INTERNAL_URL` | `http://api.railway.internal:<api PORT>` | Private address the `/sm-api/*` proxy uses. Keeps the visitor's IP, which rate limits and country blocking need. |
    | `NEXT_PUBLIC_WEB_URL` | `https://www.okxmoney.ink` | Canonical web origin (claim/share links). |
    | `NEXT_PUBLIC_PAPER_MODE` | `true` | Shows the paper-mode badge and demo login. Must match the API's `PAPER_MODE`. |
-   | `NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS` | *(empty)* | Empty shows "Not live yet" on token pages. |
+   | `NEXT_PUBLIC_OKXMONEY_TOKEN_ADDRESS` | *(empty)* | Overrides the official address in `TOKEN_LAUNCH`. Leave empty. |
 
 3. **Custom domain:** add `www.okxmoney.ink` and `okxmoney.ink` (redirects to `www`), then set the API's `WEB_URL`, `CORS_ORIGINS` and `OAUTH_REDIRECT_BASE` as below.
 
@@ -151,7 +151,7 @@ Every external dependency is an interface in `packages/providers/src/types.ts`, 
 7. **WhatsApp codes:** `OTP_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` (`whatsapp:+…` for WhatsApp).
 8. **X Layer:** set `RPC_XLAYER` and `COMPANY_WALLET_XLAYER`, and keep OKB (gas) plus USDC in the hot wallet. Native USDC and USDT0 contracts are built in. The public RPC reads logs in windows of 100 blocks; raise `LOG_RANGE_XLAYER` with a paid RPC.
    With `HD_MASTER_SEED` every user gets their own deposit address, swept to `COMPANY_WALLET_XLAYER`; without it users link a wallet and send straight to the company wallet.
-9. **Token:** set `OKXMONEY_TOKEN_ADDRESS` (the $OMY ERC-20) and `RPC_XLAYER` to read supply on X Layer, and announce the date in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`). Automatic buy-back needs a DEX pool and router for $OMY that do not exist yet; until then buy back and burn from the treasury wallet by hand.
+9. **Token:** the address lives in `TOKEN_LAUNCH` (`packages/shared/src/constants.ts`); set `RPC_XLAYER` to read supply on X Layer. Automatic buy-back needs a DEX pool and router for $OMY that do not exist yet; until then buy back and burn from the treasury wallet by hand.
 
 Check Admin → Provider health after each step. Every switch can be rolled back by setting the provider back to `mock`.
 

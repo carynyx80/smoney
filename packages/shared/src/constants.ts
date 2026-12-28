@@ -1,11 +1,12 @@
 export const APP_NAME = 'Okxmoney';
 export const TICKER = '$OMY';
 /**
- * $OMY launch on X Layer. `at: null` = no date announced yet: the site then says "date to be announced" and never "live".
- * To announce one, set all three, e.g. at: '2027-02-01T14:00:00Z', label: '1 February 2027, 2:00 PM UTC', short: 'Feb 1 · 2:00 PM UTC'.
+ * $OMY on X Layer, live since `at`. `address` is the one official contract, shown across the site and used by the API
+ * unless OKXMONEY_TOKEN_ADDRESS overrides it. `symbol` is what the contract itself reports, so it is what wallets display.
  */
-export const TOKEN_LAUNCH: { at: string | null; label: string; short: string; chain: string } = {
-  at: null, label: 'a date to be announced', short: 'Date to be announced', chain: 'X Layer',
+export const TOKEN_LAUNCH: { at: string; label: string; chain: string; address: string; symbol: string } = {
+  at: '2026-12-28T16:30:41Z', label: '28 December 2026', chain: 'X Layer',
+  address: '0x03796087Fad40A22C25B3000e2284A90eBa1f204', symbol: 'okxmoney',
 };
 export const CLAIM_TTL_DAYS = 30;
 export const OTP = { ttlMinutes: 10, maxAttempts: 5, maxSendsPerHour: 3, length: 6 } as const;
