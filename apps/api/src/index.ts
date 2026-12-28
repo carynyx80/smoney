@@ -1,3 +1,5 @@
+import { hotWallet } from '@okxmoney/providers';
+import { providerEnv } from './lib/providers';
 import { env } from './env';
 import { buildServer } from './server';
 import { startRealtimeSubscriber } from './lib/events';
@@ -30,6 +32,10 @@ async function main() {
 
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
   app.log.info({ port: env.PORT, paperMode: env.PAPER_MODE }, 'Okxmoney API listening');
+  if (!env.PAPER_MODE) {
+    // Public address only, so the operator knows where to send gas.
+    try { app.log.info(`app wallet (public address): ${hotWallet(providerEnv).address}`); } catch { app.log.warn('app wallet not set up yet: add HD_MASTER_SEED'); }
+  }
 }
 
 main().catch((err) => {
